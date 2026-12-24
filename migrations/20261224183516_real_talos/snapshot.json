@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9be270c9-6529-4800-ae3e-a03b3d6e5c46",
+  "prevIds": [
+    "f7fd91c0-74a8-45c6-abda-4dbb7cc3e11b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "amenities"
+      ],
+      "writes": [
+        "s|col|public.property.amenities",
+        "n|col|public.property.amenities",
+        "e|col|public.property.amenities"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property",
+        "name": "amenities",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

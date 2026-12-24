@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { ROOM_AMENITIES } from "@/lib/amenities"
+
 export const roomStatuses = [
   "Available",
   "Reserved",
@@ -9,20 +11,7 @@ export const roomStatuses = [
 
 export const cleaningStatuses = ["Dirty", "Cleaning", "Clean", "Inspected"] as const
 
-export const amenities = [
-  "Lake view",
-  "Private balcony",
-  "Air conditioning",
-  "Heater",
-  "Free Wi-Fi",
-  "Smart TV",
-  "Tea and coffee",
-  "Bathtub",
-  "Mini fridge",
-  "Safe",
-  "Work desk",
-  "Wheelchair access",
-] as const
+export const amenities = Object.keys(ROOM_AMENITIES) as [keyof typeof ROOM_AMENITIES]
 
 export const bedTypes = [
   "1 king bed",

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { PROPERTY_AMENITIES } from "@/lib/amenities";
+
 export const propertyTypes = [
   "Hotel",
   "Resort",
@@ -31,6 +33,10 @@ export const propertyStatuses = ["Live", "Setup"] as const;
 export const propertyStatusSchema = z.enum(propertyStatuses);
 export type PropertyStatus = z.infer<typeof propertyStatusSchema>;
 
+export const propertyAmenities = Object.keys(
+  PROPERTY_AMENITIES,
+) as [keyof typeof PROPERTY_AMENITIES];
+
 export const propertySchema = z.object({
   id: z.string(),
   organizationId: z.string(),
@@ -43,6 +49,7 @@ export const propertySchema = z.object({
   phone: z.string().regex(/^[\d-]{8,12}$/, "Enter a valid phone number"),
   email: z.email("Enter a valid email"),
   status: propertyStatusSchema,
+  amenities: z.array(z.enum(propertyAmenities)),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -73,6 +80,7 @@ export const updatePropertySchema = propertySchema
     phone: true,
     email: true,
     status: true,
+    amenities: true,
   })
   .partial();
 

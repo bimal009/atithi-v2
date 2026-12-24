@@ -10,6 +10,7 @@ import {
   propertyStatuses,
   propertyTypes,
   provinces,
+  propertyAmenities,
 } from "@/features/properties/schema";
 
 import { file } from "./file";
@@ -43,6 +44,12 @@ export const property = pgTable(
     })
       .notNull()
       .default("Setup"),
+    amenities: text("amenities", {
+      enum: propertyAmenities,
+    })
+      .array()
+      .notNull()
+      .default([]),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

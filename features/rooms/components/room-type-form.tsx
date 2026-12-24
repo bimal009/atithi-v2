@@ -1,5 +1,7 @@
 "use client"
 
+import { ROOM_AMENITIES } from "@/lib/amenities"
+
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -107,7 +109,9 @@ export function RoomTypeForm({ roomType }: { roomType?: RoomType }) {
               name="amenities"
               render={({ field }) => (
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {amenities.map((amenity) => (
+                  {amenities.map((amenity) => {
+                    const Icon = ROOM_AMENITIES[amenity]
+                    return (
                     <Field key={amenity} orientation="horizontal">
                       <Checkbox
                         id={amenity}
@@ -121,10 +125,12 @@ export function RoomTypeForm({ roomType }: { roomType?: RoomType }) {
                         }
                       />
                       <FieldLabel htmlFor={amenity} className="font-normal">
+                        <Icon className="size-4 text-muted-foreground" />
                         {amenity}
                       </FieldLabel>
                     </Field>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             />
