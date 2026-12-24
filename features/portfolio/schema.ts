@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import type { Channel } from "@/lib/constants"
+
 export const alertSchema = z.object({
   id: z.string(),
   tone: z.enum(["danger", "warning", "normal"]),
@@ -10,3 +12,13 @@ export const alertSchema = z.object({
 })
 
 export type PortfolioAlert = z.infer<typeof alertSchema>
+
+export type NewBooking = {
+  id: string
+  guest: string
+  property: string
+  channel: Channel
+  stay: string
+  total: number
+  time: string
+}

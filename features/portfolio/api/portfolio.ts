@@ -4,7 +4,7 @@ import { TODAY, type Channel } from "@/lib/constants"
 import { delay } from "@/lib/delay"
 import { properties } from "@/features/properties/api/data"
 
-import type { PortfolioAlert } from "../schema"
+import type { NewBooking, PortfolioAlert } from "../schema"
 
 const nextDay = (index: number) =>
   format(addDays(parseISO(TODAY), index), "yyyy-MM-dd")
@@ -36,6 +36,14 @@ const alerts: PortfolioAlert[] = [
   },
 ]
 
+const newBookings: NewBooking[] = [
+  { id: "HA-24833", guest: "Kabita Rai", property: "Himalayan Retreat", channel: "messenger", stay: "24 to 26 Dec", total: 11930, time: "18:12" },
+  { id: "HA-24832", guest: "Daniel Weber", property: "Thamel Courtyard Hotel", channel: "direct", stay: "28 to 31 Dec", total: 27890, time: "16:40" },
+  { id: "HA-24831", guest: "Anita Shrestha", property: "Rapti Riverside Resort", channel: "whatsapp", stay: "25 to 27 Dec", total: 21500, time: "14:05" },
+  { id: "HA-24830", guest: "Bikash Thapa", property: "Siddhartha Guest House", channel: "instagram", stay: "23 to 24 Dec", total: 3670, time: "11:22" },
+  { id: "HA-24829", guest: "Sophie Martin", property: "Himalayan Retreat", channel: "direct", stay: "2 to 5 Jan", total: 34460, time: "09:48" },
+]
+
 const thisYear = [73, 76, 81, 79, 74, 77, 84, 91, 93, 86, 75, 66, 61, 58]
 const lastYear = [64, 66, 70, 69, 65, 66, 72, 78, 81, 76, 68, 60, 56, 54]
 
@@ -43,6 +51,7 @@ export const getOverview = () =>
   delay({
     properties: [...properties],
     alerts,
+    newBookings,
     forecast: thisYear.map((value, index) => ({
       label: format(parseISO(nextDay(index)), "d MMM"),
       thisYear: value,

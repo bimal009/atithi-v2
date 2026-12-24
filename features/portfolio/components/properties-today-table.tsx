@@ -20,6 +20,10 @@ const sum = (properties: Property[], key: "rooms" | "occupied" | "arrivals" | "d
 
 export function PropertiesTodayTable({ properties }: { properties: Property[] }) {
   const occupancy = Math.round((sum(properties, "occupied") / sum(properties, "rooms")) * 100)
+  const averageRate = Math.round(
+    properties.reduce((total, property) => total + property.averageRate * property.occupied, 0) /
+      sum(properties, "occupied")
+  )
 
   return (
     <Table>
@@ -29,6 +33,7 @@ export function PropertiesTodayTable({ properties }: { properties: Property[] })
           <TableHead>Occupancy</TableHead>
           <TableHead className="text-right">Arrivals</TableHead>
           <TableHead className="text-right">Departures</TableHead>
+          <TableHead className="text-right">Rate tonight</TableHead>
           <TableHead className="text-right">Revenue this month</TableHead>
         </TableRow>
       </TableHeader>
@@ -59,6 +64,9 @@ export function PropertiesTodayTable({ properties }: { properties: Property[] })
               </TableCell>
               <TableCell className="text-right tabular-nums">{property.arrivals}</TableCell>
               <TableCell className="text-right tabular-nums">{property.departures}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                {property.occupied ? formatNpr(property.averageRate) : "None"}
+              </TableCell>
               <TableCell className="text-right tabular-nums">{formatNpr(property.revenue)}</TableCell>
             </TableRow>
           )
@@ -70,6 +78,7 @@ export function PropertiesTodayTable({ properties }: { properties: Property[] })
           <TableCell>{occupancy}%</TableCell>
           <TableCell className="text-right">{sum(properties, "arrivals")}</TableCell>
           <TableCell className="text-right">{sum(properties, "departures")}</TableCell>
+          <TableCell className="text-right">{formatNpr(averageRate)}</TableCell>
           <TableCell className="text-right">{formatNpr(sum(properties, "revenue"))}</TableCell>
         </TableRow>
       </TableFooter>
