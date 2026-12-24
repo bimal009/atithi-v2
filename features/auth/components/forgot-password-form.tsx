@@ -41,7 +41,7 @@ export function ForgotPasswordForm() {
         control={form.control}
         name="email"
         label="Email address"
-        icon={<MailIcon />}
+        icon={<MailIcon />} hideLabel
         type="email"
         autoComplete="email"
       />

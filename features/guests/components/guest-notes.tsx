@@ -1,5 +1,8 @@
 "use client"
 
+import {
+  NotebookPenIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
@@ -38,7 +41,7 @@ export function GuestNotes({
         </div>
       ))}
       <form onSubmit={onSubmit} noValidate className="flex flex-col items-start gap-3">
-        <TextareaField control={form.control} name="text" label="Add a note" rows={2} />
+        <TextareaField control={form.control} name="text" icon={<NotebookPenIcon />} placeholder="Prefers a quiet room away from the road." label="Add a note" rows={2} />
         <Button type="submit" variant="outline" size="sm" disabled={addNote.isPending}>
           Save note
         </Button>

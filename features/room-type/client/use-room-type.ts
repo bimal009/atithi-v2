@@ -1,26 +1,56 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getRoomType, getRoomTypes, saveRoomType } from "../api/room-type"
-import type { RoomTypeFormValues } from "../schema"
+import { delay } from "@/lib/delay";
 
-export function useRoomTypes() {
-  return useQuery({ queryKey: ["room-types"], queryFn: getRoomTypes })
-}
+import { roomTypes } from "../api/data";
+import {
+  createRoomType,
+  deleteRoomType,
+  getRoomTypes,
+  updateRoomType,
+} from "../api/room-type";
+import type { RoomTypeFormValues } from "../schema";
 
-export function useRoomType(roomTypeId: string) {
+// For the screens that still run on sample data.
+export function useSampleRoomTypes() {
   return useQuery({
-    queryKey: ["room-type", roomTypeId],
-    queryFn: () => getRoomType(roomTypeId),
-  })
+    queryKey: ["sample-room-types"],
+    queryFn: () => delay(roomTypes),
+  });
 }
 
-export function useSaveRoomType(roomTypeId?: string) {
-  const queryClient = useQueryClient()
+export function useRoomTypes(propertyId: string) {
+  return useQuery({
+    queryKey: ["room-types", propertyId],
+    queryFn: () => getRoomTypes(propertyId),
+  });
+}
+
+export function useCreateRoomType(propertyId: string) {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (values: RoomTypeFormValues) => saveRoomType(roomTypeId, values),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["room-types"] })
-      queryClient.invalidateQueries({ queryKey: ["room-type", roomTypeId] })
-    },
-  })
+    mutationFn: (values: RoomTypeFormValues) =>
+      createRoomType(propertyId, values),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["room-types", propertyId] }),
+  });
+}
+
+export function useUpdateRoomType(roomTypeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: RoomTypeFormValues) =>
+      updateRoomType(roomTypeId, values),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["room-types"] }),
+  });
+}
+
+export function useDeleteRoomType() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteRoomType,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["room-types"] }),
+  });
 }

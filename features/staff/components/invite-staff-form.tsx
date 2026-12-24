@@ -2,7 +2,13 @@
 
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CheckIcon, SendIcon, XIcon } from "lucide-react"
+import {
+  CheckIcon,
+  SendIcon,
+  XIcon,
+  MailIcon,
+  UserIcon,
+} from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -48,8 +54,8 @@ export function InviteStaffForm() {
       <Card>
         <CardContent className="flex flex-col gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <InputField control={form.control} name="name" label="Full name" />
-            <InputField control={form.control} name="email" label="Email" type="email" />
+            <InputField control={form.control} name="name" icon={<UserIcon />} placeholder="Sarita Poudel" label="Full name" />
+            <InputField control={form.control} name="email" icon={<MailIcon />} placeholder="sarita@yourhotel.com" label="Email" type="email" />
           </div>
           <RadioField
             control={form.control}

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { parseAsString, useQueryState } from "nuqs"
 
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
@@ -28,23 +29,26 @@ export function PortfolioInboxPage() {
         description={`${chats.length} guests are waiting for a reply. Open one to reply in that property's inbox.`}
       />
       <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <nav aria-label="Filter by property" className="flex min-w-0 gap-1 overflow-x-auto lg:flex-col">
-          {["All", ...properties.map((item) => item.name)].map((name) => {
-            const count = name === "All" ? chats.length : chats.filter((chat) => chat.property === name).length
-            return (
-              <Button
-                key={name}
-                variant={property === name ? "secondary" : "ghost"}
-                aria-pressed={property === name}
-                onClick={() => setProperty(name)}
-                className="shrink-0 justify-between gap-3"
-              >
-                <span className="truncate">{name === "All" ? "All properties" : name}</span>
-                <span className="text-muted-foreground tabular-nums">{count}</span>
-              </Button>
-            )
-          })}
-        </nav>
+        <ScrollArea className="min-w-0">
+          <nav aria-label="Filter by property" className="flex gap-1 lg:flex-col">
+            {["All", ...properties.map((item) => item.name)].map((name) => {
+              const count = name === "All" ? chats.length : chats.filter((chat) => chat.property === name).length
+              return (
+                <Button
+                  key={name}
+                  variant={property === name ? "secondary" : "ghost"}
+                  aria-pressed={property === name}
+                  onClick={() => setProperty(name)}
+                  className="shrink-0 justify-between gap-3"
+                >
+                  <span className="truncate">{name === "All" ? "All properties" : name}</span>
+                  <span className="text-muted-foreground tabular-nums">{count}</span>
+                </Button>
+              )
+            })}
+          </nav>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
         <Card className="gap-0 divide-y py-0">
           {rows.map((chat) => (
             <Link

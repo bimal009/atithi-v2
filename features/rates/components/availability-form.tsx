@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  BanknoteIcon,
+  MoonIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 
@@ -14,12 +18,12 @@ import {
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/toast"
 import { DateField, InputField } from "@/components/shared/form-fields"
-import type { RoomType } from "@/features/room-type/schema"
+import type { SampleRoomType } from "@/features/room-type/schema"
 
 import { useUpdateAvailability } from "../client/use-rates"
 import { availabilityFormSchema, type AvailabilityFormValues } from "../schema"
 
-export function AvailabilityForm({ roomTypes }: { roomTypes: RoomType[] }) {
+export function AvailabilityForm({ roomTypes }: { roomTypes: SampleRoomType[] }) {
   const updateAvailability = useUpdateAvailability()
   const form = useForm<AvailabilityFormValues>({
     resolver: zodResolver(availabilityFormSchema),
@@ -72,8 +76,8 @@ export function AvailabilityForm({ roomTypes }: { roomTypes: RoomType[] }) {
       />
       <DateField control={form.control} name="from" label="From" />
       <DateField control={form.control} name="to" label="To" />
-      <InputField control={form.control} name="price" label="Price per night" type="number" prefix="NPR" />
-      <InputField control={form.control} name="minNights" label="Minimum nights" type="number" suffix="nights" />
+      <InputField control={form.control} name="price" icon={<BanknoteIcon />} placeholder="6500" label="Price per night" type="number" prefix="NPR" />
+      <InputField control={form.control} name="minNights" icon={<MoonIcon />} placeholder="1" label="Minimum nights" type="number" suffix="nights" />
       <Button type="submit" disabled={updateAvailability.isPending}>
         {updateAvailability.isPending ? "Saving" : "Save changes"}
       </Button>

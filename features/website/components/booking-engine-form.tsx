@@ -1,5 +1,10 @@
 "use client"
 
+import {
+  CoinsIcon,
+  PercentIcon,
+  ReceiptIcon,
+} from "lucide-react"
 import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
@@ -54,9 +59,9 @@ export function BookingEngineForm({ settings }: { settings: BookingEngineValues 
         </FormSection>
         <FormSection title="What to show">
           <div className="grid gap-4 sm:grid-cols-3">
-            <SelectField control={form.control} name="prices" label="Prices" options={["Total with tax", "Before tax"]} />
-            <SelectField control={form.control} name="secondCurrency" label="Second currency" options={["None", "USD, for guidance", "INR, for guidance"]} />
-            <InputField control={form.control} name="discount" label="Direct booking discount" type="number" suffix="%" />
+            <SelectField control={form.control} name="prices" icon={<ReceiptIcon />} placeholder="Choose how prices show" label="Prices" options={["Total with tax", "Before tax"]} />
+            <SelectField control={form.control} name="secondCurrency" icon={<CoinsIcon />} placeholder="Choose a currency" label="Second currency" options={["None", "USD, for guidance", "INR, for guidance"]} />
+            <InputField control={form.control} name="discount" icon={<PercentIcon />} placeholder="5" label="Direct booking discount" type="number" suffix="%" />
           </div>
         </FormSection>
       </FormCard>

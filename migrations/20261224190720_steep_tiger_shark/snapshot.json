@@ -1,0 +1,277 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b1f7d91e-a5f6-42d3-9625-9f3a40af82a5",
+  "prevIds": [
+    "f5b2de02-5de7-49fd-8a3d-0c59fbd0b9f1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type_image"
+      ],
+      "writes": [
+        "s|tbl|public.room_type_image",
+        "n|tbl|public.room_type_image",
+        "e|tbl|public.room_type_image",
+        "n|rel|public.room_type_image",
+        "n|type|public.room_type_image",
+        "n|rel|public.room_type_image_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type"
+      ],
+      "writes": [
+        "s|fk|public.room_type.room_type_cover_file_id_file_id_fkey",
+        "n|fk|public.room_type.room_type_cover_file_id_file_id_fkey",
+        "e|fk|public.room_type.room_type_cover_file_id_file_id_fkey",
+        "n|con|public.room_type.room_type_cover_file_id_file_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "e|col|public.room_type.cover_file_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "cover_file_id"
+      ],
+      "writes": [
+        "s|col|public.room_type.cover_file_id",
+        "n|col|public.room_type.cover_file_id",
+        "e|col|public.room_type.cover_file_id"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_type_image",
+        "roomTypeImage_fileId_idx"
+      ],
+      "writes": [
+        "s|idx|public.roomTypeImage_fileId_idx",
+        "n|idx|public.roomTypeImage_fileId_idx",
+        "e|idx|public.roomTypeImage_fileId_idx",
+        "n|rel|public.roomTypeImage_fileId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.room_type_image",
+        "n|sch|public",
+        "n|col|public.room_type_image.file_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type_image"
+      ],
+      "writes": [
+        "s|fk|public.room_type_image.room_type_image_room_type_id_room_type_id_fkey",
+        "n|fk|public.room_type_image.room_type_image_room_type_id_room_type_id_fkey",
+        "e|fk|public.room_type_image.room_type_image_room_type_id_room_type_id_fkey",
+        "n|con|public.room_type_image.room_type_image_room_type_id_room_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_type_image",
+        "n|sch|public",
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type_image.room_type_id",
+        "n|col|public.room_type.id",
+        "e|uniqueness|public.room_type.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type_image"
+      ],
+      "writes": [
+        "s|fk|public.room_type_image.room_type_image_file_id_file_id_fkey",
+        "n|fk|public.room_type_image.room_type_image_file_id_file_id_fkey",
+        "e|fk|public.room_type_image.room_type_image_file_id_file_id_fkey",
+        "n|con|public.room_type_image.room_type_image_file_id_file_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_type_image",
+        "n|sch|public",
+        "n|tbl|public.file",
+        "n|sch|public",
+        "n|col|public.room_type_image.file_id",
+        "n|col|public.file.id",
+        "e|uniqueness|public.file.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_type_image",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "room_type_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "roomTypeImage_fileId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "file_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "room_type_image_room_type_id_room_type_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "room_type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room_type",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "room_type_image_file_id_file_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "file",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_image",
+        "name": "room_type_image_pkey",
+        "columns": [
+          "room_type_id",
+          "file_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"room_type\",\"cover_file_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"room_type\",\"room_type_cover_file_id_file_id_fkey\"]"
+    }
+  ]
+}

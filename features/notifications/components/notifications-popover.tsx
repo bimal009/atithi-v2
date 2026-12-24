@@ -10,6 +10,7 @@ import {
   WrenchIcon,
 } from "lucide-react"
 
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -75,41 +76,43 @@ export function NotificationsPopover() {
             <TabsTrigger value="unread">Unread {unread.length}</TabsTrigger>
           </TabsList>
         </Tabs>
-        <ul className="max-h-96 divide-y overflow-y-auto">
-          {items.map((item) => {
-            const Icon = ICONS[item.kind]
-            return (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="flex gap-3 px-4 py-3 hover:bg-muted"
-                >
-                  <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">{item.title}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {item.description}
+        <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0 max-h-96">
+          <ul className="divide-y">
+            {items.map((item) => {
+              const Icon = ICONS[item.kind]
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="flex gap-3 px-4 py-3 hover:bg-muted"
+                  >
+                    <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{item.title}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {item.description}
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        {item.time}
+                      </span>
                     </span>
-                    <span className="mt-1 block text-xs text-muted-foreground">
-                      {item.time}
-                    </span>
-                  </span>
-                  {item.unread && (
-                    <span className="mt-1.5 size-2 rounded-full bg-primary">
-                      <span className="sr-only">Unread</span>
-                    </span>
-                  )}
-                </Link>
+                    {item.unread && (
+                      <span className="mt-1.5 size-2 rounded-full bg-primary">
+                        <span className="sr-only">Unread</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
+            {items.length === 0 && (
+              <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+                Nothing new. You are up to date.
               </li>
-            )
-          })}
-          {items.length === 0 && (
-            <li className="px-4 py-8 text-center text-sm text-muted-foreground">
-              Nothing new. You are up to date.
-            </li>
-          )}
-        </ul>
+            )}
+          </ul>
+        </ScrollArea>
       </PopoverContent>
     </Popover>
   )

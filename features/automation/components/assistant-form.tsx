@@ -1,5 +1,10 @@
 "use client"
 
+import {
+  BotIcon,
+  LanguagesIcon,
+  UserRoundIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -49,9 +54,9 @@ export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
         </FormSection>
         <FormSection title="How it talks">
           <div className="grid gap-4 sm:grid-cols-3">
-            <InputField control={form.control} name="name" label="Name shown" />
-            <SelectField control={form.control} name="languages" label="Languages" options={["Nepali and English", "Nepali, English and Hindi"]} />
-            <SelectField control={form.control} name="handOverTo" label="Hand over to" options={["Front desk", "Sarita Poudel"]} />
+            <InputField control={form.control} name="name" icon={<BotIcon />} placeholder="Lakeside Assistant" label="Name shown" />
+            <SelectField control={form.control} name="languages" icon={<LanguagesIcon />} placeholder="Choose languages" label="Languages" options={["Nepali and English", "Nepali, English and Hindi"]} />
+            <SelectField control={form.control} name="handOverTo" icon={<UserRoundIcon />} placeholder="Choose who takes over" label="Hand over to" options={["Front desk", "Sarita Poudel"]} />
           </div>
         </FormSection>
       </FormCard>

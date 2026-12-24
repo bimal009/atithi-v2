@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  HeadingIcon,
+  TextIcon,
+} from "lucide-react"
 import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
@@ -43,8 +47,8 @@ export function SeoForm({ seo, domain }: { seo: SeoValues; domain: string }) {
       >
         <FormSection title="Home page">
           <div className="flex flex-col gap-4">
-            <InputField control={form.control} name="title" label="Title" description={`${title.length} of 60 characters.`} />
-            <TextareaField control={form.control} name="description" label="Description" description={`${description.length} of 155 characters.`} />
+            <InputField control={form.control} name="title" icon={<HeadingIcon />} placeholder="Lakeside Retreat, Pokhara" label="Title" description={`${title.length} of 60 characters.`} />
+            <TextareaField control={form.control} name="description" icon={<TextIcon />} placeholder="A quiet lakeside hotel in Pokhara. Book directly." label="Description" description={`${description.length} of 155 characters.`} />
           </div>
         </FormSection>
         <FormSection title="Options">

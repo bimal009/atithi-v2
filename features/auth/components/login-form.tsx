@@ -34,7 +34,7 @@ export function LoginForm() {
         control={form.control}
         name="email"
         label="Email address"
-        icon={<MailIcon />}
+        icon={<MailIcon />} hideLabel
         type="email"
         autoComplete="email"
       />
@@ -42,7 +42,7 @@ export function LoginForm() {
         control={form.control}
         name="password"
         label="Password"
-        icon={<LockIcon />}
+        icon={<LockIcon />} hideLabel
         type="password"
         autoComplete="current-password"
       />

@@ -2,13 +2,13 @@
 
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { RatePlanForm } from "../components/rate-plan-form"
 
 export function NewRatePlanPage() {
   const { base } = usePropertyPath()
-  const { data: roomTypes } = useRoomTypes()
+  const { data: roomTypes } = useSampleRoomTypes()
 
   if (!roomTypes) return <PageSkeleton />
 

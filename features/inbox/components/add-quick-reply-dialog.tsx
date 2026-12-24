@@ -2,7 +2,11 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { PlusIcon } from "lucide-react"
+import {
+  PlusIcon,
+  HashIcon,
+  MessageSquareIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -45,13 +49,13 @@ export function AddQuickReplyDialog() {
         <PlusIcon />
         Add quick reply
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Add quick reply</DialogTitle>
           </DialogHeader>
-          <InputField control={form.control} name="shortcut" label="Shortcut" />
-          <TextareaField control={form.control} name="text" label="Reply" />
+          <InputField control={form.control} name="shortcut" icon={<HashIcon />} placeholder="/wifi" label="Shortcut" />
+          <TextareaField control={form.control} name="text" icon={<MessageSquareIcon />} placeholder="Our Wi-Fi name is on the card in your room." label="Reply" />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={addQuickReply.isPending}>

@@ -1,5 +1,8 @@
 "use client"
 
+import {
+  ClockIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
@@ -36,7 +39,7 @@ export function SecurityForm({ values }: { values: SecurityValues }) {
             <SwitchField control={form.control} name="twoStep" label="Two-step login for managers and front desk" description="3 of 3 people have set it up." />
             <SwitchField control={form.control} name="hotelNetworkOnly" label="Front desk can log in only from the hotel network" />
           </div>
-          <SelectField control={form.control} name="logoutAfter" label="Log out shared computers after" options={["15 minutes", "30 minutes", "1 hour"]} />
+          <SelectField control={form.control} name="logoutAfter" icon={<ClockIcon />} placeholder="Choose a time" label="Log out shared computers after" options={["15 minutes", "30 minutes", "1 hour"]} />
         </div>
       </FormSection>
       <FormSection title="Sensitive actions" description="Ask for a manager PIN first">

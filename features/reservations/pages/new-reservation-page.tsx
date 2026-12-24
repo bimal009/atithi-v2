@@ -3,13 +3,13 @@
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import { useAvailability } from "@/features/rates/client/use-rates"
-import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { ReservationForm } from "../components/reservation-form"
 
 export function NewReservationPage() {
   const { base } = usePropertyPath()
-  const { data: roomTypes } = useRoomTypes()
+  const { data: roomTypes } = useSampleRoomTypes()
   const { data: availability } = useAvailability()
 
   if (!roomTypes || !availability) return <PageSkeleton />

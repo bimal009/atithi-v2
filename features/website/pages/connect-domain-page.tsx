@@ -1,5 +1,8 @@
 "use client";
 
+import {
+  GlobeIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -44,6 +47,7 @@ export function ConnectDomainPage() {
               <InputField
                 control={form.control}
                 name="domain"
+                icon={<GlobeIcon />}
                 label="Domain"
                 placeholder="lakesideretreat.com"
               />

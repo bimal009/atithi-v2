@@ -1,5 +1,8 @@
 "use client"
 
+import {
+  UserRoundIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
@@ -25,7 +28,7 @@ export function MessagingForm({ id, settings }: { id: string; settings: Messagin
     >
       <SectionCard title="How messages are handled">
         <div className="flex flex-col gap-5">
-          <SelectField control={form.control} name="sendTo" label="Send new chats to" options={["Front desk", "Sarita Poudel", "Anyone"]} />
+          <SelectField control={form.control} name="sendTo" icon={<UserRoundIcon />} placeholder="Choose who gets them" label="Send new chats to" options={["Front desk", "Sarita Poudel", "Anyone"]} />
           <div>
             <SwitchField control={form.control} name="greeting" label="Greeting for new visitors" />
             <SwitchField control={form.control} name="awayReply" label="Reply when the desk is closed" description="22:00 to 07:00, Nepal time." />

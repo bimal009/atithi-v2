@@ -2,6 +2,7 @@
 
 import { ArrowLeftIcon, CheckIcon, ClockIcon, LockIcon } from "lucide-react"
 
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { Message, MessageContent, MessageFooter } from "@/components/ui/message"
@@ -58,45 +59,47 @@ export function ConversationThread({
           {isClosed ? "Reopen" : "Close"}
         </Button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-5">
-        {conversation.messages.map((message) => (
-          <Message key={message.id} align={message.from === "guest" ? "start" : "end"}>
-            <MessageContent className="gap-1">
-              <Bubble
-                variant={
-                  message.from === "guest"
-                    ? "outline"
-                    : message.from === "note"
-                      ? "secondary"
-                      : "default"
-                }
-              >
-                <BubbleContent
-                  className={
+      <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0 flex-1">
+        <div className="flex flex-col gap-4 p-4 md:p-5">
+          {conversation.messages.map((message) => (
+            <Message key={message.id} align={message.from === "guest" ? "start" : "end"}>
+              <MessageContent className="gap-1">
+                <Bubble
+                  variant={
                     message.from === "guest"
-                      ? "bg-card!"
+                      ? "outline"
                       : message.from === "note"
-                        ? "bg-warning-muted!"
-                        : "bg-foreground! text-background!"
+                        ? "secondary"
+                        : "default"
                   }
                 >
-                  {message.from === "note" && (
-                    <span className="mb-0.5 flex items-center gap-1 text-xs font-semibold text-warning">
-                      <LockIcon className="size-3" />
-                      Team note, the guest cannot see this
-                    </span>
-                  )}
-                  {message.text}
-                </BubbleContent>
-              </Bubble>
-              <MessageFooter className="px-1 font-normal">
-                {message.author && `${message.author}, `}
-                {message.time}
-              </MessageFooter>
-            </MessageContent>
-          </Message>
-        ))}
-      </div>
+                  <BubbleContent
+                    className={
+                      message.from === "guest"
+                        ? "bg-card!"
+                        : message.from === "note"
+                          ? "bg-warning-muted!"
+                          : "bg-foreground! text-background!"
+                    }
+                  >
+                    {message.from === "note" && (
+                      <span className="mb-0.5 flex items-center gap-1 text-xs font-semibold text-warning">
+                        <LockIcon className="size-3" />
+                        Team note, the guest cannot see this
+                      </span>
+                    )}
+                    {message.text}
+                  </BubbleContent>
+                </Bubble>
+                <MessageFooter className="px-1 font-normal">
+                  {message.author && `${message.author}, `}
+                  {message.time}
+                </MessageFooter>
+              </MessageContent>
+            </Message>
+          ))}
+        </div>
+      </ScrollArea>
       <MessageComposer key={conversation.id} conversationId={conversation.id} />
     </div>
   )

@@ -2,7 +2,11 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { PlusIcon } from "lucide-react"
+import {
+  PlusIcon,
+  LinkIcon,
+  ZapIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -43,13 +47,13 @@ export function AddWebhookDialog() {
         <PlusIcon />
         Add endpoint
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Add endpoint</DialogTitle>
           </DialogHeader>
-          <InputField control={form.control} name="url" label="Address" type="url" />
-          <SelectField control={form.control} name="event" label="Event" options={webhookEvents} />
+          <InputField control={form.control} name="url" icon={<LinkIcon />} placeholder="https://example.com/webhooks/bookings" label="Address" type="url" />
+          <SelectField control={form.control} name="event" icon={<ZapIcon />} placeholder="Choose an event" label="Event" options={webhookEvents} />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={createWebhook.isPending}>

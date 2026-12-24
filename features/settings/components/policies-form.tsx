@@ -1,5 +1,11 @@
 "use client"
 
+import {
+  ClockIcon,
+  PercentIcon,
+  ScrollTextIcon,
+  UserXIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -49,7 +55,7 @@ export function PoliciesForm({ values }: { values: PoliciesValues }) {
               { value: "Strict", description: "Free until 30 days before check-in, then the full stay is charged." },
             ]}
           />
-          <SelectField control={form.control} name="noShow" label="No-show charge" options={["First night", "Full stay"]} />
+          <SelectField control={form.control} name="noShow" icon={<UserXIcon />} placeholder="Choose a charge" label="No-show charge" options={["First night", "Full stay"]} />
         </div>
       </FormSection>
       <FormSection title="Deposit">
@@ -57,14 +63,14 @@ export function PoliciesForm({ values }: { values: PoliciesValues }) {
           <SwitchField control={form.control} name="takeDeposit" label="Take a deposit on direct bookings" />
           {takeDeposit && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <InputField control={form.control} name="deposit" label="Deposit" type="number" suffix="%" />
-              <InputField control={form.control} name="releaseAfter" label="Release unpaid bookings after" type="number" suffix="hours" />
+              <InputField control={form.control} name="deposit" icon={<PercentIcon />} placeholder="30" label="Deposit" type="number" suffix="%" />
+              <InputField control={form.control} name="releaseAfter" icon={<ClockIcon />} placeholder="24" label="Release unpaid bookings after" type="number" suffix="hours" />
             </div>
           )}
         </div>
       </FormSection>
       <FormSection title="House rules">
-        <TextareaField control={form.control} name="houseRules" label="Guests see these before they pay" rows={4} />
+        <TextareaField control={form.control} name="houseRules" icon={<ScrollTextIcon />} placeholder="No smoking in rooms. Quiet hours from 10 PM to 6 AM." label="Guests see these before they pay" rows={4} />
       </FormSection>
       </FormCard>
     </form>

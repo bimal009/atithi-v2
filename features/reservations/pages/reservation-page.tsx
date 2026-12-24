@@ -20,7 +20,7 @@ import { DescriptionList, PriceLines } from "@/components/shared/description-lis
 import { StatusBadge } from "@/components/shared/status-badge"
 import { countNights, formatDate, formatNpr, plural } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useReservation } from "../client/use-reservations"
 import { FolioTable } from "../components/folio-table"
@@ -31,7 +31,7 @@ export function ReservationPage() {
   const { base } = usePropertyPath()
   const { reservationId } = useParams<{ reservationId: string }>()
   const { data: reservation } = useReservation(reservationId)
-  const { data: roomTypes = [] } = useRoomTypes()
+  const { data: roomTypes = [] } = useSampleRoomTypes()
 
   if (reservation === undefined) return <PageSkeleton />
   if (reservation === null) notFound()

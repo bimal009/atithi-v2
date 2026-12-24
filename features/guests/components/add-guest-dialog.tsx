@@ -2,7 +2,12 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { UserPlusIcon } from "lucide-react"
+import {
+  UserPlusIcon,
+  GlobeIcon,
+  PhoneIcon,
+  UserIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -46,7 +51,7 @@ export function AddGuestDialog() {
         <UserPlusIcon />
         Add guest
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Add guest</DialogTitle>
@@ -54,9 +59,9 @@ export function AddGuestDialog() {
               Contact details stay private to your team.
             </DialogDescription>
           </DialogHeader>
-          <InputField control={form.control} name="name" label="Full name" />
-          <InputField control={form.control} name="phone" label="Mobile" type="tel" />
-          <InputField control={form.control} name="country" label="From" />
+          <InputField control={form.control} name="name" icon={<UserIcon />} placeholder="Anisha Gurung" label="Full name" />
+          <InputField control={form.control} name="phone" icon={<PhoneIcon />} placeholder="98XXXXXXXX" label="Mobile" type="tel" />
+          <InputField control={form.control} name="country" icon={<GlobeIcon />} placeholder="Nepal" label="From" />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={createGuest.isPending}>

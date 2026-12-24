@@ -1,0 +1,1 @@
+ALTER TABLE "room_type" ADD COLUMN "max_children" integer DEFAULT 0 NOT NULL;

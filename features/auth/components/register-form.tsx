@@ -29,14 +29,14 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <InputField control={form.control} name="name" label="Full name" icon={<UserIcon />} autoComplete="name" />
-      <InputField control={form.control} name="email" label="Email address" icon={<MailIcon />} type="email" autoComplete="email" />
+      <InputField control={form.control} name="name" label="Full name" icon={<UserIcon />} hideLabel autoComplete="name" />
+      <InputField control={form.control} name="email" label="Email address" icon={<MailIcon />} hideLabel type="email" autoComplete="email" />
       <InputField
         control={form.control}
         name="password"
         label="Password"
         description="Use 10 characters or more, with a number."
-        icon={<LockIcon />}
+        icon={<LockIcon />} hideLabel
         type="password"
         autoComplete="new-password"
       />

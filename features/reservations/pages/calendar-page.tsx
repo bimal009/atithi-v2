@@ -10,7 +10,7 @@ import { PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import { useRooms } from "@/features/room/client/use-room"
-import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useAllReservations } from "../client/use-reservations"
 import { barStyles, TapeChart } from "../components/tape-chart"
@@ -21,7 +21,7 @@ const legend = ["Checked in", "Confirmed", "Pending", "Checked out", "Out of ord
 export function CalendarPage() {
   const { propertyId, base } = usePropertyPath()
   const [{ from, type }, setParams] = useQueryStates(calendarParams)
-  const { data: roomTypes } = useRoomTypes()
+  const { data: roomTypes } = useSampleRoomTypes()
   const { data: rooms } = useRooms()
   const { data: reservations } = useAllReservations(propertyId)
 

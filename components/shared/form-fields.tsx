@@ -27,6 +27,7 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
+  InputGroupTextarea,
 } from "@/components/ui/input-group"
 import {
   Popover,
@@ -42,7 +43,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
 import { SettingRow } from "@/components/shared/setting-row"
 import { TODAY } from "@/lib/constants"
 import { formatDate } from "@/lib/format"
@@ -62,13 +62,15 @@ export function InputField<T extends FieldValues>({
   prefix,
   suffix,
   icon,
+  hideLabel,
   type = "text",
   ...props
 }: FieldProps<T> & {
   prefix?: string
   suffix?: string
-  // With an icon the label is read out only, and shows as the placeholder.
   icon?: React.ReactNode
+  // The label is read out only, and shows as the placeholder.
+  hideLabel?: boolean
 } & Omit<React.ComponentProps<"input">, "name" | "prefix">) {
   const [visible, setVisible] = useState(false)
 
@@ -78,10 +80,10 @@ export function InputField<T extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={name} className={icon ? "sr-only" : undefined}>
+          <FieldLabel htmlFor={name} className={hideLabel ? "sr-only" : undefined}>
             {label}
           </FieldLabel>
-          <InputGroup className={icon ? "h-11 rounded-xl bg-card" : "bg-card"}>
+          <InputGroup className={hideLabel ? "h-11 rounded-xl bg-card" : "bg-card"}>
             {icon && <InputGroupAddon>{icon}</InputGroupAddon>}
             {prefix && (
               <InputGroupAddon>
@@ -89,7 +91,7 @@ export function InputField<T extends FieldValues>({
               </InputGroupAddon>
             )}
             <InputGroupInput
-              placeholder={icon ? label : undefined}
+              placeholder={hideLabel ? label : undefined}
               {...props}
               {...field}
               id={name}
@@ -138,7 +140,13 @@ export function TextareaField<T extends FieldValues>({
   label,
   description,
   rows = 3,
-}: FieldProps<T> & { rows?: number }) {
+  icon,
+  placeholder,
+}: FieldProps<T> & {
+  rows?: number
+  icon?: React.ReactNode
+  placeholder?: string
+}) {
   return (
     <Controller
       control={control}
@@ -146,13 +154,18 @@ export function TextareaField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
-          <Textarea
-            {...field}
-            id={name}
-            rows={rows}
-            className="bg-card"
-            aria-invalid={fieldState.invalid}
-          />
+          <InputGroup className="bg-card">
+            {icon && (
+              <InputGroupAddon className="self-start pt-2.5">{icon}</InputGroupAddon>
+            )}
+            <InputGroupTextarea
+              {...field}
+              id={name}
+              rows={rows}
+              placeholder={placeholder}
+              aria-invalid={fieldState.invalid}
+            />
+          </InputGroup>
           {description && !fieldState.error && (
             <FieldDescription className="text-xs">{description}</FieldDescription>
           )}
@@ -170,7 +183,11 @@ export function SelectField<T extends FieldValues>({
   description,
   options,
   labels,
+  icon,
+  placeholder = "Choose one",
 }: FieldProps<T> & {
+  icon?: React.ReactNode
+  placeholder?: string
   options: readonly string[]
   /** What to show for an option, when it is not the value itself. */
   labels?: Record<string, string>
@@ -183,8 +200,11 @@ export function SelectField<T extends FieldValues>({
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
           <Select items={labels} value={field.value || null} onValueChange={field.onChange}>
-            <SelectTrigger id={name} aria-invalid={fieldState.invalid}>
-              <SelectValue placeholder="Choose one" />
+            <SelectTrigger id={name} aria-invalid={fieldState.invalid} className="w-full">
+              {icon && (
+                <span className="text-muted-foreground [&>svg]:size-4">{icon}</span>
+              )}
+              <SelectValue placeholder={placeholder} className="flex-1 text-left" />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
               {options.map((option) => (

@@ -1,5 +1,13 @@
 "use client"
 
+import {
+  BanknoteIcon,
+  CalendarXIcon,
+  MoonIcon,
+  SlidersHorizontalIcon,
+  TagIcon,
+  WalletIcon,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
@@ -24,7 +32,7 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
 import { formatNumber } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import type { RoomType } from "@/features/room-type/schema"
+import type { SampleRoomType } from "@/features/room-type/schema"
 
 import { planPrice } from "../api/rates"
 import { useSaveRatePlan } from "../client/use-rates"
@@ -43,7 +51,7 @@ export function RatePlanForm({
   roomTypes,
 }: {
   plan?: RatePlan
-  roomTypes: RoomType[]
+  roomTypes: SampleRoomType[]
 }) {
   const router = useRouter()
   const { base } = usePropertyPath()
@@ -98,7 +106,7 @@ export function RatePlanForm({
       >
         <FormSection title="Price rule">
           <div className="flex flex-col gap-5">
-            <InputField control={form.control} name="name" label="Name guests see" />
+            <InputField control={form.control} name="name" icon={<TagIcon />} placeholder="Breakfast included" label="Name guests see" />
             <RadioField
               control={form.control}
               name="priceMode"
@@ -113,10 +121,12 @@ export function RatePlanForm({
             />
             {priceMode === "Follow another plan" && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <SelectField control={form.control} name="adjustment" label="Adjust by" options={adjustments} />
+                <SelectField control={form.control} name="adjustment" icon={<SlidersHorizontalIcon />} placeholder="Choose a change" label="Adjust by" options={adjustments} />
                 <InputField
                   control={form.control}
                   name="amount"
+                  icon={<BanknoteIcon />}
+                  placeholder="10"
                   label="Amount"
                   type="number"
                   suffix={adjustment.endsWith("percentage") ? "%" : "NPR"}
@@ -128,9 +138,9 @@ export function RatePlanForm({
         <FormSection title="Rules">
           <div className="flex flex-col gap-5">
             <div className="grid gap-4 sm:grid-cols-3">
-              <SelectField control={form.control} name="cancellation" label="Cancellation" options={cancellationRules} />
-              <SelectField control={form.control} name="payment" label="Payment" options={paymentRules} />
-              <InputField control={form.control} name="minNights" label="Minimum stay" type="number" suffix="nights" />
+              <SelectField control={form.control} name="cancellation" icon={<CalendarXIcon />} placeholder="Choose a rule" label="Cancellation" options={cancellationRules} />
+              <SelectField control={form.control} name="payment" icon={<WalletIcon />} placeholder="Choose a rule" label="Payment" options={paymentRules} />
+              <InputField control={form.control} name="minNights" icon={<MoonIcon />} placeholder="1" label="Minimum stay" type="number" suffix="nights" />
             </div>
             <div>
               <SwitchField control={form.control} name="breakfast" label="Breakfast included" />

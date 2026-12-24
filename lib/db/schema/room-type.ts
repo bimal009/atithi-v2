@@ -2,6 +2,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -24,15 +25,13 @@ export const roomType = pgTable(
     name: text("name").notNull(),
     code: text("code").notNull(),
     description: text("description"),
-    coverFileId: text("cover_file_id").references(() => file.id, {
-      onDelete: "set null",
-    }),
     bed: text("bed", {
       enum: bedTypes,
     }).notNull(),
     size: integer("size").notNull(),
     adults: integer("adults").notNull(),
     maxGuests: integer("max_guests").notNull(),
+    maxChildren: integer("max_children").notNull().default(0),
     rate: integer("rate").notNull(),
     extraAdult: integer("extra_adult").notNull(),
     child: integer("child").notNull(),
@@ -52,5 +51,22 @@ export const roomType = pgTable(
     index("roomType_propertyId_idx").on(table.propertyId),
     uniqueIndex("roomType_propertyId_code_uidx").on(table.propertyId, table.code),
     uniqueIndex("roomType_propertyId_name_uidx").on(table.propertyId, table.name),
+  ],
+);
+
+export const roomTypeImage = pgTable(
+  "room_type_image",
+  {
+    roomTypeId: text("room_type_id")
+      .notNull()
+      .references(() => roomType.id, { onDelete: "cascade" }),
+    fileId: text("file_id")
+      .notNull()
+      .references(() => file.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.roomTypeId, table.fileId] }),
+    index("roomTypeImage_fileId_idx").on(table.fileId),
   ],
 );

@@ -2,6 +2,7 @@
 
 import { useQueryStates } from "nuqs"
 
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ChannelIcon } from "@/components/shared/channel-label"
 import { SearchInput } from "@/components/shared/filters"
@@ -44,42 +45,44 @@ export function ConversationList({
           </TabsList>
         </Tabs>
       </div>
-      <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
-        {items.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              aria-current={item.id === activeId}
-              onClick={() => setParams({ chat: item.id })}
-              className="flex w-full gap-3 px-4 py-3 text-left hover:bg-muted aria-current:bg-accent"
-            >
-              <span className="relative self-start">
-                <UserAvatar name={item.guest} className="size-9" />
-                <span className="absolute -right-1 -bottom-1 rounded-full bg-card p-0.5">
-                  <ChannelIcon channel={item.channel} size={13} />
-                </span>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex justify-between gap-2">
-                  <span className="truncate text-sm font-medium">{item.guest}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {item.time}
+      <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0 flex-1">
+        <ul className="divide-y">
+          {items.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                aria-current={item.id === activeId}
+                onClick={() => setParams({ chat: item.id })}
+                className="flex w-full gap-3 px-4 py-3 text-left hover:bg-muted aria-current:bg-accent"
+              >
+                <span className="relative self-start">
+                  <UserAvatar name={item.guest} className="size-9" />
+                  <span className="absolute -right-1 -bottom-1 rounded-full bg-card p-0.5">
+                    <ChannelIcon channel={item.channel} size={13} />
                   </span>
                 </span>
-                <span className="mt-0.5 block truncate text-xs">
-                  {item.messages.findLast((message) => message.from !== "note")!.text}
+                <span className="min-w-0 flex-1">
+                  <span className="flex justify-between gap-2">
+                    <span className="truncate text-sm font-medium">{item.guest}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {item.time}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs">
+                    {item.messages.findLast((message) => message.from !== "note")!.text}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{item.tag}</span>
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{item.tag}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-        {items.length === 0 && (
-          <li className="px-4 py-10 text-center text-sm text-muted-foreground">
-            No conversations here
-          </li>
-        )}
-      </ul>
+              </button>
+            </li>
+          ))}
+          {items.length === 0 && (
+            <li className="px-4 py-10 text-center text-sm text-muted-foreground">
+              No conversations here
+            </li>
+          )}
+        </ul>
+      </ScrollArea>
     </div>
   )
 }

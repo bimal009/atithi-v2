@@ -2,7 +2,13 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { PlusIcon } from "lucide-react"
+import {
+  PlusIcon,
+  FlagIcon,
+  MapPinIcon,
+  TextIcon,
+  WrenchIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -45,15 +51,15 @@ export function ReportIssueDialog() {
         <PlusIcon />
         Report issue
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Report issue</DialogTitle>
           </DialogHeader>
-          <InputField control={form.control} name="title" label="What is wrong?" />
-          <InputField control={form.control} name="place" label="Where?" placeholder="Room 209" />
-          <SelectField control={form.control} name="priority" label="Priority" options={priorities} />
-          <TextareaField control={form.control} name="description" label="Details (optional)" />
+          <InputField control={form.control} name="title" icon={<WrenchIcon />} placeholder="Hot water is not working" label="What is wrong?" />
+          <InputField control={form.control} name="place" icon={<MapPinIcon />} label="Where?" placeholder="Room 209" />
+          <SelectField control={form.control} name="priority" icon={<FlagIcon />} placeholder="Choose a priority" label="Priority" options={priorities} />
+          <TextareaField control={form.control} name="description" icon={<TextIcon />} placeholder="When it started and what you already tried." label="Details (optional)" />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={createIssue.isPending}>

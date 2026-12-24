@@ -2,7 +2,11 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { PlusIcon } from "lucide-react"
+import {
+  PlusIcon,
+  KeyRoundIcon,
+  ShieldIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -44,14 +48,14 @@ export function CreateKeyDialog() {
         <PlusIcon />
         Create key
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Create API key</DialogTitle>
             <DialogDescription>Give each tool its own key, so you can remove one alone.</DialogDescription>
           </DialogHeader>
-          <InputField control={form.control} name="name" label="Name" placeholder="Accounting export" />
-          <SelectField control={form.control} name="access" label="Access" options={["Read only", "Reservations", "Full access"]} />
+          <InputField control={form.control} name="name" icon={<KeyRoundIcon />} label="Name" placeholder="Accounting export" />
+          <SelectField control={form.control} name="access" icon={<ShieldIcon />} placeholder="Choose access" label="Access" options={["Read only", "Reservations", "Full access"]} />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={createKey.isPending}>

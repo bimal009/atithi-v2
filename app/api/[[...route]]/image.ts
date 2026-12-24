@@ -1,5 +1,4 @@
 import { zValidator } from "@hono/zod-validator";
-import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { saveImageSchema } from "@/features/image/schema";
@@ -8,8 +7,8 @@ import {
   requireOrganization,
   type OrganizationVariables,
 } from "@/lib/api/middleware";
+import { removeUnusedImage } from "@/lib/api/image";
 import {
-  conflict,
   created,
   fail,
   forbidden,
@@ -77,12 +76,6 @@ export const imageRoutes = new Hono<{ Variables: OrganizationVariables }>()
     });
     if (!found) return notFound(c, "Photo not found.");
 
-    const used = await db.query.property.findFirst({
-      where: { coverFileId: found.id },
-    });
-    if (used) return conflict(c, "That photo is a property cover.");
-
-    await imagekit.files.delete(found.fileId);
-    await db.delete(file).where(eq(file.id, found.id));
+    await removeUnusedImage(found);
     return ok(c, found.id);
   });

@@ -13,13 +13,14 @@ import {
 import { parseAsStringLiteral, useQueryStates } from "nuqs"
 import { useForm, useWatch } from "react-hook-form"
 
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import type { Property } from "@/features/properties/api/properties"
-import type { RoomType } from "@/features/room-type/schema"
+import type { SampleRoomType } from "@/features/room-type/schema"
 
 import { useSaveContent } from "../client/use-website"
 import { siteSections, websiteFormSchema, type WebsiteFormValues } from "../schema"
@@ -47,7 +48,7 @@ export function WebsiteEditor({
   content: WebsiteFormValues
   domain: string
   property: Property
-  roomTypes: RoomType[]
+  roomTypes: SampleRoomType[]
 }) {
   const { base } = usePropertyPath()
   const [{ section, device }, setParams] = useQueryStates({
@@ -95,32 +96,39 @@ export function WebsiteEditor({
         <PublishDialog />
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <nav aria-label="Sections" className="flex shrink-0 gap-1 overflow-x-auto border-b bg-card p-3 lg:w-52 lg:flex-col lg:border-r lg:border-b-0">
-          {siteSections.map((name) => {
-            const { label, icon: Icon } = SECTIONS[name]
-            return (
-              <Button
-                key={name}
-                type="button"
-                variant="ghost"
-                aria-current={name === section ? "true" : undefined}
-                className="justify-start px-3 aria-current:bg-accent aria-current:text-accent-foreground"
-                onClick={() => setParams({ section: name })}
-              >
-                <Icon />
-                {label}
-              </Button>
-            )
-          })}
-        </nav>
-        <div className="min-w-0 flex-1 overflow-y-auto bg-muted p-4 md:p-6">
-          <BrowserFrame url={domain} className={cn("mx-auto", WIDTHS[device])}>
-            <SitePreview content={values} property={property} roomTypes={roomTypes} selected={section} />
-          </BrowserFrame>
-        </div>
-        <aside className="flex shrink-0 flex-col gap-4 overflow-y-auto border-t bg-card p-4 lg:w-80 lg:border-t-0 lg:border-l">
-          <EditorPanel control={form.control} section={section} />
-        </aside>
+        <ScrollArea className="shrink-0 border-b bg-card lg:w-52 lg:border-r lg:border-b-0">
+          <nav aria-label="Sections" className="flex gap-1 p-3 lg:flex-col">
+            {siteSections.map((name) => {
+              const { label, icon: Icon } = SECTIONS[name]
+              return (
+                <Button
+                  key={name}
+                  type="button"
+                  variant="ghost"
+                  aria-current={name === section ? "true" : undefined}
+                  className="justify-start px-3 aria-current:bg-accent aria-current:text-accent-foreground"
+                  onClick={() => setParams({ section: name })}
+                >
+                  <Icon />
+                  {label}
+                </Button>
+              )
+            })}
+          </nav>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
+        <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0 min-w-0 flex-1 bg-muted">
+          <div className="p-4 md:p-6">
+            <BrowserFrame url={domain} className={cn("mx-auto", WIDTHS[device])}>
+              <SitePreview content={values} property={property} roomTypes={roomTypes} selected={section} />
+            </BrowserFrame>
+          </div>
+        </ScrollArea>
+        <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0 shrink-0 border-t bg-card lg:w-80 lg:border-t-0 lg:border-l">
+          <aside className="flex flex-col gap-4 p-4">
+            <EditorPanel control={form.control} section={section} />
+          </aside>
+        </ScrollArea>
       </div>
     </form>
   )

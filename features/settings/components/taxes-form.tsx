@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  PercentIcon,
+  ReceiptTextIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -44,9 +48,9 @@ export function TaxesForm({ values }: { values: TaxesValues }) {
       >
         <FormSection title="Rates" description="Added in this order on every bill">
           <div className="flex flex-col gap-4">
-            <InputField control={form.control} name="serviceCharge" label="Service charge" type="number" suffix="%" />
-            <InputField control={form.control} name="vat" label="VAT" type="number" suffix="%" />
-            <InputField control={form.control} name="vatNumber" label="VAT number on invoices" />
+            <InputField control={form.control} name="serviceCharge" icon={<PercentIcon />} placeholder="10" label="Service charge" type="number" suffix="%" />
+            <InputField control={form.control} name="vat" icon={<PercentIcon />} placeholder="13" label="VAT" type="number" suffix="%" />
+            <InputField control={form.control} name="vatNumber" icon={<ReceiptTextIcon />} placeholder="123456789" label="VAT number on invoices" />
           </div>
         </FormSection>
         <FormSection title="How prices are shown">

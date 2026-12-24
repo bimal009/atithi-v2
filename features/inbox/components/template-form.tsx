@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  MessageSquareIcon,
+  TagIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
@@ -31,8 +35,8 @@ export function TemplateForm({ template }: { template: MessageTemplate }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <InputField control={form.control} name="name" label="Name" />
-      <TextareaField control={form.control} name="text" label="Message" rows={8} />
+      <InputField control={form.control} name="name" icon={<TagIcon />} placeholder="Booking confirmation" label="Name" />
+      <TextareaField control={form.control} name="text" icon={<MessageSquareIcon />} placeholder={"Namaste {guest}, your booking is confirmed."} label="Message" rows={8} />
       <div>
         <p className="mb-2 text-sm font-medium">Insert</p>
         <div className="flex flex-wrap gap-1.5">

@@ -1,8 +1,16 @@
 "use client"
 
+import {
+  BanknoteIcon,
+  Building2Icon,
+  TagIcon,
+  TextIcon,
+  UsersIcon,
+} from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -35,18 +43,22 @@ export function VenueFormDialog({ venue, onClose }: { venue?: Venue; onClose: ()
 
   return (
     <Dialog open disablePointerDismissal onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{venue ? `Edit ${venue.name}` : "Add venue"}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={form.handleSubmit(submit)} noValidate className="flex flex-col gap-4">
-          <InputField control={form.control} name="name" label="Venue name" placeholder="For example, Banquet Hall" />
-          <TextareaField control={form.control} name="description" label="Description" />
-          <InputField control={form.control} name="capacity" label="Capacity" type="number" suffix="guests" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <InputField control={form.control} name="price" label="Price" type="number" prefix="NPR" />
-            <SelectField control={form.control} name="priceUnit" label="Charged" options={priceUnits} />
-          </div>
+        <form onSubmit={form.handleSubmit(submit)} noValidate className="flex min-h-0 flex-col gap-4">
+          <ScrollArea className="-mx-4 flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0">
+            <div className="flex flex-col gap-4 px-4 py-1">
+              <InputField control={form.control} name="name" icon={<Building2Icon />} label="Venue name" placeholder="For example, Banquet Hall" />
+              <TextareaField control={form.control} name="description" icon={<TextIcon />} placeholder="Ground floor hall with a stage and its own entrance." label="Description" />
+              <InputField control={form.control} name="capacity" icon={<UsersIcon />} placeholder="200" label="Capacity" type="number" suffix="guests" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <InputField control={form.control} name="price" icon={<BanknoteIcon />} placeholder="25000" label="Price" type="number" prefix="NPR" />
+                <SelectField control={form.control} name="priceUnit" icon={<TagIcon />} placeholder="Choose a unit" label="Charged" options={priceUnits} />
+              </div>
+            </div>
+          </ScrollArea>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={save.isPending}>

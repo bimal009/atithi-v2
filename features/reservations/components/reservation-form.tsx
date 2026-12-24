@@ -1,5 +1,16 @@
 "use client"
 
+import {
+  BabyIcon,
+  GlobeIcon,
+  MailIcon,
+  NotebookPenIcon,
+  PhoneIcon,
+  StoreIcon,
+  TagIcon,
+  UserIcon,
+  WalletIcon,
+} from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -34,7 +45,7 @@ import {
 import { countNights, formatDate, formatNpr, formatNumber, plural } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import type { AvailabilityDay } from "@/features/rates/schema"
-import type { RoomType } from "@/features/room-type/schema"
+import type { SampleRoomType } from "@/features/room-type/schema"
 
 import { useCreateReservation } from "../client/use-reservations"
 import {
@@ -50,7 +61,7 @@ export function ReservationForm({
   roomTypes,
   availability,
 }: {
-  roomTypes: RoomType[]
+  roomTypes: SampleRoomType[]
   availability: Record<string, AvailabilityDay[]>
 }) {
   const router = useRouter()
@@ -81,7 +92,7 @@ export function ReservationForm({
   const roomType = roomTypes.find((type) => type.id === values.roomTypeId)
   const nights = Math.max(0, countNights(values.checkIn, values.checkOut))
   // The room must be free every night. Dates without data count as fully open.
-  const freeRooms = (type: RoomType) =>
+  const freeRooms = (type: SampleRoomType) =>
     Math.min(
       type.numbers.length,
       ...(availability[type.id] ?? [])
@@ -126,8 +137,8 @@ export function ReservationForm({
               label="Check-out"
               description={plural(nights, "night")}
             />
-            <InputField control={form.control} name="adults" label="Adults" type="number" min={1} />
-            <InputField control={form.control} name="children" label="Children" type="number" min={0} />
+            <InputField control={form.control} name="adults" icon={<UserIcon />} placeholder="2" label="Adults" type="number" min={1} />
+            <InputField control={form.control} name="children" icon={<BabyIcon />} placeholder="0" label="Children" type="number" min={0} />
           </CardContent>
         </Card>
 
@@ -186,7 +197,7 @@ export function ReservationForm({
               )}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField control={form.control} name="ratePlan" label="Rate plan" options={ratePlanNames} />
+              <SelectField control={form.control} name="ratePlan" icon={<TagIcon />} placeholder="Choose a rate plan" label="Rate plan" options={ratePlanNames} />
             </div>
           </CardContent>
         </Card>
@@ -196,12 +207,12 @@ export function ReservationForm({
             <CardTitle>Guest</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <InputField control={form.control} name="guest" label="Full name" autoComplete="off" />
-            <InputField control={form.control} name="phone" label="Mobile" type="tel" />
-            <InputField control={form.control} name="email" label="Email (optional)" type="email" />
-            <SelectField control={form.control} name="nationality" label="Nationality" options={nationalities} />
+            <InputField control={form.control} name="guest" icon={<UserIcon />} placeholder="Anisha Gurung" label="Full name" autoComplete="off" />
+            <InputField control={form.control} name="phone" icon={<PhoneIcon />} placeholder="98XXXXXXXX" label="Mobile" type="tel" />
+            <InputField control={form.control} name="email" icon={<MailIcon />} placeholder="guest@example.com" label="Email (optional)" type="email" />
+            <SelectField control={form.control} name="nationality" icon={<GlobeIcon />} placeholder="Choose a country" label="Nationality" options={nationalities} />
             <div className="sm:col-span-2">
-              <TextareaField control={form.control} name="note" label="Note for staff (optional)" rows={2} />
+              <TextareaField control={form.control} name="note" icon={<NotebookPenIcon />} placeholder="Late arrival, needs an extra blanket." label="Note for staff (optional)" rows={2} />
             </div>
           </CardContent>
         </Card>
@@ -224,10 +235,12 @@ export function ReservationForm({
             ]}
             total={["Total", formatNpr(total)]}
           />
-          <SelectField control={form.control} name="source" label="Booking source" options={bookingSources} />
+          <SelectField control={form.control} name="source" icon={<StoreIcon />} placeholder="Choose a source" label="Booking source" options={bookingSources} />
           <SelectField
             control={form.control}
             name="deposit"
+            icon={<WalletIcon />}
+            placeholder="Choose a deposit"
             label="Deposit now"
             description={`30% policy, ${formatNpr(total * 0.3)}`}
             options={depositOptions}

@@ -18,7 +18,7 @@ import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { formatNumber } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { planPrice } from "../api/rates"
 import { useRatePlans } from "../client/use-rates"
@@ -36,7 +36,7 @@ function priceRule(plan: RatePlan) {
 export function RatePlansPage() {
   const { base } = usePropertyPath()
   const { data: plans } = useRatePlans()
-  const { data: roomTypes } = useRoomTypes()
+  const { data: roomTypes } = useSampleRoomTypes()
 
   if (!plans || !roomTypes) return <PageSkeleton />
 

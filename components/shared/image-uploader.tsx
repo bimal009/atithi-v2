@@ -47,11 +47,11 @@ export function ImageUploader({
   }
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("@container flex flex-col gap-3", className)}>
       {!full && (
         <label
           className={cn(
-            "flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition-colors focus-within:border-ring hover:bg-muted/50",
+            "flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors focus-within:border-ring hover:bg-muted/50",
             dragging && "border-primary bg-primary/10",
             disabled && "pointer-events-none opacity-50",
           )}
@@ -102,7 +102,7 @@ export function ImageUploader({
       )}
 
       {files.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 @sm:grid-cols-3 @lg:grid-cols-4">
           {files.map((file, index) => (
             <li
               key={`${file.name}-${file.lastModified}-${index}`}

@@ -1,5 +1,8 @@
 "use client"
 
+import {
+  ArchiveIcon,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -59,7 +62,7 @@ export function ArchiveProperty({ name }: { name: string }) {
                   The website goes offline and stops taking bookings.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <InputField control={form.control} name="name" label={`Type ${name} to confirm`} autoComplete="off" />
+              <InputField control={form.control} name="name" icon={<ArchiveIcon />} placeholder="Property name" label={`Type ${name} to confirm`} autoComplete="off" />
               <AlertDialogFooter>
                 <AlertDialogCancel>Keep property</AlertDialogCancel>
                 <Button type="submit" variant="destructive">

@@ -1,26 +1,52 @@
-import { delay } from "@/lib/delay"
+import type { InferResponseType } from "hono/client";
 
-import type { RoomTypeFormValues } from "../schema"
-import { roomTypes } from "./data"
+import { api } from "@/lib/api/client";
 
-export const getRoomTypes = () => delay([...roomTypes])
+import type { RoomTypeFormValues } from "../schema";
 
-export const getRoomType = (roomTypeId: string) =>
-  delay(roomTypes.find((type) => type.id === roomTypeId) ?? null)
+export type RoomType = Extract<
+  InferResponseType<(typeof api)["room-type"]["$get"]>,
+  { success: true }
+>["data"][number];
 
-export function saveRoomType(
-  roomTypeId: string | undefined,
-  values: RoomTypeFormValues
+export async function getRoomTypes(propertyId: string) {
+  const res = await api["room-type"].$get({ query: { propertyId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function createRoomType(
+  propertyId: string,
+  values: RoomTypeFormValues,
 ) {
-  const existing = roomTypes.find((type) => type.id === roomTypeId)
-  if (existing) return delay(Object.assign(existing, values))
+  const res = await api["room-type"].$post({
+    query: { propertyId },
+    json: values,
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
 
-  const created = {
-    ...values,
-    id: values.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    image: "/images/heritage.jpg",
-    numbers: [],
-  }
-  roomTypes.push(created)
-  return delay(created)
+export async function updateRoomType(
+  roomTypeId: string,
+  values: RoomTypeFormValues,
+) {
+  const res = await api["room-type"][":roomTypeId"].$patch({
+    param: { roomTypeId },
+    json: values,
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function deleteRoomType(roomTypeId: string) {
+  const res = await api["room-type"][":roomTypeId"].$delete({
+    param: { roomTypeId },
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
 }

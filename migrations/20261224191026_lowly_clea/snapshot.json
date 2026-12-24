@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "752402e7-131c-49c5-8824-b64659820dc9",
+  "prevIds": [
+    "b1f7d91e-a5f6-42d3-9625-9f3a40af82a5"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "max_children"
+      ],
+      "writes": [
+        "s|col|public.room_type.max_children",
+        "n|col|public.room_type.max_children",
+        "e|col|public.room_type.max_children"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "max_children",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

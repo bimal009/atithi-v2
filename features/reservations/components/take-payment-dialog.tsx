@@ -2,7 +2,10 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { BanknoteIcon } from "lucide-react"
+import {
+  BanknoteIcon,
+  WalletIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -69,7 +72,7 @@ export function TakePaymentDialog({
         <BanknoteIcon />
         Take payment
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Take payment</DialogTitle>
@@ -77,8 +80,8 @@ export function TakePaymentDialog({
               {guest} still owes {formatNpr(due)}.
             </DialogDescription>
           </DialogHeader>
-          <InputField control={form.control} name="amount" label="Amount" type="number" prefix="NPR" />
-          <SelectField control={form.control} name="method" label="Method" options={methods} />
+          <InputField control={form.control} name="amount" icon={<BanknoteIcon />} placeholder="6500" label="Amount" type="number" prefix="NPR" />
+          <SelectField control={form.control} name="method" icon={<WalletIcon />} placeholder="Choose a method" label="Method" options={methods} />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={takePayment.isPending}>

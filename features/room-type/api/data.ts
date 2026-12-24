@@ -1,9 +1,9 @@
-import type { RoomType } from "../schema"
+import type { SampleRoomType } from "../schema"
 
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => from + index)
 
-export const roomTypes: RoomType[] = [
+export const roomTypes: SampleRoomType[] = [
   {
     id: "deluxe-lake-view",
     code: "DLX",

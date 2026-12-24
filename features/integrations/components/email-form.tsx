@@ -1,5 +1,10 @@
 "use client"
 
+import {
+  LanguagesIcon,
+  MailIcon,
+  UserIcon,
+} from "lucide-react"
 import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
@@ -32,9 +37,9 @@ export function EmailForm({ id, settings }: { id: string; settings: EmailValues 
     >
       <SectionCard title="Sender">
         <div className="flex flex-col gap-4">
-          <InputField control={form.control} name="fromName" label="From name" />
-          <InputField control={form.control} name="fromAddress" label="From address" type="email" />
-          <SelectField control={form.control} name="language" label="Footer language" options={["English", "Nepali"]} />
+          <InputField control={form.control} name="fromName" icon={<UserIcon />} placeholder="Lakeside Retreat" label="From name" />
+          <InputField control={form.control} name="fromAddress" icon={<MailIcon />} placeholder="stay@yourhotel.com" label="From address" type="email" />
+          <SelectField control={form.control} name="language" icon={<LanguagesIcon />} placeholder="Choose a language" label="Footer language" options={["English", "Nepali"]} />
           <Button type="submit" className="self-end" disabled={save.isPending}>
             Save changes
           </Button>

@@ -52,11 +52,20 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.property.id,
       optional: false,
     }),
-    cover: r.one.file({
-      from: r.roomType.coverFileId,
-      to: r.file.id,
-    }),
+    images: r.many.roomTypeImage(),
     rooms: r.many.room(),
+  },
+  roomTypeImage: {
+    roomType: r.one.roomType({
+      from: r.roomTypeImage.roomTypeId,
+      to: r.roomType.id,
+      optional: false,
+    }),
+    file: r.one.file({
+      from: r.roomTypeImage.fileId,
+      to: r.file.id,
+      optional: false,
+    }),
   },
   room: {
     property: r.one.property({

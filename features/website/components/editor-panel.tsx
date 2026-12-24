@@ -1,6 +1,13 @@
 "use client"
 
-import { PlusIcon, TrashIcon } from "lucide-react"
+import {
+  PlusIcon,
+  TrashIcon,
+  HeadingIcon,
+  LinkIcon,
+  MousePointerClickIcon,
+  TextIcon,
+} from "lucide-react"
 import { Controller, useFieldArray, type Control } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -25,7 +32,7 @@ export function EditorPanel({
         <h2 className="font-semibold">Menu</h2>
         {fields.map((item, index) => (
           <div key={item.id} className="flex items-end gap-2">
-            <InputField control={control} name={`menu.items.${index}.label`} label={`Item ${index + 1}`} />
+            <InputField control={control} name={`menu.items.${index}.label`} icon={<LinkIcon />} placeholder="Rooms" label={`Item ${index + 1}`} />
             <Button type="button" variant="ghost" size="icon" aria-label={`Remove item ${index + 1}`} onClick={() => remove(index)}>
               <TrashIcon />
             </Button>
@@ -37,7 +44,7 @@ export function EditorPanel({
             Add menu item
           </Button>
         )}
-        <InputField control={control} name="menu.button" label="Button text" />
+        <InputField control={control} name="menu.button" icon={<MousePointerClickIcon />} placeholder="Book now" label="Button text" />
       </>
     )
   }
@@ -46,7 +53,7 @@ export function EditorPanel({
     return (
       <>
         <h2 className="font-semibold">Rooms</h2>
-        <InputField control={control} name="rooms.heading" label="Heading" />
+        <InputField control={control} name="rooms.heading" icon={<HeadingIcon />} placeholder="Our rooms" label="Heading" />
         <div>
           <SwitchField control={control} name="rooms.visible" label="Show this section" />
           <SwitchField control={control} name="rooms.showPrice" label="Show starting price" />
@@ -60,8 +67,8 @@ export function EditorPanel({
     return (
       <>
         <h2 className="font-semibold">About</h2>
-        <InputField control={control} name="about.heading" label="Heading" />
-        <TextareaField control={control} name="about.text" label="Text" rows={5} />
+        <InputField control={control} name="about.heading" icon={<HeadingIcon />} placeholder="About us" label="Heading" />
+        <TextareaField control={control} name="about.text" icon={<TextIcon />} placeholder="What makes a stay here good." label="Text" rows={5} />
         <SwitchField control={control} name="about.visible" label="Show this section" />
       </>
     )
@@ -81,8 +88,8 @@ export function EditorPanel({
   return (
     <>
       <h2 className="font-semibold">Hero</h2>
-      <InputField control={control} name="hero.heading" label="Heading" />
-      <TextareaField control={control} name="hero.text" label="Text" />
+      <InputField control={control} name="hero.heading" icon={<HeadingIcon />} placeholder="Wake up to the lake" label="Heading" />
+      <TextareaField control={control} name="hero.text" icon={<TextIcon />} placeholder="One or two lines about your hotel." label="Text" />
       <h2 className="border-t pt-4 font-semibold">Site style</h2>
       <Controller
         control={control}

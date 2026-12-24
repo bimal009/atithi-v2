@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -48,18 +49,21 @@ export function TodayTable({
 
   return (
     <Card className="gap-0 py-0">
-      <Tabs value={tab} onValueChange={(value) => setTab(value)} className="overflow-x-auto border-b px-4 py-1">
-        <TabsList variant="line">
-          {tabNames.map((name) => (
-            <TabsTrigger key={name} value={name}>
-              {name}
-              <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                {reservations.filter(TABS[name]).length}
-              </span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <ScrollArea className="border-b">
+        <Tabs value={tab} onValueChange={(value) => setTab(value)} className="px-4 py-1">
+          <TabsList variant="line">
+            {tabNames.map((name) => (
+              <TabsTrigger key={name} value={name}>
+                {name}
+                <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                  {reservations.filter(TABS[name]).length}
+                </span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
       <Table>
         <TableHeader>
           <TableRow>

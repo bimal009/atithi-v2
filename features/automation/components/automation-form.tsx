@@ -1,5 +1,13 @@
 "use client"
 
+import {
+  ClockIcon,
+  CornerDownRightIcon,
+  MessageSquareIcon,
+  SendIcon,
+  TagIcon,
+  ZapIcon,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
@@ -61,20 +69,20 @@ export function AutomationForm({ automation }: { automation: Automation }) {
       >
         <FormSection title="Starts when">
           <div className="grid gap-4 sm:grid-cols-2">
-            <InputField control={form.control} name="name" label="Name" />
-            <SelectField control={form.control} name="trigger" label="Trigger" options={triggers} />
+            <InputField control={form.control} name="name" icon={<TagIcon />} placeholder="Arrival reminder" label="Name" />
+            <SelectField control={form.control} name="trigger" icon={<ZapIcon />} placeholder="Choose when it runs" label="Trigger" options={triggers} />
           </div>
         </FormSection>
         <FormSection title="Wait">
-          <InputField control={form.control} name="waitHours" label="Wait before sending" type="number" suffix="hours" />
+          <InputField control={form.control} name="waitHours" icon={<ClockIcon />} placeholder="24" label="Wait before sending" type="number" suffix="hours" />
         </FormSection>
         <FormSection title="Send message">
           <div className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField control={form.control} name="sendBy" label="Send by" options={sendMethods} />
-              <SelectField control={form.control} name="fallback" label="If not delivered" options={fallbacks} />
+              <SelectField control={form.control} name="sendBy" icon={<SendIcon />} placeholder="Choose a channel" label="Send by" options={sendMethods} />
+              <SelectField control={form.control} name="fallback" icon={<CornerDownRightIcon />} placeholder="Choose a backup" label="If not delivered" options={fallbacks} />
             </div>
-            <TextareaField control={form.control} name="message" label="Message" rows={4} />
+            <TextareaField control={form.control} name="message" icon={<MessageSquareIcon />} placeholder={"Namaste {guest}, we look forward to seeing you tomorrow."} label="Message" rows={4} />
           </div>
         </FormSection>
         <FormSection title="Then">

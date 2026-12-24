@@ -2,6 +2,7 @@
 
 import { useQueryStates } from "nuqs"
 
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { CHANNELS } from "@/lib/constants"
@@ -15,22 +16,25 @@ export function ReservationTabs({ counts }: { counts: Record<string, number> }) 
   const [{ tab }, setParams] = useQueryStates(reservationParams)
 
   return (
-    <Tabs
-      value={tab}
-      onValueChange={(value) => setParams({ tab: value, page: 1 })}
-      className="overflow-x-auto border-b pb-1"
-    >
-      <TabsList variant="line">
-        {reservationTabs.map((item) => (
-          <TabsTrigger key={item} value={item}>
-            {item}
-            <span className="text-xs font-normal text-muted-foreground tabular-nums">
-              {counts[item]}
-            </span>
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+    <ScrollArea className="border-b">
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setParams({ tab: value, page: 1 })}
+        className="pb-1"
+      >
+        <TabsList variant="line">
+          {reservationTabs.map((item) => (
+            <TabsTrigger key={item} value={item}>
+              {item}
+              <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                {counts[item]}
+              </span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <ScrollBar orientation="horizontal" />
+    </ScrollArea>
   )
 }
 

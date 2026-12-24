@@ -6,14 +6,14 @@ import { Card } from "@/components/ui/card"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { DemoButton } from "@/components/shared/demo-button"
 import { SectionCard } from "@/components/shared/section-card"
-import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useAvailability } from "../client/use-rates"
 import { AvailabilityForm } from "../components/availability-form"
 import { AvailabilityTable } from "../components/availability-table"
 
 export function AvailabilityPage() {
-  const { data: roomTypes } = useRoomTypes()
+  const { data: roomTypes } = useSampleRoomTypes()
   const { data: availability } = useAvailability()
 
   if (!roomTypes || !availability) return <PageSkeleton />

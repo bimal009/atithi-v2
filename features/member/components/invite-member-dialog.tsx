@@ -2,7 +2,13 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { UserPlusIcon } from "lucide-react"
+import {
+  UserPlusIcon,
+  Building2Icon,
+  MailIcon,
+  UserCogIcon,
+  UserIcon,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -48,7 +54,7 @@ export function InviteMemberDialog() {
         <UserPlusIcon />
         Invite person
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Invite person</DialogTitle>
@@ -56,12 +62,14 @@ export function InviteMemberDialog() {
               For people who work across properties. Invite front desk staff inside each property.
             </DialogDescription>
           </DialogHeader>
-          <InputField control={form.control} name="name" label="Full name" />
-          <InputField control={form.control} name="email" label="Email" type="email" />
-          <SelectField control={form.control} name="role" label="Role" options={teamRoles} />
+          <InputField control={form.control} name="name" icon={<UserIcon />} placeholder="Sarita Poudel" label="Full name" />
+          <InputField control={form.control} name="email" icon={<MailIcon />} placeholder="sarita@yourhotel.com" label="Email" type="email" />
+          <SelectField control={form.control} name="role" icon={<UserCogIcon />} placeholder="Choose a role" label="Role" options={teamRoles} />
           <SelectField
             control={form.control}
             name="access"
+            icon={<Building2Icon />}
+            placeholder="Choose properties"
             label="Access"
             options={["All properties", ...properties.map((property) => property.name)]}
           />

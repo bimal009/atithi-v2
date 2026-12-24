@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatNumber } from "@/lib/format"
-import type { RoomType } from "@/features/room-type/schema"
+import type { SampleRoomType } from "@/features/room-type/schema"
 
 import type { AvailabilityDay } from "../schema"
 
@@ -17,7 +17,7 @@ export function AvailabilityTable({
   roomTypes,
   availability,
 }: {
-  roomTypes: RoomType[]
+  roomTypes: SampleRoomType[]
   availability: Record<string, AvailabilityDay[]>
 }) {
   const days = Object.values(availability)[0]
