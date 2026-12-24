@@ -2,7 +2,7 @@ import Image from "next/image"
 
 import { formatNpr } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { Property } from "@/features/properties/schema"
+import type { Property } from "@/features/properties/api/properties"
 import type { RoomType } from "@/features/rooms/schema"
 
 import type { SiteSection, WebsiteFormValues } from "../schema"
@@ -42,7 +42,7 @@ export function SitePreview({
 
       <div className={cn("px-3 pb-6 @2xl:px-4", section("hero"))}>
         <Image
-          src={property.image}
+          src={property.cover?.url ?? "/no-photo.svg"}
           alt={property.name}
           width={1400}
           height={720}

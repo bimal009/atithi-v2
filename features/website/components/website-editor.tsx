@@ -18,7 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import type { Property } from "@/features/properties/schema"
+import type { Property } from "@/features/properties/api/properties"
 import type { RoomType } from "@/features/rooms/schema"
 
 import { useSaveContent } from "../client/use-website"

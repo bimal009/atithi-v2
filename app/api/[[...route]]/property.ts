@@ -13,7 +13,22 @@ import {
 } from "@/lib/api/middleware";
 import { created, notFound, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
-import { property } from "@/lib/db/schema";
+import { file, property } from "@/lib/db/schema";
+import { imagekit } from "@/lib/imagekit";
+
+// Deletes a cover that no property points at anymore.
+async function removeUnusedCover(cover: typeof file.$inferSelect) {
+  const used = await db.query.property.findFirst({
+    where: { coverFileId: cover.id },
+  });
+  if (used) return;
+  try {
+    await imagekit.files.delete(cover.fileId);
+    await db.delete(file).where(eq(file.id, cover.id));
+  } catch (error) {
+    console.error("Could not delete the old cover", error);
+  }
+}
 
 export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
@@ -80,6 +95,15 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
         if (!owned) return notFound(c, "File not found.");
       }
 
+      const before = await db.query.property.findFirst({
+        where: {
+          id: c.req.param("propertyId"),
+          organizationId: c.get("organization").id,
+        },
+        with: { cover: true },
+      });
+      if (!before) return notFound(c, "Property not found.");
+
       const [row] = await db
         .update(property)
         .set(c.req.valid("json"))
@@ -91,6 +115,24 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
         )
         .returning();
       if (!row) return notFound(c, "Property not found.");
+
+      if (before.cover && row.coverFileId !== before.cover.id) {
+        await removeUnusedCover(before.cover);
+      }
       return ok(c, row, "Saved.");
     },
-  );
+  )
+  .delete("/:propertyId", async (c) => {
+    const found = await db.query.property.findFirst({
+      where: {
+        id: c.req.param("propertyId"),
+        organizationId: c.get("organization").id,
+      },
+      with: { cover: true },
+    });
+    if (!found) return notFound(c, "Property not found.");
+
+    await db.delete(property).where(eq(property.id, found.id));
+    if (found.cover) await removeUnusedCover(found.cover);
+    return ok(c, found.id, "Deleted.");
+  });

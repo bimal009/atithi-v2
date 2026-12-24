@@ -85,7 +85,7 @@ export function DashboardPage() {
               },
               {
                 label: "Average rate tonight",
-                value: formatNpr(property.averageRate),
+                value: formatNpr(0),
                 change: "4.1%",
                 note: "vs last Wed",
               },

@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { ConfirmButton } from "@/components/shared/confirm-button"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { SectionCard } from "@/components/shared/section-card"
 import { TableEmpty } from "@/components/shared/table-empty"
 
@@ -67,7 +67,7 @@ export function ApiPage() {
                 <TableCell>{item.access}</TableCell>
                 <TableCell>{item.lastUsed}</TableCell>
                 <TableCell className="text-right">
-                  <ConfirmButton
+                  <ConfirmDialog
                     title={`Delete ${item.name}?`}
                     description="Anything using this key stops working at once."
                     confirm="Delete key"
@@ -78,7 +78,7 @@ export function ApiPage() {
                     disabled={deleteKey.isPending}
                   >
                     <TrashIcon />
-                  </ConfirmButton>
+                  </ConfirmDialog>
                 </TableCell>
               </TableRow>
             ))}

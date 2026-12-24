@@ -80,26 +80,3 @@ export type UpdateProperty = z.infer<typeof updatePropertySchema>;
 
 export const propertyFormSchema = createPropertySchema;
 export type PropertyFormValues = CreateProperty;
-
-export const propertyListingSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  type: propertyTypeSchema,
-  status: propertyStatusSchema,
-  address: z.string(),
-  province: provinceSchema,
-  phone: z.string(),
-  email: z.string(),
-  description: z.string(),
-  coverFileId: z.string().nullable(),
-  image: z.string(),
-  rooms: z.number(),
-  occupied: z.number(),
-  arrivals: z.number(),
-  departures: z.number(),
-  averageRate: z.number(),
-  revenue: z.number(),
-  manager: z.string().nullable(),
-});
-
-export type Property = z.infer<typeof propertyListingSchema>;

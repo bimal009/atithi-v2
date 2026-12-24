@@ -19,3 +19,5 @@ export const CONTACT = {
 export const API_BASE_PATH = "/api/v1";
 
 export const AUTH_BASE_PATH = `${API_BASE_PATH}/auth`;
+
+export const MAX_IMAGE_MB = 5;

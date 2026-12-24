@@ -169,7 +169,12 @@ export function SelectField<T extends FieldValues>({
   label,
   description,
   options,
-}: FieldProps<T> & { options: readonly string[] }) {
+  labels,
+}: FieldProps<T> & {
+  options: readonly string[]
+  /** What to show for an option, when it is not the value itself. */
+  labels?: Record<string, string>
+}) {
   return (
     <Controller
       control={control}
@@ -177,14 +182,14 @@ export function SelectField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
-          <Select value={field.value || null} onValueChange={field.onChange}>
+          <Select items={labels} value={field.value || null} onValueChange={field.onChange}>
             <SelectTrigger id={name} aria-invalid={fieldState.invalid}>
               <SelectValue placeholder="Choose one" />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
               {options.map((option) => (
                 <SelectItem key={option} value={option}>
-                  {option}
+                  {labels?.[option] ?? option}
                 </SelectItem>
               ))}
             </SelectContent>

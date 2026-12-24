@@ -24,6 +24,7 @@ import {
   WrenchIcon,
   ZapIcon,
   type LucideIcon,
+  PartyPopperIcon,
 } from "lucide-react"
 
 export type NavItem = {
@@ -80,6 +81,10 @@ export function getPropertyNav(propertyId: string): NavGroup[] {
         { title: "Housekeeping", href: `${base}/housekeeping`, icon: SparklesIcon },
         { title: "Maintenance", href: `${base}/maintenance`, icon: WrenchIcon },
       ],
+    },
+    {
+      label: "Events",
+      items: [{ title: "Venues", href: `${base}/venues`, icon: PartyPopperIcon }],
     },
     {
       label: "Guests and money",

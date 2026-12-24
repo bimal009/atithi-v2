@@ -1,3 +1,4 @@
+import type { Property } from "@/features/properties/api/properties"
 import { z } from "zod"
 
 import type { Channel } from "@/lib/constants"
@@ -21,4 +22,14 @@ export type NewBooking = {
   stay: string
   total: number
   time: string
+}
+
+// Sample figures until rooms and reservations have their own tables.
+export type PortfolioProperty = Property & {
+  rooms: number
+  occupied: number
+  arrivals: number
+  departures: number
+  averageRate: number
+  revenue: number
 }

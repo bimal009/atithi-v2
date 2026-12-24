@@ -2,12 +2,12 @@ import Link from "next/link"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import Loading from "@/app/loading"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export function Page({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("mx-auto flex w-full max-w-[100rem] min-w-0 flex-1 flex-col gap-6 p-4 md:p-6 lg:px-8", className)}
+      className={cn("flex w-full min-w-0 flex-1 flex-col gap-6 p-4 md:p-6 lg:px-8", className)}
       {...props}
     />
   )
@@ -53,5 +53,14 @@ export function PageHeader({
 }
 
 export function PageSkeleton() {
-  return <Loading />
+  return (
+    <Page role="status" aria-label="Loading">
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </div>
+      <Skeleton className="h-28 w-full rounded-xl" />
+      <Skeleton className="h-80 w-full rounded-xl" />
+    </Page>
+  )
 }

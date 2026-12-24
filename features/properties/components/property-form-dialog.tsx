@@ -32,13 +32,13 @@ import {
   propertyFormSchema,
   propertyTypes,
   provinces,
-  type Property,
   type PropertyFormValues,
 } from "../schema";
 import {
   useCreateProperty,
   useUpdateProperty,
 } from "../client/use-properties";
+import type { Property } from "../api/properties";
 
 export function PropertyFormDialog({
   property,
@@ -53,13 +53,9 @@ export function PropertyFormDialog({
   const isPending = createProperty.isPending || updateProperty.isPending;
   const form = useForm<PropertyFormValues>({
     resolver: zodResolver(propertyFormSchema),
-    defaultValues: property ?? {
-      name: "",
-      address: "",
-      phone: "",
-      email: "",
-      description: "",
-    },
+    defaultValues: property
+      ? { ...property, description: property.description ?? "" }
+      : { name: "", address: "", phone: "", email: "", description: "" },
   });
   const [photo, setPhoto] = useState<File[]>([]);
   const uploadImage = useUploadImage();
@@ -73,7 +69,7 @@ export function PropertyFormDialog({
     form.setValue("coverFileId", saved);
   }
 
-  // Escape, the backdrop, the close button and Cancel all come through here.
+  // Escape, the close button and Cancel all come through here.
   function close() {
     if (uploadImage.isPending) return;
     discardUpload();
@@ -108,7 +104,11 @@ export function PropertyFormDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
+    <Dialog
+      open
+      disablePointerDismissal
+      onOpenChange={(open) => !open && close()}
+    >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
@@ -124,9 +124,9 @@ export function PropertyFormDialog({
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-3">
-            {property?.coverFileId && photo.length === 0 && (
+            {property?.cover && photo.length === 0 && (
               <Image
-                src={property.image}
+                src={property.cover.url}
                 alt={property.name}
                 width={1200}
                 height={400}

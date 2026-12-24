@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { ConfirmButton } from "@/components/shared/confirm-button"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { SectionCard } from "@/components/shared/section-card"
 
 import { ChangePasswordForm } from "@/features/auth/components/change-password-form"
@@ -72,7 +72,7 @@ export function AccountSecurityPage() {
                 <TableCell>{session.current ? "This device" : format(session.updatedAt, "d MMM, HH:mm")}</TableCell>
                 <TableCell className="text-right">
                   {!session.current && (
-                    <ConfirmButton
+                    <ConfirmDialog
                       title={`Log out ${device}?`}
                       description="That device will need your password to get back in."
                       confirm="Log out"
@@ -82,7 +82,7 @@ export function AccountSecurityPage() {
                       disabled={endSession.isPending}
                     >
                       Log out
-                    </ConfirmButton>
+                    </ConfirmDialog>
                   )}
                 </TableCell>
               </TableRow>

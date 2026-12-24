@@ -13,12 +13,12 @@ import {
 } from "@/components/ui/table"
 import { TwoLine } from "@/components/shared/two-line"
 import { formatNpr } from "@/lib/format"
-import type { Property } from "@/features/properties/schema"
+import type { PortfolioProperty } from "../schema"
 
-const sum = (properties: Property[], key: "rooms" | "occupied" | "arrivals" | "departures" | "revenue") =>
+const sum = (properties: PortfolioProperty[], key: "rooms" | "occupied" | "arrivals" | "departures" | "revenue") =>
   properties.reduce((total, property) => total + property[key], 0)
 
-export function PropertiesTodayTable({ properties }: { properties: Property[] }) {
+export function PropertiesTodayTable({ properties }: { properties: PortfolioProperty[] }) {
   const occupancy = Math.round((sum(properties, "occupied") / (sum(properties, "rooms") || 1)) * 100)
   const averageRate = Math.round(
     properties.reduce((total, property) => total + property.averageRate * property.occupied, 0) /
@@ -47,7 +47,7 @@ export function PropertiesTodayTable({ properties }: { properties: Property[] })
               <TableCell>
                 <Link href={`/properties/${property.id}`} className="flex items-center gap-3">
                   <Image
-                    src={property.image}
+                    src={property.cover?.url ?? "/no-photo.svg"}
                     alt=""
                     width={96}
                     height={72}

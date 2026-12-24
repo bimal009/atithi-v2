@@ -1,4 +1,3 @@
-import ImageKit from "@imagekit/nodejs";
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -12,18 +11,17 @@ import {
 import {
   conflict,
   created,
+  fail,
   forbidden,
   notFound,
   ok,
 } from "@/lib/api/response";
+import { MAX_IMAGE_MB } from "@/lib/constants";
 import { db } from "@/lib/db/db";
 import { file } from "@/lib/db/schema";
+import { imagekit } from "@/lib/imagekit";
 
 const folderOf = (organizationId: string) => `/atithi/${organizationId}`;
-
-const imagekit = new ImageKit({
-  privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
-});
 
 export const imageRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
@@ -48,6 +46,10 @@ export const imageRoutes = new Hono<{ Variables: OrganizationVariables }>()
       const { id: organizationId } = c.get("organization");
       if (!uploaded.filePath.startsWith(`${folderOf(organizationId)}/`)) {
         return forbidden(c);
+      }
+      if (uploaded.size! > MAX_IMAGE_MB * 1024 * 1024) {
+        await imagekit.files.delete(uploaded.fileId!);
+        return fail(c, 400, "too_large", `Keep the image under ${MAX_IMAGE_MB}MB.`);
       }
 
       const [row] = await db

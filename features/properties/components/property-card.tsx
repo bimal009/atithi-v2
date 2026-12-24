@@ -1,10 +1,40 @@
 import Image from "next/image"
 import Link from "next/link"
+import {
+  ArrowRightIcon,
+  MapPinIcon,
+  PencilIcon,
+  PhoneIcon,
+  Trash2Icon,
+} from "lucide-react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
-import { StatusBadge } from "@/components/shared/status-badge"
+import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
+import { toast } from "@/components/ui/toast"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { cn } from "@/lib/utils"
 
-import type { Property } from "../schema"
+import type { Property } from "../api/properties"
+import { useDeleteProperty } from "../client/use-properties"
+
+export function PropertyCardSkeleton() {
+  return (
+    <li className="rounded-xl border bg-card p-2.5">
+      <Skeleton className="aspect-16/9 w-full rounded-lg" />
+      <div className="flex flex-col gap-2 px-1.5 py-3">
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="mt-1 h-4 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+      <div className="flex justify-between border-t pt-2.5">
+        <Skeleton className="h-8 w-32" />
+        <Skeleton className="h-8 w-20" />
+      </div>
+    </li>
+  )
+}
 
 export function PropertyCard({
   property,
@@ -14,38 +44,87 @@ export function PropertyCard({
   onEdit: () => void
 }) {
   const href = `/properties/${property.id}`
+  const deleteProperty = useDeleteProperty()
+
+  function remove() {
+    toast.promise(deleteProperty.mutateAsync(property.id), {
+      loading: { title: "Deleting" },
+      success: { title: `${property.name} deleted`, type: "success" },
+      error: (error: Error) => ({ title: error.message, type: "error" }),
+    })
+  }
 
   return (
-    <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-4 md:grid-cols-[6rem_minmax(0,1fr)_auto]">
-      <Image
-        src={property.image}
-        alt=""
-        width={192}
-        height={128}
-        className="aspect-3/2 w-full rounded-md object-cover"
-      />
-      <div className="min-w-0">
-        <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-          <Link href={href} className="hover:underline">
-            {property.name}
-          </Link>
-          {property.status !== "Live" && <StatusBadge status={property.status} />}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {property.type}, {property.address}
-        </p>
+    <li className="flex flex-col rounded-xl border bg-card p-2.5 shadow-sm">
+      <div className="relative">
+        <Link href={href} tabIndex={-1} aria-hidden>
+          <Image
+            src={property.cover?.url ?? "/no-photo.svg"}
+            alt=""
+            width={640}
+            height={360}
+            className="aspect-16/9 w-full rounded-lg object-cover"
+          />
+        </Link>
+        <span className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
+          <span
+            className={cn(
+              "size-1.5 rounded-full",
+              property.status === "Live" ? "bg-success" : "bg-warning"
+            )}
+          />
+          {property.status}
+        </span>
       </div>
-      <div className="col-span-full flex justify-end gap-2 md:col-span-1">
+      <div className="flex flex-1 flex-col gap-3 px-1.5 py-3">
+        <div>
+          <h2 className="truncate text-base font-semibold">
+            <Link href={href} className="hover:underline">
+              {property.name}
+            </Link>
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {property.type} in {property.province}
+          </p>
+        </div>
+        <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+          <li className="flex items-center gap-2">
+            <MapPinIcon className="size-4 shrink-0" />
+            <span className="truncate">{property.address}</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <PhoneIcon className="size-4 shrink-0" />
+            <span className="tabular-nums">+977 {property.phone}</span>
+          </li>
+        </ul>
+      </div>
+      <div className="flex items-center gap-1 border-t pt-2.5">
         <Button
           variant="ghost"
           size="sm"
           aria-label={`Edit ${property.name}`}
           onClick={onEdit}
         >
+          <PencilIcon />
           Edit
         </Button>
-        <Link href={href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Separator orientation="vertical" className="h-4 self-center!" />
+        <ConfirmDialog
+          variant="destructive"
+          size="sm"
+          aria-label={`Delete ${property.name}`}
+          disabled={deleteProperty.isPending}
+          title={`Delete ${property.name}?`}
+          description="The property and its cover photo are removed. You cannot undo this."
+          confirm="Delete property"
+          onConfirm={remove}
+        >
+          <Trash2Icon />
+          Delete
+        </ConfirmDialog>
+        <Link href={href} className={cn(buttonVariants(), "ml-auto")}>
           Open
+          <ArrowRightIcon />
         </Link>
       </div>
     </li>

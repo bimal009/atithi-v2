@@ -1,10 +1,9 @@
 "use client"
 
-import { PlusIcon, SearchXIcon } from "lucide-react"
+import { Building2Icon, PlusIcon, SearchXIcon } from "lucide-react"
 import { parseAsString, useQueryState, useQueryStates } from "nuqs"
 
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import {
   Empty,
   EmptyContent,
@@ -12,11 +11,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
+import { Page, PageHeader } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 
 import { useProperties } from "../client/use-properties"
-import { PropertyCard } from "../components/property-card"
+import { PropertyCard, PropertyCardSkeleton } from "../components/property-card"
 import { PropertyFormDialog } from "../components/property-form-dialog"
 import { propertyTypes, provinces } from "../schema"
 import { propertyParams } from "../search-params"
@@ -27,9 +26,10 @@ export function PropertiesPage() {
   // "new" or a property id while the dialog is open.
   const [edit, setEdit] = useQueryState("edit", parseAsString)
 
-  if (!properties) return <PageSkeleton />
-
-  const editing = properties.find((property) => property.id === edit)
+  const editing = properties?.find((property) => property.id === edit)
+  const filtered =
+    filters.q !== "" ||
+    [filters.province, filters.type, filters.status].some((value) => value !== "All")
 
   return (
     <Page>
@@ -48,33 +48,51 @@ export function PropertiesPage() {
         <FilterSelect label="Type" value={filters.type} onChange={(type) => setFilters({ type })} options={["All", ...propertyTypes]} />
         <FilterSelect label="Status" value={filters.status} onChange={(status) => setFilters({ status })} options={["All", "Live", "Setup"]} />
       </div>
-      {properties.length > 0 && (
-        <Card className="py-0">
-          <ul className="divide-y">
-            {properties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                onEdit={() => setEdit(property.id)}
-              />
-            ))}
-          </ul>
-        </Card>
+      {!properties && (
+        <ul
+          role="status"
+          aria-label="Loading properties"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
+          {Array.from({ length: 4 }, (_, index) => (
+            <PropertyCardSkeleton key={index} />
+          ))}
+        </ul>
       )}
-      {properties.length === 0 && (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <SearchXIcon />
-              </EmptyMedia>
-              <EmptyTitle>No properties found</EmptyTitle>
-            </EmptyHeader>
-            <EmptyContent>
+      {properties && properties.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {properties.map((property) => (
+            <PropertyCard
+              key={property.id}
+              property={property}
+              onEdit={() => setEdit(property.id)}
+            />
+          ))}
+        </ul>
+      )}
+      {properties?.length === 0 && (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              {filtered ? <SearchXIcon /> : <Building2Icon />}
+            </EmptyMedia>
+            <EmptyTitle>
+              {filtered ? "No properties match" : "Add your first property"}
+            </EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            {filtered ? (
               <Button variant="outline" onClick={() => setFilters(null)}>
                 Clear filters
               </Button>
-            </EmptyContent>
-          </Empty>
+            ) : (
+              <Button onClick={() => setEdit("new")}>
+                <PlusIcon />
+                Add property
+              </Button>
+            )}
+          </EmptyContent>
+        </Empty>
       )}
       {(edit === "new" || editing) && (
         <PropertyFormDialog

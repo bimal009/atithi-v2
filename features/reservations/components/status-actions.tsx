@@ -2,19 +2,9 @@
 
 import { LogInIcon, LogOutIcon } from "lucide-react"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { formatNpr } from "@/lib/format"
 
 import { useUpdateReservationStatus } from "../client/use-reservations"
@@ -39,29 +29,16 @@ export function StatusActions({ reservation }: { reservation: Reservation }) {
   return (
     <>
       {canCancel && (
-        <AlertDialog>
-          <AlertDialogTrigger render={<Button variant="outline" />}>
-            Cancel booking
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Cancel this reservation?</AlertDialogTitle>
-              <AlertDialogDescription>
-                {reservation.id}, {reservation.guest}. The room goes back on sale
-                on your website.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep it</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={() => changeTo("Cancelled")}
-              >
-                Cancel reservation
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          variant="outline"
+          title="Cancel this reservation?"
+          description={`${reservation.id}, ${reservation.guest}. The room goes back on sale on your website.`}
+          cancel="Keep it"
+          confirm="Cancel reservation"
+          onConfirm={() => changeTo("Cancelled")}
+        >
+          Cancel booking
+        </ConfirmDialog>
       )}
       {reservation.status === "Pending" && (
         <Button onClick={() => changeTo("Confirmed")}>Confirm</Button>
@@ -73,28 +50,21 @@ export function StatusActions({ reservation }: { reservation: Reservation }) {
         </Button>
       )}
       {reservation.status === "Checked in" && (
-        <AlertDialog>
-          <AlertDialogTrigger render={<Button />}>
-            <LogOutIcon />
-            Check out
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Check out {reservation.guest}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                {due > 0
-                  ? `There is still ${formatNpr(due)} to collect for room ${reservation.room}.`
-                  : `Everything is paid for room ${reservation.room}.`}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Not yet</AlertDialogCancel>
-              <AlertDialogAction onClick={() => changeTo("Checked out")}>
-                {due > 0 ? "Check out unpaid" : "Check out"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          title={`Check out ${reservation.guest}?`}
+          description={
+            due > 0
+              ? `There is still ${formatNpr(due)} to collect for room ${reservation.room}.`
+              : `Everything is paid for room ${reservation.room}.`
+          }
+          cancel="Not yet"
+          confirm={due > 0 ? "Check out unpaid" : "Check out"}
+          confirmVariant="default"
+          onConfirm={() => changeTo("Checked out")}
+        >
+          <LogOutIcon />
+          Check out
+        </ConfirmDialog>
       )}
     </>
   )

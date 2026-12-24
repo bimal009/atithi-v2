@@ -14,14 +14,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenuButton } from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
 import { TwoLine } from "@/components/shared/two-line"
 
 import { useProperties } from "../client/use-properties"
 
 export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
-  const { data: properties = [] } = useProperties()
+  const { data: properties = [], isPending } = useProperties()
   const current = properties.find((property) => property.id === propertyId)
-  const rooms = properties.reduce((sum, property) => sum + property.rooms, 0)
 
   return (
     <DropdownMenu>
@@ -35,7 +35,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
       >
         {current ? (
           <Image
-            src={current.image}
+            src={current.cover?.url ?? "/no-photo.svg"}
             alt=""
             width={64}
             height={64}
@@ -50,11 +50,15 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
           <span className="block truncate text-sm font-medium">
             {propertyId ? (current?.name ?? "Loading") : "All properties"}
           </span>
-          <span className="block truncate text-xs opacity-70">
-            {current
-              ? `${current.province}, ${current.rooms} rooms`
-              : `${properties.length} properties, ${rooms} rooms`}
-          </span>
+          {isPending ? (
+            <Skeleton className="mt-1 h-3 w-20" />
+          ) : (
+            <span className="block truncate text-xs opacity-70">
+              {current
+                ? current.province
+                : `${properties.length} ${properties.length === 1 ? "property" : "properties"}`}
+            </span>
+          )}
         </span>
         <ChevronsUpDownIcon />
       </DropdownMenuTrigger>
@@ -72,7 +76,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
               render={<Link href={`/properties/${property.id}`} />}
             >
               <Image
-                src={property.image}
+                src={property.cover?.url ?? "/no-photo.svg"}
                 alt=""
                 width={88}
                 height={64}
@@ -80,13 +84,13 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
               />
               <TwoLine
                 title={property.name}
-                description={`${property.province}, ${property.rooms} rooms`}
+                description={property.province}
               />
-              <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-                {property.status === "Setup"
-                  ? "In setup"
-                  : `${property.rooms - property.occupied} free`}
-              </span>
+              {property.status === "Setup" && (
+                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                  In setup
+                </span>
+              )}
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

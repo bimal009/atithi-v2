@@ -6,6 +6,7 @@ import {
 
 import {
   createProperty,
+  deleteProperty,
   getProperties,
   getProperty,
   updateProperty,
@@ -54,5 +55,13 @@ export function useUpdateProperty(propertyId: string) {
       queryClient.invalidateQueries({ queryKey: ["properties"] })
       queryClient.invalidateQueries({ queryKey: ["property", propertyId] })
     },
+  })
+}
+
+export function useDeleteProperty() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteProperty,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["properties"] }),
   })
 }

@@ -6,6 +6,11 @@ import { getProperties } from "@/features/properties/api/properties"
 
 import type { NewBooking, PortfolioAlert } from "../schema"
 
+const noStats = { rooms: 0, occupied: 0, arrivals: 0, departures: 0, averageRate: 0, revenue: 0 }
+
+const getPortfolioProperties = async () =>
+  (await getProperties()).map((property) => ({ ...property, ...noStats }))
+
 const nextDay = (index: number) =>
   format(addDays(parseISO(TODAY), index), "yyyy-MM-dd")
 
@@ -18,7 +23,7 @@ const lastYear = [64, 66, 70, 69, 65, 66, 72, 78, 81, 76, 68, 60, 56, 54]
 
 export const getOverview = async () =>
   delay({
-    properties: await getProperties(),
+    properties: await getPortfolioProperties(),
     alerts,
     newBookings,
     forecast: thisYear.map((value, index) => ({
@@ -38,7 +43,7 @@ export const getOverview = async () =>
 export const getOccupancy = async () =>
   delay({
     days: Array.from({ length: 14 }, (_, index) => nextDay(index)),
-    rows: (await getProperties())
+    rows: (await getPortfolioProperties())
       .filter((property) => property.rooms > 0)
       .map((property, row) => ({
         property,
@@ -66,7 +71,7 @@ const channelRevenue: { channel: Channel; revenue: number }[] = [
 
 export const getAnalytics = async () =>
   delay({
-    properties: await getProperties(),
+    properties: await getPortfolioProperties(),
     daily: dailyRevenue.map((value, index) => ({
       label: `${index + 1}`,
       revenue: value * 10000,

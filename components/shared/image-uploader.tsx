@@ -4,6 +4,7 @@ import { useState } from "react";
 import { UploadIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { MAX_IMAGE_MB } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -12,7 +13,7 @@ export function ImageUploader({
   files,
   onChange,
   maxFiles = 5,
-  maxSize = 4,
+  maxSize = MAX_IMAGE_MB,
   disabled,
   className,
 }: {
