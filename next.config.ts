@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "ik.imagekit.io" }],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

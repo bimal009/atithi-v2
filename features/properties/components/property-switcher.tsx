@@ -52,7 +52,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
           </span>
           <span className="block truncate text-xs opacity-70">
             {current
-              ? `${current.city}, ${current.rooms} rooms`
+              ? `${current.province}, ${current.rooms} rooms`
               : `${properties.length} properties, ${rooms} rooms`}
           </span>
         </span>
@@ -80,7 +80,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
               />
               <TwoLine
                 title={property.name}
-                description={`${property.city}, ${property.rooms} rooms`}
+                description={`${property.province}, ${property.rooms} rooms`}
               />
               <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
                 {property.status === "Setup"
@@ -91,7 +91,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/properties/new" />}>
+        <DropdownMenuItem render={<Link href="/properties?edit=new" />}>
           <PlusIcon />
           Add property
         </DropdownMenuItem>

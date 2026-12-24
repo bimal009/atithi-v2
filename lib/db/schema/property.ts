@@ -12,6 +12,7 @@ import {
   provinces,
 } from "@/features/properties/schema";
 
+import { file } from "./file";
 import { organization } from "./organization";
 
 export const property = pgTable(
@@ -28,7 +29,9 @@ export const property = pgTable(
       enum: propertyTypes,
     }).notNull(),
     description: text("description"),
-    image: text("image"),
+    coverFileId: text("cover_file_id").references(() => file.id, {
+      onDelete: "set null",
+    }),
     address: text("address").notNull(),
     province: text("province", {
       enum: provinces,

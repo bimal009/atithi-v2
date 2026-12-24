@@ -5,6 +5,10 @@ import { formatNpr } from "@/lib/format"
 import type { NewBooking } from "../schema"
 
 export function NewBookingsList({ bookings }: { bookings: NewBooking[] }) {
+  if (bookings.length === 0) {
+    return <p className="text-sm text-muted-foreground">No new bookings.</p>
+  }
+
   return (
     <ul className="flex flex-col gap-4">
       {bookings.map((booking) => (

@@ -13,6 +13,10 @@ type Chat = {
 }
 
 export function WaitingList({ chats }: { chats: Chat[] }) {
+  if (chats.length === 0) {
+    return <p className="text-sm text-muted-foreground">No guests are waiting.</p>
+  }
+
   return (
     <ul className="-mx-2 flex flex-col gap-1">
       {chats.map((chat) => {

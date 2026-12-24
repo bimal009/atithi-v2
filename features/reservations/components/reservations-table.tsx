@@ -59,7 +59,7 @@ export function ReservationsTable({
               <TableCell>
                 <TwoLine
                   title={item.property.name}
-                  description={item.property.city}
+                  description={item.property.province}
                 />
               </TableCell>
             )}

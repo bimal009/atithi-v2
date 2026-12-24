@@ -18,3 +18,10 @@ export async function uploadImage(image: File) {
   if (!body.success) throw new Error(body.message);
   return body.data;
 }
+
+export async function deleteImage(id: string) {
+  const res = await api.image[":id"].$delete({ param: { id } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}

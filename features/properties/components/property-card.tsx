@@ -1,21 +1,22 @@
 import Image from "next/image"
 import Link from "next/link"
 
-import { buttonVariants } from "@/components/ui/button"
-import { DescriptionList } from "@/components/shared/description-list"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { formatNpr } from "@/lib/format"
 
 import type { Property } from "../schema"
 
-export function PropertyCard({ property }: { property: Property }) {
+export function PropertyCard({
+  property,
+  onEdit,
+}: {
+  property: Property
+  onEdit: () => void
+}) {
   const href = `/properties/${property.id}`
-  const occupancy = property.rooms
-    ? Math.round((property.occupied / property.rooms) * 100)
-    : 0
 
   return (
-    <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-4 md:grid-cols-[6rem_minmax(0,1fr)_auto] xl:grid-cols-[6rem_minmax(0,1.4fr)_minmax(0,2fr)_auto] xl:gap-x-6">
+    <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-4 md:grid-cols-[6rem_minmax(0,1fr)_auto]">
       <Image
         src={property.image}
         alt=""
@@ -34,23 +35,15 @@ export function PropertyCard({ property }: { property: Property }) {
           {property.type}, {property.address}
         </p>
       </div>
-      <DescriptionList
-        className="col-span-full grid-cols-2 sm:grid-cols-4 md:order-last xl:order-none xl:col-span-1"
-        items={[
-          ["Rooms", property.rooms],
-          ["Occupied tonight", `${property.occupied}, ${occupancy}%`],
-          ["Average rate", formatNpr(property.averageRate)],
-          ["Manager", property.manager ?? "Not assigned"],
-        ]}
-      />
       <div className="col-span-full flex justify-end gap-2 md:col-span-1">
-        <Link
-          href={`${href}/edit`}
+        <Button
+          variant="ghost"
+          size="sm"
           aria-label={`Edit ${property.name}`}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
+          onClick={onEdit}
         >
           Edit
-        </Link>
+        </Button>
         <Link href={href} className={buttonVariants({ variant: "outline", size: "sm" })}>
           Open
         </Link>

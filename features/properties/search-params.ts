@@ -1,8 +1,10 @@
-import { parseAsString } from "nuqs"
+import { parseAsString, type inferParserType } from "nuqs"
 
 export const propertyParams = {
   q: parseAsString.withDefault(""),
-  city: parseAsString.withDefault("All"),
+  province: parseAsString.withDefault("All"),
   type: parseAsString.withDefault("All"),
   status: parseAsString.withDefault("All"),
 }
+
+export type PropertyFilters = inferParserType<typeof propertyParams>

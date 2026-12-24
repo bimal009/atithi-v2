@@ -1,5 +1,4 @@
 import {
-  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -10,15 +9,25 @@ import {
   getProperties,
   getProperty,
   updateProperty,
-  type PropertyFilters,
 } from "../api/properties"
 import type { PropertyFormValues } from "../schema"
+import type { PropertyFilters } from "../search-params"
 
 export function useProperties(filters?: PropertyFilters) {
   return useQuery({
-    queryKey: ["properties", filters],
-    queryFn: () => getProperties(filters),
-    placeholderData: keepPreviousData,
+    queryKey: ["properties"],
+    queryFn: getProperties,
+    select: (properties) =>
+      filters
+        ? properties.filter(
+            (property) =>
+              property.name.toLowerCase().includes(filters.q.toLowerCase()) &&
+              (filters.province === "All" ||
+                property.province === filters.province) &&
+              (filters.type === "All" || property.type === filters.type) &&
+              (filters.status === "All" || property.status === filters.status),
+          )
+        : properties,
   })
 }
 

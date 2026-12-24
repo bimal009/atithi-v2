@@ -48,7 +48,7 @@ export function OverviewPage() {
           file="portfolio-today"
           rows={properties.map((property) => ({ Property: property.name, Rooms: property.rooms, Occupied: property.occupied, "Revenue NPR": property.revenue }))}
         />
-        <Link href="/properties/new" className={buttonVariants()}>
+        <Link href="/properties?edit=new" className={buttonVariants()}>
           <PlusIcon />
           Add property
         </Link>
@@ -58,16 +58,12 @@ export function OverviewPage() {
           {
             label: "Rooms occupied tonight",
             value: `${total("occupied")} of ${total("rooms")}`,
-            change: "5 rooms",
-            note: "vs last Wednesday",
           },
-          { label: "Arrivals today", value: total("arrivals"), note: "9 already checked in" },
-          { label: "Departures today", value: total("departures"), note: "11 completed" },
+          { label: "Arrivals today", value: total("arrivals") },
+          { label: "Departures today", value: total("departures") },
           {
             label: "Revenue, 1 to 23 Dec",
             value: formatNpr(total("revenue")),
-            change: "8.4%",
-            note: "vs November",
           },
         ]}
       />

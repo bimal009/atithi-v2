@@ -1,6 +1,8 @@
 import { delay } from "@/lib/delay"
 
 import type { Conversation, QuickReplyFormValues, TemplateFormValues } from "../schema"
+import { getProperties } from "@/features/properties/api/properties"
+
 import { conversations, quickReplies, templates, waitingElsewhere } from "./data"
 
 export const getConversations = () => delay(conversations.map((item) => ({ ...item })))
@@ -32,8 +34,9 @@ export function setConversationState(
   return delay(conversation)
 }
 
-export const getWaitingChats = () =>
-  delay([
+export const getWaitingChats = async () => {
+  const properties = await getProperties()
+  return [
     ...conversations
       .filter((item) => item.state === "Waiting")
       .map((item) => ({
@@ -45,7 +48,8 @@ export const getWaitingChats = () =>
         waiting: item.waiting!,
       })),
     ...waitingElsewhere,
-  ])
+  ].filter((chat) => properties.some((item) => item.name === chat.property))
+}
 
 export const getTemplates = () => delay(templates.map((item) => ({ ...item })))
 

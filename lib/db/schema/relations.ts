@@ -39,13 +39,12 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.organization.id,
       optional: false,
     }),
-    files: r.many.file({
-      from: r.property.id.through(r.propertyFile.propertyId),
-      to: r.file.id.through(r.propertyFile.fileId),
+    cover: r.one.file({
+      from: r.property.coverFileId,
+      to: r.file.id,
     }),
   },
   file: {
-    properties: r.many.property(),
     organization: r.one.organization({
       from: r.file.organizationId,
       to: r.organization.id,

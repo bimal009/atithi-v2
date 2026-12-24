@@ -10,6 +10,10 @@ const ICONS = {
 }
 
 export function AlertList({ alerts }: { alerts: PortfolioAlert[] }) {
+  if (alerts.length === 0) {
+    return <p className="text-sm text-muted-foreground">Nothing needs attention.</p>
+  }
+
   return (
     <ul className="divide-y">
       {alerts.map((alert) => (

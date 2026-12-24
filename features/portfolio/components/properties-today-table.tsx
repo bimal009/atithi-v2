@@ -19,10 +19,10 @@ const sum = (properties: Property[], key: "rooms" | "occupied" | "arrivals" | "d
   properties.reduce((total, property) => total + property[key], 0)
 
 export function PropertiesTodayTable({ properties }: { properties: Property[] }) {
-  const occupancy = Math.round((sum(properties, "occupied") / sum(properties, "rooms")) * 100)
+  const occupancy = Math.round((sum(properties, "occupied") / (sum(properties, "rooms") || 1)) * 100)
   const averageRate = Math.round(
     properties.reduce((total, property) => total + property.averageRate * property.occupied, 0) /
-      sum(properties, "occupied")
+      (sum(properties, "occupied") || 1)
   )
 
   return (
@@ -53,7 +53,7 @@ export function PropertiesTodayTable({ properties }: { properties: Property[] })
                     height={72}
                     className="h-9 w-12 rounded-md object-cover"
                   />
-                  <TwoLine title={property.name} description={property.city} />
+                  <TwoLine title={property.name} description={property.province} />
                 </Link>
               </TableCell>
               <TableCell>

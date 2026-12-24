@@ -18,7 +18,9 @@ const INTERNAL_FIELDS = new Set(["ownerId", "userId", "id", "fileId"]);
 export function parseDbError(error: unknown): DbError {
   const e = error as (PgError & { cause?: PgError }) | null | undefined;
   const pg: PgError = e?.cause ?? e ?? {};
-  const column = pg.column ?? pg.detail?.match(/\(([^)]+)\)=/)?.[1];
+  // A composite key lists every column, and the last one is what the user typed.
+  const column =
+    pg.column ?? pg.detail?.match(/\(([^)]+)\)=/)?.[1].split(", ").pop();
   const name = column?.replace(/_/g, " ");
   const field = column?.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 

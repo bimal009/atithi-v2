@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "@/lib/errors";
 import { authRoutes } from "./auth";
 import { imageRoutes } from "./image";
 import { organizationRoutes } from "./organization";
+import { propertyRoutes } from "./property";
 
 export type AppEnv = { Variables: AuthVariables };
 
@@ -18,7 +19,8 @@ app.notFound(notFoundHandler);
 const routes = app
   .route("/", authRoutes)
   .route("/organization", organizationRoutes)
-  .route("/image", imageRoutes);
+  .route("/image", imageRoutes)
+  .route("/property", propertyRoutes);
 
 export type AppType = typeof routes;
 

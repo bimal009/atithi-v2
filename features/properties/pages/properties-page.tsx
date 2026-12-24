@@ -1,10 +1,9 @@
 "use client"
 
-import Link from "next/link"
 import { PlusIcon, SearchXIcon } from "lucide-react"
-import { useQueryStates } from "nuqs"
+import { parseAsString, useQueryState, useQueryStates } from "nuqs"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
   Empty,
@@ -18,16 +17,19 @@ import { FilterSelect, SearchInput } from "@/components/shared/filters"
 
 import { useProperties } from "../client/use-properties"
 import { PropertyCard } from "../components/property-card"
-import { propertyTypes } from "../schema"
+import { PropertyFormDialog } from "../components/property-form-dialog"
+import { propertyTypes, provinces } from "../schema"
 import { propertyParams } from "../search-params"
-
-const cities = ["All", "Pokhara", "Kathmandu", "Chitwan", "Lumbini", "Butwal", "Lalitpur"]
 
 export function PropertiesPage() {
   const [filters, setFilters] = useQueryStates(propertyParams)
   const { data: properties } = useProperties(filters)
+  // "new" or a property id while the dialog is open.
+  const [edit, setEdit] = useQueryState("edit", parseAsString)
 
   if (!properties) return <PageSkeleton />
+
+  const editing = properties.find((property) => property.id === edit)
 
   return (
     <Page>
@@ -35,14 +37,14 @@ export function PropertiesPage() {
         title="Properties"
         description="Open one to manage its rooms, bookings and website."
       >
-        <Link href="/properties/new" className={buttonVariants()}>
+        <Button onClick={() => setEdit("new")}>
           <PlusIcon />
           Add property
-        </Link>
+        </Button>
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput placeholder="Search by name or city" value={filters.q} onChange={(q) => setFilters({ q })} />
-        <FilterSelect label="City" value={filters.city} onChange={(city) => setFilters({ city })} options={cities} />
+        <SearchInput placeholder="Search by name" value={filters.q} onChange={(q) => setFilters({ q })} />
+        <FilterSelect label="Province" value={filters.province} onChange={(province) => setFilters({ province })} options={["All", ...provinces]} />
         <FilterSelect label="Type" value={filters.type} onChange={(type) => setFilters({ type })} options={["All", ...propertyTypes]} />
         <FilterSelect label="Status" value={filters.status} onChange={(status) => setFilters({ status })} options={["All", "Live", "Setup"]} />
       </div>
@@ -50,7 +52,11 @@ export function PropertiesPage() {
         <Card className="py-0">
           <ul className="divide-y">
             {properties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
+              <PropertyCard
+                key={property.id}
+                property={property}
+                onEdit={() => setEdit(property.id)}
+              />
             ))}
           </ul>
         </Card>
@@ -61,7 +67,7 @@ export function PropertiesPage() {
               <EmptyMedia variant="icon">
                 <SearchXIcon />
               </EmptyMedia>
-              <EmptyTitle>No properties match</EmptyTitle>
+              <EmptyTitle>No properties found</EmptyTitle>
             </EmptyHeader>
             <EmptyContent>
               <Button variant="outline" onClick={() => setFilters(null)}>
@@ -69,6 +75,13 @@ export function PropertiesPage() {
               </Button>
             </EmptyContent>
           </Empty>
+      )}
+      {(edit === "new" || editing) && (
+        <PropertyFormDialog
+          key={edit}
+          property={editing}
+          onClose={() => setEdit(null)}
+        />
       )}
     </Page>
   )

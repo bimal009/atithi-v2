@@ -2,7 +2,7 @@ import type { inferParserType } from "nuqs"
 
 import { CHANNELS, PAGE_SIZE, TODAY, type Channel } from "@/lib/constants"
 import { delay } from "@/lib/delay"
-import { properties } from "@/features/properties/api/data"
+import { getProperties } from "@/features/properties/api/properties"
 import { roomTypes } from "@/features/rooms/api/data"
 
 import type { Reservation, ReservationFormValues, ReservationStatus } from "../schema"
@@ -27,18 +27,21 @@ const inTab = (item: Reservation, tab: Tab) => {
 const paymentOf = (item: Reservation) =>
   item.paid >= item.total ? "Paid" : item.paid > 0 ? "Partial" : "Unpaid"
 
-export function getReservations(
+export async function getReservations(
   propertyId: string | null,
   filters: ReservationFilters
 ) {
+  const properties = await getProperties()
   const all = propertyId ? forProperty() : reservations
   const q = filters.q.toLowerCase()
 
   const matches = all
-    .map((item) => ({
-      ...item,
-      property: properties.find((property) => property.id === item.propertyId)!,
-    }))
+    .flatMap((item) => {
+      const property = properties.find(
+        (property) => property.id === (propertyId ?? item.propertyId)
+      )
+      return property ? [{ ...item, property }] : []
+    })
     .filter(
       (item) =>
         `${item.guest} ${item.id} ${item.phone}`.toLowerCase().includes(q) &&
@@ -51,7 +54,7 @@ export function getReservations(
   const inCurrentTab = matches.filter((item) => inTab(item, filters.tab))
   const count = (tab: Tab) => matches.filter((item) => inTab(item, tab)).length
 
-  return delay({
+  return {
     items: inCurrentTab.slice(
       (filters.page - 1) * PAGE_SIZE,
       filters.page * PAGE_SIZE
@@ -64,7 +67,7 @@ export function getReservations(
       Pending: count("Pending"),
       Cancelled: count("Cancelled"),
     },
-  })
+  }
 }
 
 export const getAllReservations = (propertyId: string) =>
