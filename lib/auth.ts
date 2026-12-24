@@ -1,3 +1,5 @@
 import { createAuthClient } from "better-auth/react"
 
-export const authClient = createAuthClient()
+import { AUTH_BASE_PATH } from "./constants"
+
+export const authClient = createAuthClient({ basePath: AUTH_BASE_PATH })

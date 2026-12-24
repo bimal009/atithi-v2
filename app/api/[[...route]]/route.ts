@@ -1,19 +1,24 @@
 import { Hono } from "hono";
 import { handle } from "@hono/vercel";
 import type { AuthVariables } from "@/lib/api/middleware";
+import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
+
+import { organizationRoutes } from "./organization";
 
 export type AppEnv = { Variables: AuthVariables };
 
-const app = new Hono<AppEnv>().basePath("/api");
+const app = new Hono<AppEnv>().basePath(API_BASE_PATH);
 
 app.onError(errorHandler);
 app.notFound(notFoundHandler);
 
-export type AppType = typeof app;
+const routes = app.route("/organization", organizationRoutes);
 
-export const GET = handle(app);
-export const POST = handle(app);
-export const PATCH = handle(app);
-export const PUT = handle(app);
-export const DELETE = handle(app);
+export type AppType = typeof routes;
+
+export const GET = handle(routes);
+export const POST = handle(routes);
+export const PATCH = handle(routes);
+export const PUT = handle(routes);
+export const DELETE = handle(routes);
