@@ -1,0 +1,541 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "026aa12b-64db-4413-a037-da1a202b66ca",
+  "prevIds": [
+    "9be270c9-6529-4800-ae3e-a03b3d6e5c46"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type"
+      ],
+      "writes": [
+        "s|tbl|public.room_type",
+        "n|tbl|public.room_type",
+        "e|tbl|public.room_type",
+        "n|rel|public.room_type",
+        "n|type|public.room_type",
+        "n|rel|public.room_type_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_type",
+        "roomType_propertyId_idx"
+      ],
+      "writes": [
+        "s|idx|public.roomType_propertyId_idx",
+        "n|idx|public.roomType_propertyId_idx",
+        "e|idx|public.roomType_propertyId_idx",
+        "n|rel|public.roomType_propertyId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type.property_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_type",
+        "roomType_propertyId_code_uidx"
+      ],
+      "writes": [
+        "s|idx|public.roomType_propertyId_code_uidx",
+        "n|idx|public.roomType_propertyId_code_uidx",
+        "e|idx|public.roomType_propertyId_code_uidx",
+        "n|rel|public.roomType_propertyId_code_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type.property_id",
+        "n|col|public.room_type.code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_type",
+        "roomType_propertyId_name_uidx"
+      ],
+      "writes": [
+        "s|idx|public.roomType_propertyId_name_uidx",
+        "n|idx|public.roomType_propertyId_name_uidx",
+        "e|idx|public.roomType_propertyId_name_uidx",
+        "n|rel|public.roomType_propertyId_name_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type.property_id",
+        "n|col|public.room_type.name"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type"
+      ],
+      "writes": [
+        "s|fk|public.room_type.room_type_property_id_property_id_fkey",
+        "n|fk|public.room_type.room_type_property_id_property_id_fkey",
+        "e|fk|public.room_type.room_type_property_id_property_id_fkey",
+        "n|con|public.room_type.room_type_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.room_type.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type"
+      ],
+      "writes": [
+        "s|fk|public.room_type.room_type_cover_file_id_file_id_fkey",
+        "n|fk|public.room_type.room_type_cover_file_id_file_id_fkey",
+        "e|fk|public.room_type.room_type_cover_file_id_file_id_fkey",
+        "n|con|public.room_type.room_type_cover_file_id_file_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|tbl|public.file",
+        "n|sch|public",
+        "n|col|public.room_type.cover_file_id",
+        "n|col|public.file.id",
+        "e|uniqueness|public.file.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_type",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "cover_file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "bed",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "size",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "adults",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "max_guests",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "rate",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "extra_adult",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "child",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "amenities",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "roomType_propertyId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "roomType_propertyId_code_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "roomType_propertyId_name_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "room_type_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "room_type_cover_file_id_file_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cover_file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "file",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type",
+        "name": "room_type_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

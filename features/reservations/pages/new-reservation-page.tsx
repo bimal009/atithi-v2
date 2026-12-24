@@ -3,7 +3,7 @@
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import { useAvailability } from "@/features/rates/client/use-rates"
-import { useRoomTypes } from "@/features/rooms/client/use-rooms"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { ReservationForm } from "../components/reservation-form"
 

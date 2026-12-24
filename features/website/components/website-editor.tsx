@@ -19,7 +19,7 @@ import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import type { Property } from "@/features/properties/api/properties"
-import type { RoomType } from "@/features/rooms/schema"
+import type { RoomType } from "@/features/room-type/schema"
 
 import { useSaveContent } from "../client/use-website"
 import { siteSections, websiteFormSchema, type WebsiteFormValues } from "../schema"

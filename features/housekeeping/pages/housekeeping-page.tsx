@@ -17,7 +17,7 @@ import { DemoButton } from "@/components/shared/demo-button"
 import { FilterSelect } from "@/components/shared/filters"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { cleaningStatuses } from "@/features/rooms/schema"
+import { cleaningStatuses } from "@/features/room/schema"
 
 import { useHousekeeping } from "../client/use-housekeeping"
 import { CleaningCard } from "../components/cleaning-card"

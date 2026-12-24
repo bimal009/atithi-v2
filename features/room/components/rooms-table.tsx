@@ -12,7 +12,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { formatDate } from "@/lib/format"
 
-import type { RoomRow } from "../api/rooms"
+import type { RoomRow } from "../api/room"
 
 export function RoomsTable({ rooms, base }: { rooms: RoomRow[]; base: string }) {
   return (

@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatNumber } from "@/lib/format"
-import type { RoomType } from "@/features/rooms/schema"
+import type { RoomType } from "@/features/room-type/schema"
 
 import type { AvailabilityDay } from "../schema"
 

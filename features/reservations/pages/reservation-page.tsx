@@ -20,7 +20,7 @@ import { DescriptionList, PriceLines } from "@/components/shared/description-lis
 import { StatusBadge } from "@/components/shared/status-badge"
 import { countNights, formatDate, formatNpr, plural } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import { useRoomTypes } from "@/features/rooms/client/use-rooms"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useReservation } from "../client/use-reservations"
 import { FolioTable } from "../components/folio-table"

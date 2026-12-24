@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/toast"
 import { DateField, InputField } from "@/components/shared/form-fields"
-import type { RoomType } from "@/features/rooms/schema"
+import type { RoomType } from "@/features/room-type/schema"
 
 import { useUpdateAvailability } from "../client/use-rates"
 import { availabilityFormSchema, type AvailabilityFormValues } from "../schema"

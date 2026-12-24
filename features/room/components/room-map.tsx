@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-import type { RoomRow } from "../api/rooms"
+import type { RoomRow } from "../api/room"
 import { roomStatuses, type RoomStatus } from "../schema"
 
 const styles: Record<RoomStatus, string> = {

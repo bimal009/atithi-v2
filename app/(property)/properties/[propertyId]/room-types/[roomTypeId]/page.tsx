@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { RoomTypePage } from "@/features/rooms/pages/room-type-page"
+import { RoomTypePage } from "@/features/room-type/pages/room-type-page"
 
 export const metadata: Metadata = { title: "Room type" }
 

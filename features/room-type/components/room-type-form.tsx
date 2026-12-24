@@ -25,7 +25,7 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { InputField, SelectField, TextareaField } from "@/components/shared/form-fields"
 import { usePropertyPath } from "@/hooks/use-property-path"
 
-import { useSaveRoomType } from "../client/use-rooms"
+import { useSaveRoomType } from "../client/use-room-type"
 import {
   amenities,
   bedTypes,

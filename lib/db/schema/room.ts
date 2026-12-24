@@ -1,0 +1,52 @@
+import {
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+import { cleaningStatuses, roomStatuses } from "@/features/room/schema";
+
+import { property } from "./property";
+import { roomType } from "./room-type";
+
+export const room = pgTable(
+  "room",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    propertyId: text("property_id")
+      .notNull()
+      .references(() => property.id, { onDelete: "cascade" }),
+    roomTypeId: text("room_type_id")
+      .notNull()
+      .references(() => roomType.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    floor: integer("floor").notNull(),
+    status: text("status", {
+      enum: roomStatuses,
+    })
+      .notNull()
+      .default("Available"),
+    cleaning: text("cleaning", {
+      enum: cleaningStatuses,
+    })
+      .notNull()
+      .default("Clean"),
+    note: text("note"),
+    until: text("until"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("room_propertyId_idx").on(table.propertyId),
+    index("room_roomTypeId_idx").on(table.roomTypeId),
+    uniqueIndex("room_propertyId_number_uidx").on(table.propertyId, table.number),
+  ],
+);

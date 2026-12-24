@@ -3,7 +3,7 @@
 import { PageSkeleton } from "@/components/layout/page"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import { useProperty } from "@/features/properties/client/use-properties"
-import { useRoomTypes } from "@/features/rooms/client/use-rooms"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useWebsite } from "../client/use-website"
 import { WebsiteEditor } from "../components/website-editor"

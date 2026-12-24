@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { getRooms, getRoomType, getRoomTypes, saveRoomType } from "../api/rooms"
+import { getRoomType, getRoomTypes, saveRoomType } from "../api/room-type"
 import type { RoomTypeFormValues } from "../schema"
-
-export function useRooms() {
-  return useQuery({ queryKey: ["rooms"], queryFn: getRooms })
-}
 
 export function useRoomTypes() {
   return useQuery({ queryKey: ["room-types"], queryFn: getRoomTypes })

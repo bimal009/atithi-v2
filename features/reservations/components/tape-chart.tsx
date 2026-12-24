@@ -6,8 +6,8 @@ import { ChannelIcon } from "@/components/shared/channel-label"
 import { TODAY } from "@/lib/constants"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { RoomRow } from "@/features/rooms/api/rooms"
-import type { RoomType } from "@/features/rooms/schema"
+import type { RoomRow } from "@/features/room/api/room"
+import type { RoomType } from "@/features/room-type/schema"
 
 import type { Reservation } from "../schema"
 

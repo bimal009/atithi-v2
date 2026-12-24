@@ -10,8 +10,9 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { DescriptionList } from "@/components/shared/description-list"
 import { formatNpr } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
+import { useRooms } from "@/features/room/client/use-room"
 
-import { useRooms, useRoomTypes } from "../client/use-rooms"
+import { useRoomTypes } from "../client/use-room-type"
 
 export function RoomTypesPage() {
   const { base } = usePropertyPath()

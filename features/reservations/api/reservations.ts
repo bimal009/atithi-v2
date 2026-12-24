@@ -3,7 +3,7 @@ import type { inferParserType } from "nuqs"
 import { CHANNELS, PAGE_SIZE, TODAY, type Channel } from "@/lib/constants"
 import { delay } from "@/lib/delay"
 import { getProperties } from "@/features/properties/api/properties"
-import { roomTypes } from "@/features/rooms/api/data"
+import { roomTypes } from "@/features/room-type/api/data"
 
 import type { Reservation, ReservationFormValues, ReservationStatus } from "../schema"
 import type { reservationParams, reservationTabs } from "../search-params"

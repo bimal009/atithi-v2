@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { cleaningStatuses } from "@/features/rooms/schema"
+import { cleaningStatuses } from "@/features/room/schema"
 
 export const cleaningTaskSchema = z.object({
   room: z.number(),

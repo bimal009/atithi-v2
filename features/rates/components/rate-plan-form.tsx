@@ -24,7 +24,7 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
 import { formatNumber } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import type { RoomType } from "@/features/rooms/schema"
+import type { RoomType } from "@/features/room-type/schema"
 
 import { planPrice } from "../api/rates"
 import { useSaveRatePlan } from "../client/use-rates"

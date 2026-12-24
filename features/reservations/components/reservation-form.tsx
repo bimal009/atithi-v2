@@ -34,7 +34,7 @@ import {
 import { countNights, formatDate, formatNpr, formatNumber, plural } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import type { AvailabilityDay } from "@/features/rates/schema"
-import type { RoomType } from "@/features/rooms/schema"
+import type { RoomType } from "@/features/room-type/schema"
 
 import { useCreateReservation } from "../client/use-reservations"
 import {

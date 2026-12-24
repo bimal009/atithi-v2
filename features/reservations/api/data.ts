@@ -1,6 +1,7 @@
 import type { Channel } from "@/lib/constants"
 import { countNights } from "@/lib/format"
-import { rooms, roomTypes } from "@/features/rooms/api/data"
+import { rooms } from "@/features/room/api/data"
+import { roomTypes } from "@/features/room-type/api/data"
 
 import type { Reservation, ReservationStatus } from "../schema"
 
