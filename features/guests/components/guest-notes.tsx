@@ -1,0 +1,48 @@
+"use client"
+
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+
+import { Button } from "@/components/ui/button"
+import { TextareaField } from "@/components/shared/form-fields"
+import { formatDate } from "@/lib/format"
+
+import { useAddGuestNote } from "../client/use-guests"
+import { noteFormSchema, type GuestNote } from "../schema"
+
+export function GuestNotes({
+  guestId,
+  notes,
+}: {
+  guestId: string
+  notes: GuestNote[]
+}) {
+  const addNote = useAddGuestNote(guestId)
+  const form = useForm({
+    resolver: zodResolver(noteFormSchema),
+    defaultValues: { text: "" },
+  })
+
+  const onSubmit = form.handleSubmit(({ text }) =>
+    addNote.mutate(text, { onSuccess: () => form.reset() })
+  )
+
+  return (
+    <div className="flex flex-col gap-4 text-sm">
+      {notes.map((note) => (
+        <div key={note.id}>
+          <p className="text-xs text-muted-foreground">
+            {note.author}, {formatDate(note.date)}
+          </p>
+          <p>{note.text}</p>
+        </div>
+      ))}
+      <form onSubmit={onSubmit} noValidate className="flex flex-col items-start gap-3">
+        <TextareaField control={form.control} name="text" label="Add a note" rows={2} />
+        <Button type="submit" variant="outline" size="sm" disabled={addNote.isPending}>
+          Save note
+        </Button>
+      </form>
+    </div>
+  )
+}

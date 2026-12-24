@@ -1,0 +1,25 @@
+"use client"
+
+import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
+import { usePropertyPath } from "@/hooks/use-property-path"
+import { useRoomTypes } from "@/features/rooms/client/use-rooms"
+
+import { RatePlanForm } from "../components/rate-plan-form"
+
+export function NewRatePlanPage() {
+  const { base } = usePropertyPath()
+  const { data: roomTypes } = useRoomTypes()
+
+  if (!roomTypes) return <PageSkeleton />
+
+  return (
+    <Page>
+      <PageHeader
+        back={{ href: `${base}/rate-plans`, label: "Rate plans" }}
+        title="Add rate plan"
+        description="Start from the Room only price, then set the rules."
+      />
+      <RatePlanForm roomTypes={roomTypes} />
+    </Page>
+  )
+}

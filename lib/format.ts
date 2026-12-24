@@ -1,0 +1,15 @@
+import { differenceInCalendarDays, format, parseISO } from "date-fns"
+
+export const formatNumber = (value: number) =>
+  Math.round(value).toLocaleString("en-IN")
+
+export const formatNpr = (value: number) => `NPR ${formatNumber(value)}`
+
+export const formatDate = (date: string, pattern = "d MMM") =>
+  format(parseISO(date), pattern)
+
+export const countNights = (checkIn: string, checkOut: string) =>
+  differenceInCalendarDays(parseISO(checkOut), parseISO(checkIn))
+
+export const plural = (count: number, word: string) =>
+  `${formatNumber(count)} ${word}${count === 1 ? "" : "s"}`
