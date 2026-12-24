@@ -197,6 +197,12 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.25
         version: 7.0.25(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+      '@imagekit/next':
+        specifier: ^2.1.6
+        version: 2.1.6(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@imagekit/nodejs':
+        specifier: ^7.15.0
+        version: 7.15.0
       '@neondatabase/serverless':
         specifier: ^1.2.2
         version: 1.2.2
@@ -726,6 +732,17 @@ packages:
   '@humanwhocodes/retry@0.4.3':
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
+
+  '@imagekit/javascript@5.5.1':
+    resolution: {integrity: sha512-eGEbZGKCqX/rC1iwceb1pLg5oHJhGkH68+i6JhFFSDktrdCMC/475a5R0Obtnk6IbIc4eV+1vynkK4WZFeLWEQ==}
+
+  '@imagekit/next@2.1.6':
+    resolution: {integrity: sha512-VQH89cgppjscajV1R+ZN5cydq3NFyiL/5ytYZrZTiWIappIwW2DG2juHjRVIIZlz0Rc7nLZ5qfNC2GNkzjQiLQ==}
+    peerDependencies:
+      next: '>= 13'
+
+  '@imagekit/nodejs@7.15.0':
+    resolution: {integrity: sha512-WEteslpOLQSos05hoWIpB9QDUxxb6za9//CNp0bGzoSrUEWxDDV+if6mIAE9OkZ24ftmZ0TuDekRp71NpRzULw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3705,6 +3722,9 @@ packages:
   stable-hash@0.0.5:
     resolution: {integrity: sha512-+L3ccpzibovGXFK+Ap/f8LOS0ahMrHTf3xu7mMLSpEGU0EO9ucaysSylKo9eRDFNhWve/y275iPmIZ4z39a9iA==}
 
+  standardwebhooks@1.4.2:
+    resolution: {integrity: sha512-o+vfJtMhDfyEYh9d8qdPcr4OWN7uhru7CARM+sGaGtvc4c8+Sc/tCCFIsixuZK+lGFexM1TRXY4rAKUe7QUHbA==}
+
   stdin-discarder@0.2.2:
     resolution: {integrity: sha512-UhDfHmA92YAlNnCfhmq0VeNL5bDbiZGg7sZ2IvPsXubGkiNa9EC+tUTsjBRsYUAz87btI6/1wf4XoVvQ3uRnmQ==}
     engines: {node: '>=18'}
@@ -4427,6 +4447,17 @@ snapshots:
   '@humanwhocodes/module-importer@1.0.1': {}
 
   '@humanwhocodes/retry@0.4.3': {}
+
+  '@imagekit/javascript@5.5.1': {}
+
+  '@imagekit/next@2.1.6(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+    dependencies:
+      '@imagekit/javascript': 5.5.1
+      next: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
+  '@imagekit/nodejs@7.15.0':
+    dependencies:
+      standardwebhooks: 1.4.2
 
   '@img/colour@1.1.0':
     optional: true
@@ -7230,6 +7261,8 @@ snapshots:
   space-separated-tokens@2.0.2: {}
 
   stable-hash@0.0.5: {}
+
+  standardwebhooks@1.4.2: {}
 
   stdin-discarder@0.2.2: {}
 

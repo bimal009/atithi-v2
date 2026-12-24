@@ -1,13 +1,19 @@
 import { defineMiddleware } from "hono/handler";
 import { auth } from "@/auth";
+import { db } from "@/lib/db/db";
+import type { organization } from "@/lib/db/schema";
 
-import { forbidden, unauthorized } from "./response";
+import { forbidden, noBusiness, unauthorized } from "./response";
 
 export type Session = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
 >;
 
 export type AuthVariables = { session: Session };
+
+export type OrganizationVariables = AuthVariables & {
+  organization: typeof organization.$inferSelect;
+};
 
 export const requireAuth = defineMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {
@@ -27,3 +33,14 @@ export const requireAdmin = defineMiddleware<{ Variables: AuthVariables }>(
     await next();
   },
 );
+
+export const requireOrganization = defineMiddleware<{
+  Variables: OrganizationVariables;
+}>(async (c, next) => {
+  const found = await db.query.organization.findFirst({
+    where: { ownerId: c.get("session").user.id },
+  });
+  if (!found) return noBusiness(c);
+  c.set("organization", found);
+  await next();
+});

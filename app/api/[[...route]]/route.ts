@@ -5,6 +5,7 @@ import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
 
 import { authRoutes } from "./auth";
+import { imageRoutes } from "./image";
 import { organizationRoutes } from "./organization";
 
 export type AppEnv = { Variables: AuthVariables };
@@ -16,7 +17,8 @@ app.notFound(notFoundHandler);
 
 const routes = app
   .route("/", authRoutes)
-  .route("/organization", organizationRoutes);
+  .route("/organization", organizationRoutes)
+  .route("/image", imageRoutes);
 
 export type AppType = typeof routes;
 

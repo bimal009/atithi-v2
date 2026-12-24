@@ -6,8 +6,12 @@ import {
   createOrganizationSchema,
   updateOrganizationSchema,
 } from "@/features/organization/schema";
-import { requireAuth, type AuthVariables } from "@/lib/api/middleware";
-import { conflict, created, notFound, ok } from "@/lib/api/response";
+import {
+  requireAuth,
+  requireOrganization,
+  type AuthVariables,
+} from "@/lib/api/middleware";
+import { conflict, created, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
 import { organization } from "@/lib/db/schema";
 
@@ -40,6 +44,7 @@ export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
   )
   .patch(
     "/",
+    requireOrganization,
     zValidator("json", updateOrganizationSchema, (result) => {
       if (!result.success) throw result.error;
     }),
@@ -47,9 +52,8 @@ export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
       const [row] = await db
         .update(organization)
         .set(c.req.valid("json"))
-        .where(eq(organization.ownerId, c.get("session").user.id))
+        .where(eq(organization.id, c.get("organization").id))
         .returning();
-      if (!row) return notFound(c, "You don't have a business yet.");
       return ok(c, row, "Saved.");
     },
   );
