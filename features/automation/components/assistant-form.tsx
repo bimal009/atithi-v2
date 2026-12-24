@@ -61,7 +61,7 @@ export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
             <BubbleContent className="bg-card!">Kotha chha? 2 jana, 27 December</BubbleContent>
           </Bubble>
           <Bubble align="end">
-            <BubbleContent className="bg-ink! text-ink-foreground!">
+            <BubbleContent className="bg-foreground! text-background!">
               Namaste! For 2 people on 27 December I have Standard Garden at NPR 6,400 before tax.
               Would you like me to hold it?
             </BubbleContent>
@@ -70,7 +70,7 @@ export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
             <BubbleContent className="bg-card!">Can I bring my dog?</BubbleContent>
           </Bubble>
           <Bubble align="end">
-            <BubbleContent className="bg-ink! text-ink-foreground!">
+            <BubbleContent className="bg-foreground! text-background!">
               I am not sure about that. I will ask the {handOverTo === "Front desk" ? "front desk" : handOverTo} and
               they will reply here soon.
             </BubbleContent>

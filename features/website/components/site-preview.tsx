@@ -24,7 +24,7 @@ export function SitePreview({
   selected?: SiteSection
 }) {
   const section = (name: SiteSection) =>
-    cn(selected === name && "outline-2 -outline-offset-2 outline-brand")
+    cn(selected === name && "outline-2 -outline-offset-2 outline-primary")
 
   return (
     <div data-site-theme={content.theme} className="@container bg-background text-foreground">

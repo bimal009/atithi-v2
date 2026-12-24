@@ -6,6 +6,7 @@ import { LockIcon, MailIcon, UserIcon } from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
 import { InputField } from "@/components/shared/form-fields"
 
 import { useRegister } from "../client/use-auth"
@@ -20,7 +21,10 @@ export function RegisterForm() {
   })
 
   const onSubmit = form.handleSubmit((values) =>
-    register.mutate(values, { onSuccess: () => router.push("/onboarding") })
+    register.mutate(values, {
+      onSuccess: () => router.push("/onboarding"),
+      onError: (error) => toast.add({ title: error.message, type: "error" }),
+    })
   )
 
   return (
@@ -30,7 +34,8 @@ export function RegisterForm() {
       <InputField
         control={form.control}
         name="password"
-        label="Password (10+ characters, 1 number)"
+        label="Password"
+        description="Use 10 characters or more, with a number."
         icon={<LockIcon />}
         type="password"
         autoComplete="new-password"

@@ -7,6 +7,7 @@ import { LockIcon, MailIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { CheckboxField, InputField } from "@/components/shared/form-fields";
 
 import { useLogin } from "../client/use-auth";
@@ -21,7 +22,10 @@ export function LoginForm() {
   });
 
   const onSubmit = form.handleSubmit((values) =>
-    login.mutate(values, { onSuccess: () => router.push("/overview") }),
+    login.mutate(values, {
+      onSuccess: () => router.push("/overview"),
+      onError: (error) => toast.add({ title: error.message, type: "error" }),
+    }),
   );
 
   return (
@@ -42,7 +46,7 @@ export function LoginForm() {
         type="password"
         autoComplete="current-password"
       />
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <CheckboxField
           control={form.control}
           name="remember"

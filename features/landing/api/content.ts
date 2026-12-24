@@ -58,7 +58,11 @@ export const QUESTIONS = [
   },
   {
     question: "I own more than one hotel. How does that work?",
-    answer: "One login and one subscription cover all of them. Growth includes two properties and Pro includes ten. You can add more to either plan for a fixed monthly price. Each property keeps its own website, rooms and staff.",
+    answer: "One login and one subscription cover all of them. Growth includes two properties and Pro includes ten. You can add more to either plan for a fixed price. Each property keeps its own website, rooms and staff.",
+  },
+  {
+    question: "What are credits?",
+    answer: "Credits pay for things that cost money each time, such as AI replies, SMS and WhatsApp messages. Every plan includes some each month, and you can buy more when you need them. Bookings, rooms and email never use credits.",
   },
   {
     question: "What happens after the 14 day trial?",

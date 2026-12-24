@@ -77,7 +77,7 @@ export function ConversationThread({
                       ? "bg-card!"
                       : message.from === "note"
                         ? "bg-warning-muted!"
-                        : "bg-ink! text-ink-foreground!"
+                        : "bg-foreground! text-background!"
                   }
                 >
                   {message.from === "note" && (

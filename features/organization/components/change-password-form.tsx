@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { InputField } from "@/components/shared/form-fields"
 
+import { useChangePassword } from "../client/use-organization"
 import { changePasswordSchema, type ChangePasswordValues } from "../schema"
 
 export function ChangePasswordForm() {
@@ -15,14 +16,17 @@ export function ChangePasswordForm() {
     defaultValues: { current: "", next: "" },
   })
 
-  const onSubmit = form.handleSubmit(() => {
-    form.reset()
-    toast.add({
-      title: "Not connected yet",
-      description: "Passwords will change when the backend is ready.",
-      type: "info",
+  const changePassword = useChangePassword()
+
+  const onSubmit = form.handleSubmit((values) =>
+    changePassword.mutate(values, {
+      onSuccess: () => {
+        form.reset()
+        toast.add({ title: "Password changed", description: "Other devices were logged out.", type: "success" })
+      },
+      onError: (error) => toast.add({ title: error.message, type: "error" }),
     })
-  })
+  )
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col items-start gap-4">
@@ -35,7 +39,9 @@ export function ChangePasswordForm() {
         type="password"
         autoComplete="new-password"
       />
-      <Button type="submit">Change password</Button>
+      <Button type="submit" disabled={changePassword.isPending}>
+        Change password
+      </Button>
     </form>
   )
 }

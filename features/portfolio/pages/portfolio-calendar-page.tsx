@@ -21,8 +21,8 @@ import { useOccupancy } from "../client/use-portfolio"
 
 const LEVELS = [
   { label: "Under 60%", min: 0, className: "bg-accent" },
-  { label: "60 to 79%", min: 60, className: "bg-brand/30" },
-  { label: "80 to 94%", min: 80, className: "bg-brand/60" },
+  { label: "60 to 79%", min: 60, className: "bg-primary/30" },
+  { label: "80 to 94%", min: 80, className: "bg-primary/60" },
   { label: "95% or more", min: 95, className: "bg-primary text-primary-foreground" },
 ]
 

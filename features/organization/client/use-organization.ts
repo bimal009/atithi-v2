@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
+  changePassword,
   endSession,
   getActivity,
   getBilling,
@@ -41,6 +42,14 @@ export function useBilling() {
 
 export function useActivity() {
   return useQuery({ queryKey: ["activity"], queryFn: getActivity })
+}
+
+export function useChangePassword() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: changePassword,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+  })
 }
 
 export function useSessions() {

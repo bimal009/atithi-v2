@@ -1,3 +1,4 @@
+import { authClient } from "@/lib/auth";
 import { delay } from "@/lib/delay";
 
 import type {
@@ -7,10 +8,38 @@ import type {
   ResetPasswordValues,
 } from "../schema";
 
-export const login = (values: LoginValues) => delay({ email: values.email });
-export const register = (values: RegisterValues) =>
-  delay({ email: values.email });
-export const googleLogin = () => delay({ provider: "google" });
+export async function login({ email, password, remember }: LoginValues) {
+  const { error } = await authClient.signIn.email({
+    email,
+    password,
+    rememberMe: remember,
+  });
+  if (error)
+    throw new Error(error.message || "Something went wrong. Try again.");
+}
+
+export async function register(values: RegisterValues) {
+  const { error } = await authClient.signUp.email(values);
+  if (error)
+    throw new Error(error.message || "Something went wrong. Try again.");
+}
+
+export async function googleLogin(callbackURL: string) {
+  const { error } = await authClient.signIn.social({
+    provider: "google",
+    callbackURL,
+    newUserCallbackURL: "/onboarding",
+    errorCallbackURL: "/login",
+  });
+  if (error) throw new Error(error.message || "Google login is not set up yet");
+}
+
+export async function logout() {
+  const { error } = await authClient.signOut();
+  if (error)
+    throw new Error(error.message || "Something went wrong. Try again.");
+}
+
 export const forgotPassword = (values: ForgotPasswordValues) =>
   delay({ email: values.email });
 export const resetPassword = (values: ResetPasswordValues) =>

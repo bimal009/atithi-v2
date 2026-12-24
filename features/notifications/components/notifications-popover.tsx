@@ -51,7 +51,7 @@ export function NotificationsPopover() {
       >
         <BellIcon />
         {unread.length > 0 && (
-          <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-brand ring-2 ring-card" />
+          <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card" />
         )}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 max-w-[calc(100vw-2rem)] gap-0 p-0">
@@ -96,7 +96,7 @@ export function NotificationsPopover() {
                     </span>
                   </span>
                   {item.unread && (
-                    <span className="mt-1.5 size-2 rounded-full bg-brand">
+                    <span className="mt-1.5 size-2 rounded-full bg-primary">
                       <span className="sr-only">Unread</span>
                     </span>
                   )}

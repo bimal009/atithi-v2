@@ -14,12 +14,12 @@ import type { Reservation } from "../schema"
 const DAYS = 14
 
 export const barStyles = {
-  "Checked in": "border-ink bg-ink text-ink-foreground",
-  Confirmed: "border-brand/50 bg-accent text-accent-foreground",
+  "Checked in": "border-foreground bg-foreground text-background",
+  Confirmed: "border-primary/50 bg-accent text-accent-foreground",
   Pending: "border-dashed border-warning/60 bg-card text-warning",
   "Checked out": "border-border bg-muted text-muted-foreground",
   Cancelled: "",
-  "Out of order": "border-dashed border-destructive/50 bg-destructive-muted text-destructive",
+  "Out of order": "border-dashed border-destructive/50 bg-destructive/10 text-destructive",
 }
 
 export function TapeChart({
@@ -65,7 +65,7 @@ export function TapeChart({
                   className={cn(
                     "border-l py-1.5 text-center text-xs text-muted-foreground",
                     isSaturday(day) && "bg-muted",
-                    isToday && "bg-ink text-ink-foreground"
+                    isToday && "bg-foreground text-background"
                   )}
                 >
                   {format(day, "EEE")}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 
-import { WelcomePage } from "@/features/onboarding/pages/welcome-page"
+import { OrganizationPage } from "@/features/onboarding/pages/organization-page"
 
-export const metadata: Metadata = { title: "Welcome" }
+export const metadata: Metadata = { title: "Set up your business" }
 
 export default function Page() {
-  return <WelcomePage />
+  return <OrganizationPage />
 }

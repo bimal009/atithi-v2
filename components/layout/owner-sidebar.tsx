@@ -27,7 +27,7 @@ export function OwnerSidebar() {
         <SidebarHeader className="gap-4 p-3">
           <Link href="/overview" className="flex h-9 items-center px-1">
             <span className="group-data-[collapsible=icon]:hidden">
-              <Logo light />
+              <Logo />
             </span>
             <span className="hidden group-data-[collapsible=icon]:block">
               <LogoMark />

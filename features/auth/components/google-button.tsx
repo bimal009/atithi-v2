@@ -1,14 +1,13 @@
 "use client"
 
 import Image from "next/image"
-import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
 
 import { useGoogleLogin } from "../client/use-auth"
 
 export function GoogleButton({ verb, href }: { verb: string; href: string }) {
-  const router = useRouter()
   const googleLogin = useGoogleLogin()
 
   return (
@@ -19,7 +18,7 @@ export function GoogleButton({ verb, href }: { verb: string; href: string }) {
         variant="outline"
         className="h-11"
         disabled={googleLogin.isPending}
-        onClick={() => googleLogin.mutate(undefined, { onSuccess: () => router.push(href) })}
+        onClick={() => googleLogin.mutate(href, { onError: (error) => toast.add({ title: error.message, type: "error" }) })}
       >
         <Image src="/brands/google.svg" alt="" width={18} height={18} unoptimized />
         {verb} with Google

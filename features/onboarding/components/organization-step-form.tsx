@@ -1,43 +1,192 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useQueryClient } from "@tanstack/react-query"
+import { ArrowRightIcon } from "lucide-react"
+import { Controller, useForm, useWatch, type Control } from "react-hook-form"
 
-import { InputField, RadioField } from "@/components/shared/form-fields"
+import { Logo, LogoMark } from "@/components/shared/logo"
+import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/field"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useLogout } from "@/features/auth/client/use-auth"
+import { authClient } from "@/lib/auth"
+import { cn } from "@/lib/utils"
 
 import { useSaveStep } from "../client/use-onboarding"
 import { organizationStepSchema, type OrganizationStep } from "../schema"
-import { StepShell } from "./step-shell"
+
+const sizes = organizationStepSchema.shape.size.options
+
+// Input with its label inside the box.
+function BoxField({
+  control,
+  name,
+  label,
+  prefix,
+  type = "text",
+}: {
+  control: Control<OrganizationStep>
+  name: "name" | "pan" | "phone" | "email"
+  label: string
+  prefix?: string
+  type?: string
+}) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <div>
+          <label
+            className={cn(
+              "block cursor-text rounded-2xl border px-4 py-2.5 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25",
+              fieldState.invalid && "border-destructive"
+            )}
+          >
+            <span className="block text-xs text-muted-foreground">{label}</span>
+            <span className="flex gap-1.5 text-sm">
+              {prefix && <span className="text-muted-foreground">{prefix}</span>}
+              <input
+                {...field}
+                type={type}
+                aria-invalid={fieldState.invalid}
+                className="w-full min-w-0 bg-transparent outline-none"
+              />
+            </span>
+          </label>
+          <FieldError className="mt-1 text-xs" errors={[fieldState.error]} />
+        </div>
+      )}
+    />
+  )
+}
 
 export function OrganizationStepForm({ values }: { values: OrganizationStep }) {
-  const save = useSaveStep("/onboarding/property")
+  const save = useSaveStep("/overview")
+  const logout = useLogout()
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const { data: session } = authClient.useSession()
   const form = useForm<OrganizationStep>({
     resolver: zodResolver(organizationStepSchema),
     defaultValues: values,
   })
+  const preview = useWatch({ control: form.control })
 
   return (
-    <StepShell
-      step={0}
-      title="Tell us about your business"
-      description="This appears on invoices and is shared by all your properties."
-      isPending={save.isPending}
-      onSubmit={form.handleSubmit((organization) => save.mutate({ organization }))}
-    >
-      <div className="flex flex-col gap-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <InputField control={form.control} name="name" label="Registered business name" />
-            <InputField control={form.control} name="pan" label="PAN or VAT number" />
-            <InputField control={form.control} name="phone" label="Business phone" prefix="+977" type="tel" />
-            <InputField control={form.control} name="email" label="Billing email" type="email" />
+    <div className="flex min-h-svh flex-col gap-8 bg-muted p-4 md:p-10">
+      <header>
+        <Logo />
+      </header>
+
+      <main className="m-auto grid w-full max-w-md overflow-hidden rounded-3xl bg-card lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <form
+          noValidate
+          onSubmit={form.handleSubmit((organization) => save.mutate({ organization }))}
+          className="flex flex-col gap-3 p-6 md:p-10"
+        >
+          <div className="mb-3">
+            <h1 className="text-2xl font-semibold tracking-tight">Tell us about your business</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              These details go on your invoices and are shared by all your properties.
+            </p>
           </div>
-          <RadioField
+
+          <BoxField control={form.control} name="name" label="Registered business name" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <BoxField control={form.control} name="pan" label="PAN or VAT number" />
+            <BoxField control={form.control} name="phone" label="Business phone" prefix="+977" type="tel" />
+          </div>
+          <BoxField control={form.control} name="email" label="Billing email" type="email" />
+
+          <Controller
             control={form.control}
             name="size"
-            label="How many properties do you run?"
-            options={[{ value: "Just one" }, { value: "2 to 5" }, { value: "6 or more" }]}
+            render={({ field }) => (
+              <div className="mt-2">
+                <p className="mb-2 text-sm text-muted-foreground">How many properties do you run?</p>
+                <RadioGroup
+                  aria-label="How many properties do you run?"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  className="grid-cols-3"
+                >
+                  {sizes.map((size) => (
+                    <label
+                      key={size}
+                      className="flex h-11 cursor-pointer items-center justify-center rounded-full border text-sm has-data-checked:border-primary has-data-checked:bg-accent has-data-checked:text-accent-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                    >
+                      <span className="sr-only">
+                        <RadioGroupItem value={size} />
+                      </span>
+                      {size}
+                    </label>
+                  ))}
+                </RadioGroup>
+              </div>
+            )}
           />
-      </div>
-    </StepShell>
+
+          <Button type="submit" disabled={save.isPending} className="mt-5 h-12 w-full rounded-full">
+            {save.isPending ? "Saving" : "Continue"}
+            <ArrowRightIcon />
+          </Button>
+        </form>
+
+        {/* Live preview of the workspace, decorative only */}
+        <div aria-hidden className="relative overflow-hidden bg-primary/10 max-lg:hidden">
+          <div className="absolute top-14 right-0 bottom-0 left-14 flex overflow-hidden rounded-tl-3xl bg-card">
+            <div className="flex w-16 flex-col items-center gap-5 pt-6">
+              <LogoMark />
+              {[0, 1, 2, 3].map((item) => (
+                <span key={item} className="size-4 rounded-sm bg-muted" />
+              ))}
+            </div>
+            <div className="flex-1 rounded-tl-2xl bg-primary/5 p-6">
+              <div className="h-3 w-24 rounded-full bg-primary/15" />
+              <div className="mt-6 rounded-2xl bg-card p-7">
+                <span className="flex size-14 items-center justify-center rounded-full bg-primary text-xl font-semibold text-primary-foreground">
+                  {preview.name?.trim().charAt(0).toUpperCase() || "H"}
+                </span>
+                <p className="mt-8 text-2xl font-semibold tracking-tight wrap-anywhere">
+                  {preview.name || "Your business"}
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground wrap-anywhere">
+                  {preview.email || "billing email"}
+                </p>
+              </div>
+              <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-primary/15 p-6">
+                <div className="h-3 w-28 rounded-full bg-primary/15" />
+                <div className="h-16 rounded-xl bg-card/70" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer className="flex items-end justify-between gap-4 text-sm">
+        <div className="min-w-0">
+          <p className="text-muted-foreground">Logged in as:</p>
+          <p className="truncate font-medium">{session?.user.email}</p>
+        </div>
+        <Button
+          variant="outline"
+          className="rounded-full px-5"
+          disabled={logout.isPending}
+          onClick={() =>
+            logout.mutate(undefined, {
+              onSuccess: () => {
+                queryClient.clear()
+                router.push("/login")
+              },
+            })
+          }
+        >
+          Log out
+        </Button>
+      </footer>
+    </div>
   )
 }

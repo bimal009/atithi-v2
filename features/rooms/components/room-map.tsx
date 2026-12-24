@@ -4,10 +4,10 @@ import type { RoomRow } from "../api/rooms"
 import { roomStatuses, type RoomStatus } from "../schema"
 
 const styles: Record<RoomStatus, string> = {
-  Occupied: "border-ink bg-ink text-ink-foreground",
-  Reserved: "border-brand/40 bg-accent text-accent-foreground",
+  Occupied: "border-foreground bg-foreground text-background",
+  Reserved: "border-primary/40 bg-accent text-accent-foreground",
   Available: "border-input bg-card",
-  "Out of order": "border-dashed border-destructive/50 bg-destructive-muted text-destructive",
+  "Out of order": "border-dashed border-destructive/50 bg-destructive/10 text-destructive",
 }
 
 // "detailed" shows who is in each room. The dashboard uses the small squares.

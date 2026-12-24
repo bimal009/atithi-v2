@@ -1,16 +1,20 @@
 export type PlanId = "starter" | "growth" | "pro"
 
+export type BillingPeriod = "halfYearly" | "yearly"
+
 export type Plan = {
   id: PlanId
   name: string
   description: string
-  monthly: number
+  halfYearly: number
   yearly: number
   properties: number
   rooms: number
-  extraProperty: number | null
+  members: number
+  extraProperty: Record<BillingPeriod, number> | null
   extraRooms: number
-  aiReplies: number
+  extraMembers: number
+  credits: number
   features: string[]
   recommended: boolean
 }

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@hono/vercel": "^1.0.1",
     "@hookform/resolvers": "^7.0.25",
     "@neondatabase/serverless": "^1.2.2",
     "@shadcn/react": "^0.3.1",
@@ -24,6 +25,7 @@
     "dotenv": "^18.0.10",
     "drizzle-orm": "1.0.0-rc.6",
     "embla-carousel-react": "^8.6.0",
+    "hono": "^5.0.5",
     "input-otp": "^1.5.0",
     "lucide-react": "^1.95.0",
     "next": "16.5.3",

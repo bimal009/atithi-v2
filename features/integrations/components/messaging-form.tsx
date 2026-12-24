@@ -43,7 +43,7 @@ export function MessagingForm({ id, settings }: { id: string; settings: Messagin
             </BubbleContent>
           </Bubble>
           <Bubble align="end">
-            <BubbleContent className="bg-ink! text-ink-foreground!">
+            <BubbleContent className="bg-foreground! text-background!">
               Namaste! Our desk opens at 7:00. Tell us your dates and number of guests, and we will
               reply with prices first thing.
             </BubbleContent>

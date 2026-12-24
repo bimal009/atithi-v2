@@ -28,13 +28,15 @@ export function BillingPage() {
 
   const plan = PLANS.find((item) => item.id === data.planId)!
   const extraProperties = Math.max(data.properties - plan.properties, 0)
-  const extraPrice = extraProperties * (plan.extraProperty ?? 0)
-  const price = plan.monthly + extraPrice
+  const extraPrice = extraProperties * (plan.extraProperty?.[data.period] ?? 0)
+  const price = plan[data.period] + extraPrice
   const vat = price * 0.13
+  const creditsUsed = data.creditUsage.reduce((sum, item) => sum + item.credits, 0)
   const usage = [
     { name: "Properties", used: data.properties, included: plan.properties + extraProperties },
     { name: "Rooms", used: data.rooms, included: plan.rooms + extraProperties * plan.extraRooms },
-    { name: "AI replies this month", used: data.aiReplies, included: plan.aiReplies },
+    { name: "Members", used: data.members, included: plan.members + extraProperties * plan.extraMembers },
+    { name: "Plan credits this month", used: creditsUsed, included: plan.credits },
   ]
 
   return (
@@ -48,7 +50,7 @@ export function BillingPage() {
           <SectionCard title={`${plan.name} plan`} description={plan.description}>
             <p className="text-3xl font-semibold tracking-tight tabular-nums">{formatNpr(price)}</p>
             <p className="mt-1 text-muted-foreground">
-              a month, plus VAT
+              {data.period === "yearly" ? "for 1 year" : "for 6 months"}, plus VAT
             </p>
             <ul className="mt-6 flex flex-col gap-4">
               {usage.map((item) => (
@@ -63,6 +65,18 @@ export function BillingPage() {
                 </li>
               ))}
             </ul>
+          </SectionCard>
+          <SectionCard title="Credits" description="Plan credits are used first, then top-up credits.">
+            <PriceLines
+              items={data.creditUsage.map((item) => [item.use, formatNumber(item.credits)] as [string, string])}
+              total={["Used this month", formatNumber(creditsUsed)]}
+            />
+            <p className="mt-4 text-sm text-muted-foreground">
+              {formatNumber(data.topUpCredits)} top-up credits left.{" "}
+              <a href={CONTACT.whatsapp} className="font-medium text-foreground underline underline-offset-4">
+                Buy more on WhatsApp
+              </a>
+            </p>
           </SectionCard>
           <SectionCard title="Invoices" flush>
             <Table>
@@ -92,7 +106,7 @@ export function BillingPage() {
         <SectionCard title="Next payment">
           <PriceLines
             items={[
-              [`${plan.name} plan`, formatNumber(plan.monthly)],
+              [`${plan.name} plan`, formatNumber(plan[data.period])],
               ...(extraProperties
                 ? [[`${extraProperties} extra properties`, formatNumber(extraPrice)] as [string, string]]
                 : []),

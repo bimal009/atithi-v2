@@ -12,7 +12,6 @@ import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useIntegrations } from "../client/use-integrations"
 import { IntegrationIcon } from "../components/integration-icon"
-import { IntegrationTabs } from "../components/integration-tabs"
 import { integrationCategories } from "../schema"
 
 export function IntegrationsPage() {
@@ -28,7 +27,6 @@ export function IntegrationsPage() {
         title="Integrations"
         description="Connect the tools your property already uses. Everything here runs in preview mode for now."
       />
-      <IntegrationTabs />
       <div>
         <FilterSelect
           label="Category"

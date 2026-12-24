@@ -1,20 +1,8 @@
 import Link from "next/link"
+import { ArrowLeftIcon } from "lucide-react"
 
 import { Logo } from "@/components/shared/logo"
-
-// A horizontal rule that runs across the page, with a cross where it meets each side rail.
-function Rule() {
-  const cross =
-    "absolute -top-1.5 size-3 before:absolute before:inset-x-0 before:top-1.5 before:h-px before:bg-input after:absolute after:inset-y-0 after:left-1.5 after:w-px after:bg-input"
-
-  return (
-    <div aria-hidden className="relative h-px">
-      <span className="absolute left-1/2 h-px w-screen -translate-x-1/2 bg-border" />
-      <span className={`${cross} -left-1.5`} />
-      <span className={`${cross} -right-1.5`} />
-    </div>
-  )
-}
+import { buttonVariants } from "@/components/ui/button"
 
 export function AuthShell({
   title,
@@ -28,21 +16,25 @@ export function AuthShell({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-svh justify-center overflow-hidden bg-background px-4">
-      <div className="flex w-full max-w-md flex-col justify-center border-x">
-        <header className="flex flex-col items-center px-6 pt-10 pb-8 text-center">
-          <Link href="/" className="mb-8">
-            <Logo />
-          </Link>
+    <div className="flex min-h-svh flex-col bg-muted px-4">
+      <nav className="flex items-center justify-between py-3 md:px-6 md:py-4">
+        <Link href="/">
+          <Logo />
+        </Link>
+        <Link href="/" className={buttonVariants({ variant: "ghost" })}>
+          <ArrowLeftIcon />
+          Back
+        </Link>
+      </nav>
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
+        <header className="flex flex-col items-center pt-2 pb-5 text-center sm:px-6 sm:pb-6">
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-3 max-w-xs text-balance text-muted-foreground">{description}</p>
+          <p className="mt-2 max-w-xs text-balance text-muted-foreground">{description}</p>
         </header>
-        <Rule />
-        <main className="p-3">
-          <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 sm:p-8">{children}</div>
+        <main className="sm:px-3">
+          <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:p-6">{children}</div>
         </main>
-        <Rule />
-        <p className="px-6 pt-8 pb-10 text-center text-muted-foreground">
+        <p className="py-5 text-center sm:px-6 text-muted-foreground">
           {action.text}{" "}
           <Link href={action.href} className="font-semibold text-foreground hover:underline">
             {action.label}

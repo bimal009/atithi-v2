@@ -1,7 +1,13 @@
+import { authClient } from "@/lib/auth"
 import { delay } from "@/lib/delay"
-import type { PlanId } from "@/features/plans/schema"
+import type { BillingPeriod, PlanId } from "@/features/plans/schema"
 
-import type { InviteMemberValues, OrganizationValues, TeamMember } from "../schema"
+import type {
+  ChangePasswordValues,
+  InviteMemberValues,
+  OrganizationValues,
+  TeamMember,
+} from "../schema"
 
 let organization: OrganizationValues = {
   name: "Pandey Hospitality Group Pvt. Ltd.",
@@ -48,13 +54,20 @@ export function inviteMember(values: InviteMemberValues) {
 export const getBilling = () =>
   delay({
     planId: "pro" as PlanId,
+    period: "halfYearly" as BillingPeriod,
     properties: 6,
     rooms: 142,
-    aiReplies: 1240,
+    members: 24,
+    creditUsage: [
+      { use: "AI replies", credits: 820 },
+      { use: "SMS", credits: 300 },
+      { use: "WhatsApp", credits: 120 },
+    ],
+    topUpCredits: 350,
     dueOn: "2027-01-01",
     invoices: [
-      { id: "HAT-1093", period: "December 2026", amount: 6779 },
-      { id: "HAT-0871", period: "November 2026", amount: 6779 },
+      { id: "HAT-1093", period: "July to December 2026", amount: 40679 },
+      { id: "HAT-0871", period: "January to June 2026", amount: 40679 },
     ],
   })
 
@@ -70,15 +83,25 @@ export const getActivity = () =>
     { id: 8, time: "21 Dec, 15:40", person: "Sarita Poudel", action: "Published website", property: "Himalayan Retreat", from: "Web" },
   ])
 
-let sessions = [
-  { id: 1, device: "Chrome on Windows", place: "Lumbini, Nepal", lastActive: "This device" },
-  { id: 2, device: "Hi Atithi on Android", place: "Lumbini, Nepal", lastActive: "12 min ago" },
-  { id: 3, device: "Firefox on Windows", place: "Pokhara, Nepal", lastActive: "20 Dec, 16:40" },
-]
+export async function getSessions() {
+  const [current, list] = await Promise.all([authClient.getSession(), authClient.listSessions()])
+  if (list.error) throw new Error(list.error.message || "Could not load your sessions")
 
-export const getSessions = () => delay(sessions)
+  return list.data
+    .map((session) => ({ ...session, current: session.token === current.data?.session.token }))
+    .sort((a, b) => Number(b.current) - Number(a.current))
+}
 
-export function endSession(sessionId: number) {
-  sessions = sessions.filter((session) => session.id !== sessionId)
-  return delay(sessions)
+export async function endSession(token: string) {
+  const { error } = await authClient.revokeSession({ token })
+  if (error) throw new Error(error.message || "Something went wrong. Try again.")
+}
+
+export async function changePassword({ current, next }: ChangePasswordValues) {
+  const { error } = await authClient.changePassword({
+    currentPassword: current,
+    newPassword: next,
+    revokeOtherSessions: true,
+  })
+  if (error) throw new Error(error.message || "Something went wrong. Try again.")
 }
