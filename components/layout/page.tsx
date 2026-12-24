@@ -1,9 +1,8 @@
 import Link from "next/link"
 import { ArrowLeftIcon } from "lucide-react"
 
-import { Card } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import Loading from "@/app/loading"
 
 export function Page({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -54,25 +53,5 @@ export function PageHeader({
 }
 
 export function PageSkeleton() {
-  return (
-    <Page aria-busy="true">
-      <span className="sr-only" role="status">
-        Loading
-      </span>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-7 w-52" />
-        <Skeleton className="h-4 w-80 max-w-full" />
-      </div>
-      <Card className="gap-5 p-5">
-        {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} className="flex items-center gap-6">
-            <Skeleton className="h-4 flex-2" />
-            <Skeleton className="h-4 flex-1" />
-            <Skeleton className="h-4 flex-1" />
-            <Skeleton className="h-4 w-16" />
-          </div>
-        ))}
-      </Card>
-    </Page>
-  )
+  return <Loading />
 }

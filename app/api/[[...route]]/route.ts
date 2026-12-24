@@ -4,6 +4,7 @@ import type { AuthVariables } from "@/lib/api/middleware";
 import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
 
+import { authRoutes } from "./auth";
 import { organizationRoutes } from "./organization";
 
 export type AppEnv = { Variables: AuthVariables };
@@ -13,7 +14,9 @@ const app = new Hono<AppEnv>().basePath(API_BASE_PATH);
 app.onError(errorHandler);
 app.notFound(notFoundHandler);
 
-const routes = app.route("/organization", organizationRoutes);
+const routes = app
+  .route("/", authRoutes)
+  .route("/organization", organizationRoutes);
 
 export type AppType = typeof routes;
 

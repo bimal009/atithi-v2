@@ -3,14 +3,23 @@
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRightIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  Building2Icon,
+  MailIcon,
+  PhoneIcon,
+  ReceiptTextIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 
 import { Logo, LogoMark } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { toast } from "@/components/ui/toast";
 import { useLogout } from "@/features/auth/client/use-auth";
+import { useCreateOrganization } from "@/features/organization/client/use-organization";
 import { authClient } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +28,6 @@ import {
   organizationSizeSchema,
   type CreateOrganization,
 } from "@/features/organization/schema";
-
-import { useSaveStep } from "../client/use-onboarding";
 
 const sizes = organizationSizeSchema.options;
 
@@ -31,6 +38,8 @@ function BoxField({
   prefix,
   type = "text",
   digits,
+  icon: Icon,
+  placeholder,
 }: {
   control: Control<CreateOrganization>;
   name: "name" | "pan" | "phone" | "email";
@@ -38,6 +47,8 @@ function BoxField({
   prefix?: string;
   type?: string;
   digits?: number;
+  icon: LucideIcon;
+  placeholder: string;
 }) {
   return (
     <Controller
@@ -47,29 +58,33 @@ function BoxField({
         <div>
           <label
             className={cn(
-              "block cursor-text rounded-2xl border px-4 py-2.5 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25",
+              "flex cursor-text items-center gap-3 rounded-2xl border px-4 py-2.5 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25",
               fieldState.invalid && "border-destructive",
             )}
           >
-            <span className="block text-xs text-muted-foreground">{label}</span>
-            <span className="flex gap-1.5 text-sm">
-              {prefix && (
-                <span className="text-muted-foreground">{prefix}</span>
-              )}
-              <input
-                {...field}
-                type={type}
-                inputMode={digits ? "numeric" : undefined}
-                onChange={(event) =>
-                  field.onChange(
-                    digits
-                      ? event.target.value.replace(/\D/g, "").slice(0, digits)
-                      : event.target.value,
-                  )
-                }
-                aria-invalid={fieldState.invalid}
-                className="w-full min-w-0 bg-transparent outline-none"
-              />
+            <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted-foreground">{label}</span>
+              <span className="flex gap-1.5 text-sm">
+                {prefix && (
+                  <span className="text-muted-foreground">{prefix}</span>
+                )}
+                <input
+                  {...field}
+                  type={type}
+                  placeholder={placeholder}
+                  inputMode={digits ? "numeric" : undefined}
+                  onChange={(event) =>
+                    field.onChange(
+                      digits
+                        ? event.target.value.replace(/\D/g, "").slice(0, digits)
+                        : event.target.value,
+                    )
+                  }
+                  aria-invalid={fieldState.invalid}
+                  className="w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground/60"
+                />
+              </span>
             </span>
           </label>
           <FieldError className="mt-1 text-xs" errors={[fieldState.error]} />
@@ -79,19 +94,21 @@ function BoxField({
   );
 }
 
-export function OrganizationStepForm({
-  values,
-}: {
-  values: CreateOrganization;
-}) {
-  const save = useSaveStep("/overview");
+export function OrganizationStepForm() {
+  const create = useCreateOrganization();
   const logout = useLogout();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const form = useForm<CreateOrganization>({
     resolver: zodResolver(createOrganizationSchema),
-    defaultValues: values,
+    defaultValues: {
+      name: "",
+      pan: "",
+      phone: "",
+      email: "",
+      size: "Just one",
+    },
   });
   const preview = useWatch({ control: form.control });
 
@@ -104,9 +121,18 @@ export function OrganizationStepForm({
       <main className="m-auto grid w-full max-w-md overflow-hidden rounded-3xl bg-card lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <form
           noValidate
-          onSubmit={form.handleSubmit((organization) =>
-            save.mutate({ organization }),
-          )}
+          onSubmit={form.handleSubmit((values) => {
+            toast
+              .promise(create.mutateAsync(values), {
+                loading: { title: "Saving your business", type: "loading" },
+                success: { title: "Business saved", type: "success" },
+                error: (error: Error) => ({
+                  title: error.message,
+                  type: "error",
+                }),
+              })
+              .catch(() => {});
+          })}
           className="flex flex-col gap-3 p-6 md:p-10"
         >
           <div className="mb-3">
@@ -122,18 +148,24 @@ export function OrganizationStepForm({
           <BoxField
             control={form.control}
             name="name"
+            icon={Building2Icon}
+            placeholder="Himalayan Retreat Pvt. Ltd."
             label="Registered business name"
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <BoxField
               control={form.control}
               name="pan"
+              icon={ReceiptTextIcon}
+              placeholder="9 digits"
               label="PAN or VAT number"
               digits={9}
             />
             <BoxField
               control={form.control}
               name="phone"
+              icon={PhoneIcon}
+              placeholder="98XXXXXXXX"
               label="Business phone"
               prefix="+977"
               type="tel"
@@ -143,6 +175,8 @@ export function OrganizationStepForm({
           <BoxField
             control={form.control}
             name="email"
+              icon={MailIcon}
+              placeholder="accounts@yourhotel.com"
             label="Billing email"
             type="email"
           />
@@ -179,10 +213,10 @@ export function OrganizationStepForm({
 
           <Button
             type="submit"
-            disabled={save.isPending}
+            disabled={create.isPending}
             className="mt-5 h-12 w-full rounded-full"
           >
-            {save.isPending ? "Saving" : "Continue"}
+            {create.isPending ? "Saving" : "Continue"}
             <ArrowRightIcon />
           </Button>
         </form>

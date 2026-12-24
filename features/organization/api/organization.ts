@@ -1,23 +1,29 @@
+import { api } from "@/lib/api/client"
 import { authClient } from "@/lib/auth"
 import { delay } from "@/lib/delay"
 import type { BillingPeriod, PlanId } from "@/features/plans/schema"
 
-import type { UpdateOrganization } from "../schema"
+import type { CreateOrganization, UpdateOrganization } from "../schema"
 
-let organization: UpdateOrganization = {
-  name: "Pandey Hospitality Group Pvt. Ltd.",
-  pan: "609482175",
-  phone: "9857012345",
-  email: "accounts@pandeyhospitality.com.np",
-  size: "6 or more",
-  address: "Traffic Chowk, Butwal-11, Rupandehi, Lumbini Province",
+export async function getOrganization() {
+  const res = await api.organization.$get()
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
-export const getOrganization = () => delay(organization)
+export async function createOrganization(values: CreateOrganization) {
+  const res = await api.organization.$post({ json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
 
-export function saveOrganization(values: UpdateOrganization) {
-  organization = values
-  return delay(organization)
+export async function updateOrganization(values: UpdateOrganization) {
+  const res = await api.organization.$patch({ json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
 export const getBilling = () =>

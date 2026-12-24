@@ -18,11 +18,15 @@ export function OrganizationForm({ organization }: { organization: UpdateOrganiz
     defaultValues: organization,
   })
 
-  const onSubmit = form.handleSubmit((values) =>
-    save.mutate(values, {
-      onSuccess: () => toast.add({ title: "Changes saved", type: "success" }),
-    })
-  )
+  const onSubmit = form.handleSubmit((values) => {
+    toast
+      .promise(save.mutateAsync(values), {
+        loading: { title: "Saving changes", type: "loading" },
+        success: { title: "Changes saved", type: "success" },
+        error: (error: Error) => ({ title: error.message, type: "error" }),
+      })
+      .catch(() => {}) // the toast already shows the error
+  })
 
   return (
     <form onSubmit={onSubmit} noValidate className="max-w-5xl">

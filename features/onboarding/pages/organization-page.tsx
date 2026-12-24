@@ -1,14 +1,17 @@
-"use client"
+"use client";
 
-import { PageSkeleton } from "@/components/layout/page"
+import { redirect } from "next/navigation";
 
-import { useOnboarding } from "../client/use-onboarding"
-import { OrganizationStepForm } from "../components/organization-step-form"
+import { useOrganization } from "@/features/organization/client/use-organization";
+
+import { OrganizationFormSkeleton } from "../components/organization-form-skeleton";
+import { OrganizationStepForm } from "../components/organization-step-form";
 
 export function OrganizationPage() {
-  const { data } = useOnboarding()
+  const { data: organization, isPending } = useOrganization();
 
-  if (!data) return <PageSkeleton />
+  if (isPending) return <OrganizationFormSkeleton />;
+  if (organization) redirect("/overview");
 
-  return <OrganizationStepForm values={data.organization} />
+  return <OrganizationStepForm />;
 }

@@ -1,4 +1,10 @@
-import { index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 import {
   organizationSizeSchema,
@@ -21,7 +27,10 @@ export const organization = pgTable(
     phone: text("phone").notNull(),
     email: text("email").notNull(),
     size: text("size", {
-      enum: organizationSizeSchema.options as [OrganizationSize, ...OrganizationSize[]],
+      enum: organizationSizeSchema.options as [
+        OrganizationSize,
+        ...OrganizationSize[],
+      ],
     }).notNull(),
     address: text("address"),
     createdAt: timestamp("created_at").defaultNow().notNull(),

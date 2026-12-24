@@ -1,5 +1,7 @@
 "use client"
 
+import { redirect } from "next/navigation"
+
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 
 import { useOrganization } from "../client/use-organization"
@@ -9,7 +11,8 @@ import { OrganizationForm } from "../components/organization-form"
 export function OrganizationPage() {
   const { data: organization } = useOrganization()
 
-  if (!organization) return <PageSkeleton />
+  if (organization === undefined) return <PageSkeleton />
+  if (!organization) redirect("/onboarding")
 
   return (
     <Page>

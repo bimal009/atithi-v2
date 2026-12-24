@@ -1,22 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
+  createOrganization,
   endSession,
   getActivity,
   getBilling,
   getOrganization,
   getSessions,
-  saveOrganization,
+  updateOrganization,
 } from "../api/organization"
 
 export function useOrganization() {
   return useQuery({ queryKey: ["organization"], queryFn: getOrganization })
 }
 
+export function useCreateOrganization() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createOrganization,
+    onSuccess: (data) => queryClient.setQueryData(["organization"], data),
+  })
+}
+
 export function useSaveOrganization() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: saveOrganization,
+    mutationFn: updateOrganization,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["organization"] }),
   })
 }
