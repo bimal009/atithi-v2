@@ -6,7 +6,7 @@ import {
   ChevronRightIcon,
   MessageCircleIcon,
   PlusIcon,
-  SparklesIcon,
+  BrushCleaningIcon,
 } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -26,7 +26,7 @@ import { formatDate, formatNpr } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
 import { useProperty } from "@/features/properties/client/use-properties"
 import { useAllReservations } from "@/features/reservations/client/use-reservations"
-import { useRooms } from "@/features/room/client/use-room"
+import { useSampleRooms } from "@/features/room/client/use-room"
 import { RoomMap } from "@/features/room/components/room-map"
 
 import { useNextNights } from "../client/use-dashboard"
@@ -36,7 +36,7 @@ import { TodayTable } from "../components/today-table"
 export function DashboardPage() {
   const { propertyId, base } = usePropertyPath()
   const { data: property } = useProperty(propertyId)
-  const { data: rooms } = useRooms()
+  const { data: rooms } = useSampleRooms()
   const { data: reservations } = useAllReservations(propertyId)
   const { data: nights } = useNextNights()
 
@@ -50,7 +50,7 @@ export function DashboardPage() {
 
   const tasks = [
     {
-      icon: SparklesIcon,
+      icon: BrushCleaningIcon,
       title: "Clean room 304",
       description: "Emma Lindqvist arrives at 19:30",
       href: `${base}/housekeeping`,

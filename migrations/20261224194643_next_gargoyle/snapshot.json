@@ -1,0 +1,437 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d3638126-c72f-469f-b3ba-38debb97f70f",
+  "prevIds": [
+    "752402e7-131c-49c5-8824-b64659820dc9"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "floor"
+      ],
+      "writes": [
+        "s|tbl|public.floor",
+        "n|tbl|public.floor",
+        "e|tbl|public.floor",
+        "n|rel|public.floor",
+        "n|type|public.floor",
+        "n|rel|public.floor_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room",
+        "floor_id"
+      ],
+      "writes": [
+        "s|col|public.room.floor_id",
+        "n|col|public.room.floor_id",
+        "e|col|public.room.floor_id"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room",
+        "floor"
+      ],
+      "writes": [
+        "s|col|public.room.floor",
+        "n|col|public.room.floor",
+        "e|col|public.room.floor"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "floor",
+        "floor_propertyId_level_uidx"
+      ],
+      "writes": [
+        "s|idx|public.floor_propertyId_level_uidx",
+        "n|idx|public.floor_propertyId_level_uidx",
+        "e|idx|public.floor_propertyId_level_uidx",
+        "n|rel|public.floor_propertyId_level_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.floor",
+        "n|sch|public",
+        "n|col|public.floor.property_id",
+        "n|col|public.floor.level"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "floor",
+        "floor_propertyId_name_uidx"
+      ],
+      "writes": [
+        "s|idx|public.floor_propertyId_name_uidx",
+        "n|idx|public.floor_propertyId_name_uidx",
+        "e|idx|public.floor_propertyId_name_uidx",
+        "n|rel|public.floor_propertyId_name_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.floor",
+        "n|sch|public",
+        "n|col|public.floor.property_id",
+        "n|col|public.floor.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room",
+        "room_floorId_idx"
+      ],
+      "writes": [
+        "s|idx|public.room_floorId_idx",
+        "n|idx|public.room_floorId_idx",
+        "e|idx|public.room_floorId_idx",
+        "n|rel|public.room_floorId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.room.floor_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "floor"
+      ],
+      "writes": [
+        "s|fk|public.floor.floor_property_id_property_id_fkey",
+        "n|fk|public.floor.floor_property_id_property_id_fkey",
+        "e|fk|public.floor.floor_property_id_property_id_fkey",
+        "n|con|public.floor.floor_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.floor",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.floor.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room"
+      ],
+      "writes": [
+        "s|fk|public.room.room_floor_id_floor_id_fkey",
+        "n|fk|public.room.room_floor_id_floor_id_fkey",
+        "e|fk|public.room.room_floor_id_floor_id_fkey",
+        "n|con|public.room.room_floor_id_floor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|tbl|public.floor",
+        "n|sch|public",
+        "n|col|public.room.floor_id",
+        "n|col|public.floor.id",
+        "e|uniqueness|public.floor.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "floor",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "level",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "floor_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "floor_propertyId_level_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "floor_propertyId_name_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_floorId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "floor_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "floor_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room",
+        "name": "room_floor_id_floor_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "floor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "floor",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor",
+        "name": "floor_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"room\",\"floor\"]"
+    }
+  ]
+}

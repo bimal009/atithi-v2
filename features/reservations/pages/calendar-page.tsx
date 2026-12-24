@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import { useRooms } from "@/features/room/client/use-room"
+import { useSampleRooms } from "@/features/room/client/use-room"
 import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useAllReservations } from "../client/use-reservations"
@@ -22,7 +22,7 @@ export function CalendarPage() {
   const { propertyId, base } = usePropertyPath()
   const [{ from, type }, setParams] = useQueryStates(calendarParams)
   const { data: roomTypes } = useSampleRoomTypes()
-  const { data: rooms } = useRooms()
+  const { data: rooms } = useSampleRooms()
   const { data: reservations } = useAllReservations(propertyId)
 
   if (!roomTypes || !rooms || !reservations) return <PageSkeleton />

@@ -1,9 +1,8 @@
 import { cn } from "@/lib/utils"
 
-import type { RoomRow } from "../api/room"
 import { roomStatuses, type RoomStatus } from "../schema"
 
-const styles: Record<RoomStatus, string> = {
+export const roomStatusStyles: Record<RoomStatus, string> = {
   Occupied: "border-foreground bg-foreground text-background",
   Reserved: "border-primary/40 bg-accent text-accent-foreground",
   Available: "border-input bg-card",
@@ -11,12 +10,28 @@ const styles: Record<RoomStatus, string> = {
 }
 
 // "detailed" shows who is in each room. The dashboard uses the small squares.
-export function RoomMap({ rooms, detailed }: { rooms: RoomRow[]; detailed?: boolean }) {
+export function RoomMap({
+  rooms,
+  detailed,
+}: {
+  rooms: {
+    number: number
+    floor: number
+    floorName?: string
+    status: RoomStatus
+    guest?: string
+  }[]
+  detailed?: boolean
+}) {
   return (
     <div className="flex flex-col gap-4">
-      {[3, 2, 1].map((floor) => (
+      {[...new Set(rooms.map((room) => room.floor))]
+        .sort((a, b) => b - a)
+        .map((floor) => (
         <div key={floor}>
-          <p className="mb-1.5 text-xs text-muted-foreground">Floor {floor}</p>
+          <p className="mb-1.5 text-xs text-muted-foreground">
+            {rooms.find((room) => room.floor === floor)?.floorName ?? `Floor ${floor}`}
+          </p>
           <div
             className={cn(
               "grid gap-1.5",
@@ -32,7 +47,7 @@ export function RoomMap({ rooms, detailed }: { rooms: RoomRow[]; detailed?: bool
                   className={cn(
                     "flex rounded-md border text-xs font-semibold tabular-nums",
                     detailed ? "h-16 min-w-0 flex-col justify-center px-2.5" : "h-9 items-center justify-center",
-                    styles[room.status]
+                    roomStatusStyles[room.status]
                   )}
                 >
                   <span className={cn(detailed && "text-sm")}>{room.number}</span>
@@ -49,7 +64,7 @@ export function RoomMap({ rooms, detailed }: { rooms: RoomRow[]; detailed?: bool
       <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
         {roomStatuses.map((status) => (
           <span key={status} className="inline-flex items-center gap-1.5">
-            <span className={cn("size-3.5 rounded-sm border", styles[status])} />
+            <span className={cn("size-3.5 rounded-sm border", roomStatusStyles[status])} />
             {status}
             <span className="font-medium text-foreground tabular-nums">
               {rooms.filter((room) => room.status === status).length}

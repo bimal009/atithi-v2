@@ -5,9 +5,11 @@ import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
 
 import { authRoutes } from "./auth";
+import { floorRoutes } from "./floor";
 import { imageRoutes } from "./image";
 import { organizationRoutes } from "./organization";
 import { propertyRoutes } from "./property";
+import { roomRoutes } from "./room";
 import { roomTypeRoutes } from "./room-type";
 
 export type AppEnv = { Variables: AuthVariables };
@@ -22,7 +24,9 @@ const routes = app
   .route("/organization", organizationRoutes)
   .route("/image", imageRoutes)
   .route("/property", propertyRoutes)
-  .route("/room-type", roomTypeRoutes);
+  .route("/room-type", roomTypeRoutes)
+  .route("/room", roomRoutes)
+  .route("/floor", floorRoutes);
 
 export type AppType = typeof routes;
 

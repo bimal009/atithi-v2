@@ -63,14 +63,17 @@ export function Breadcrumbs() {
             <Fragment key={crumb.href}>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem
-                className={isLast ? "min-w-0" : "hidden whitespace-nowrap md:inline-flex"}
+                className={isLast ? "max-w-48 shrink-0" : "hidden min-w-0 md:inline-flex"}
               >
                 {isLast ? (
                   <BreadcrumbPage className="truncate font-medium">
                     {crumb.label}
                   </BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink render={<Link href={crumb.href} />}>
+                  <BreadcrumbLink
+                    className="truncate"
+                    render={<Link href={crumb.href} />}
+                  >
                     {crumb.label}
                   </BreadcrumbLink>
                 )}

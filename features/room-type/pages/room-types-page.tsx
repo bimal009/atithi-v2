@@ -2,15 +2,28 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  BedDoubleIcon,
+  PencilIcon,
+  PlusIcon,
+  RulerIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Page, PageHeader } from "@/components/layout/page";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { DescriptionList } from "@/components/shared/description-list";
 import { usePropertyPath } from "@/hooks/use-property-path";
 import { formatNpr } from "@/lib/format";
 
@@ -43,73 +56,118 @@ export function RoomTypesPage() {
           Add room type
         </Button>
       </PageHeader>
-      {!roomTypes ? (
-        <div role="status" aria-label="Loading" className="flex flex-col gap-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      ) : roomTypes.length === 0 ? (
-        <Card className="items-center p-8 text-sm text-muted-foreground">
-          Add your first room type.
-        </Card>
-      ) : (
-        <Card className="py-0">
-          <ul className="divide-y">
-            {roomTypes.map((type) => (
-              <li
-                key={type.id}
-                className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 p-4 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1.5fr)_auto] md:gap-x-6"
-              >
+      {!roomTypes && (
+        <ul
+          role="status"
+          aria-label="Loading room types"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
+          {Array.from({ length: 4 }, (_, index) => (
+            <li key={index} className="rounded-xl border bg-card p-2.5">
+              <Skeleton className="aspect-16/9 w-full rounded-lg" />
+              <div className="flex flex-col gap-2 px-1.5 py-3">
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="mt-1 h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+              <div className="flex justify-end border-t pt-2.5">
+                <Skeleton className="h-8 w-32" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {roomTypes && roomTypes.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {roomTypes.map((type) => (
+            <li
+              key={type.id}
+              className="flex flex-col rounded-xl border bg-card p-2.5 shadow-sm"
+            >
+              <div className="relative">
                 <Image
                   src={type.images[0]?.file.url ?? "/no-photo.svg"}
                   alt=""
-                  width={192}
-                  height={128}
-                  className="aspect-3/2 w-full rounded-md object-cover"
+                  width={640}
+                  height={360}
+                  className="aspect-16/9 w-full rounded-lg object-cover"
                 />
-                <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold">{type.name}</h2>
+                <span className="absolute top-2.5 right-2.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
+                  {type.code}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col gap-3 px-1.5 py-3">
+                <div>
+                  <h2 className="truncate text-base font-semibold">
+                    {type.name}
+                  </h2>
                   <p className="text-sm text-muted-foreground">
-                    {type.size} sq m, {type.bed}
+                    <span className="font-medium text-foreground tabular-nums">
+                      {formatNpr(type.rate)}
+                    </span>{" "}
+                    per night
                   </p>
                 </div>
-                <DescriptionList
-                  className="col-span-full row-start-2 grid-cols-3 md:col-span-1 md:row-start-auto"
-                  items={[
-                    ["Code", type.code],
-                    ["From", formatNpr(type.rate)],
-                    ["Sleeps", type.maxGuests],
-                  ]}
-                />
-                <div className="col-start-3 row-start-1 flex gap-2 md:col-start-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Edit ${type.name}`}
-                    onClick={() => setEditing({ roomType: type })}
-                  >
-                    <PencilIcon />
-                    Edit
-                  </Button>
-                  <ConfirmDialog
-                    variant="destructive"
-                    size="sm"
-                    aria-label={`Delete ${type.name}`}
-                    disabled={deleteRoomType.isPending}
-                    title={`Delete ${type.name}?`}
-                    description="The room type, its rooms and its photos are removed. You cannot undo this."
-                    confirm="Delete room type"
-                    onConfirm={() => remove(type)}
-                  >
-                    <Trash2Icon />
-                    Delete
-                  </ConfirmDialog>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
+                <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+                  <li className="flex items-center gap-2">
+                    <BedDoubleIcon className="size-4 shrink-0" />
+                    <span className="truncate">{type.bed}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <RulerIcon className="size-4 shrink-0" />
+                    {type.size} sq m
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <UsersIcon className="size-4 shrink-0" />
+                    Sleeps {type.maxGuests}
+                  </li>
+                </ul>
+              </div>
+              <div className="flex items-center justify-end gap-1 border-t pt-2.5">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Edit ${type.name}`}
+                  onClick={() => setEditing({ roomType: type })}
+                >
+                  <PencilIcon />
+                  Edit
+                </Button>
+                <Separator orientation="vertical" className="h-4 self-center!" />
+                <ConfirmDialog
+                  variant="destructive"
+                  size="sm"
+                  aria-label={`Delete ${type.name}`}
+                  disabled={deleteRoomType.isPending}
+                  title={`Delete ${type.name}?`}
+                  description="The room type, its rooms and its photos are removed. You cannot undo this."
+                  confirm="Delete room type"
+                  onConfirm={() => remove(type)}
+                >
+                  <Trash2Icon />
+                  Delete
+                </ConfirmDialog>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {roomTypes?.length === 0 && (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BedDoubleIcon />
+            </EmptyMedia>
+            <EmptyTitle>Add your first room type</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button onClick={() => setEditing({})}>
+              <PlusIcon />
+              Add room type
+            </Button>
+          </EmptyContent>
+        </Empty>
       )}
       {editing && (
         <RoomTypeFormDialog

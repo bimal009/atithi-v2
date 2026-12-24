@@ -7,7 +7,7 @@ import { ChannelIcon } from "@/components/shared/channel-label"
 import { TODAY } from "@/lib/constants"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { RoomRow } from "@/features/room/api/room"
+import type { SampleRoomRow } from "@/features/room/api/sample"
 import type { SampleRoomType } from "@/features/room-type/schema"
 
 import type { Reservation } from "../schema"
@@ -32,7 +32,7 @@ export function TapeChart({
 }: {
   from: string
   roomTypes: SampleRoomType[]
-  rooms: RoomRow[]
+  rooms: SampleRoomRow[]
   reservations: Reservation[]
   base: string
 }) {

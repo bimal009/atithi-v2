@@ -1,0 +1,149 @@
+"use client";
+
+import { useState } from "react";
+import { LayersIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { toast } from "@/components/ui/toast";
+import { Page, PageHeader, PageSkeleton } from "@/components/layout/page";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { useRooms } from "@/features/room/client/use-room";
+import { roomStatusStyles } from "@/features/room/components/room-map";
+import { roomStatuses } from "@/features/room/schema";
+import { usePropertyPath } from "@/hooks/use-property-path";
+import { cn } from "@/lib/utils";
+
+import type { Floor } from "../api/floor";
+import { useDeleteFloor, useFloors } from "../client/use-floor";
+import { FloorFormDialog } from "../components/floor-form-dialog";
+
+export function FloorsPage() {
+  const { propertyId } = usePropertyPath();
+  const { data: floors } = useFloors(propertyId);
+  const { data: rooms } = useRooms(propertyId);
+  const deleteFloor = useDeleteFloor();
+  // Set while the dialog is open. Without a floor it adds a new one.
+  const [editing, setEditing] = useState<{ floor?: Floor }>();
+
+  if (!floors || !rooms) return <PageSkeleton />;
+
+  function remove(floor: Floor) {
+    toast.promise(deleteFloor.mutateAsync(floor.id), {
+      loading: { title: "Deleting" },
+      success: { title: `${floor.name} deleted`, type: "success" },
+      error: (error: Error) => ({ title: error.message, type: "error" }),
+    });
+  }
+
+  return (
+    <Page>
+      <PageHeader title="Floors" description="The floors your rooms are on.">
+        <Button onClick={() => setEditing({})}>
+          <PlusIcon />
+          Add floor
+        </Button>
+      </PageHeader>
+      {floors.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <LayersIcon />
+            </EmptyMedia>
+            <EmptyTitle>Add your first floor</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button onClick={() => setEditing({})}>
+              <PlusIcon />
+              Add floor
+            </Button>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <Card>
+          <CardContent className="flex flex-col gap-4">
+            {/* Top floor first, like the building. */}
+            {floors.toReversed().map((floor) => {
+              const onFloor = rooms.filter((room) => room.floorId === floor.id);
+              return (
+                <section key={floor.id}>
+                  <div className="mb-1.5 flex items-center gap-1">
+                    <h2 className="truncate text-sm font-semibold">{floor.name}</h2>
+                    <span className="mr-auto ml-1 shrink-0 text-xs text-muted-foreground">
+                      {onFloor.length} {onFloor.length === 1 ? "room" : "rooms"}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Edit ${floor.name}`}
+                      onClick={() => setEditing({ floor })}
+                    >
+                      <PencilIcon />
+                    </Button>
+                    <ConfirmDialog
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${floor.name}`}
+                      disabled={deleteFloor.isPending}
+                      title={`Delete ${floor.name}?`}
+                      description="A floor can only be deleted when it has no rooms."
+                      confirm="Delete floor"
+                      onConfirm={() => remove(floor)}
+                    >
+                      <Trash2Icon />
+                    </ConfirmDialog>
+                  </div>
+                  {onFloor.length === 0 ? (
+                    <p className="flex h-16 items-center justify-center rounded-md border border-dashed text-xs text-muted-foreground">
+                      No rooms on this floor yet.
+                    </p>
+                  ) : (
+                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5">
+                      {onFloor.map((room) => (
+                        <li
+                          key={room.id}
+                          className={cn(
+                            "flex h-16 min-w-0 flex-col justify-center rounded-md border px-2.5 text-xs tabular-nums",
+                            roomStatusStyles[room.status],
+                          )}
+                        >
+                          <span className="text-sm font-semibold">{room.number}</span>
+                          <span className="truncate">{room.status}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+              {roomStatuses.map((status) => (
+                <span key={status} className="inline-flex items-center gap-1.5">
+                  <span className={cn("size-3.5 rounded-sm border", roomStatusStyles[status])} />
+                  {status}
+                  <span className="font-medium text-foreground tabular-nums">
+                    {rooms.filter((room) => room.status === status).length}
+                  </span>
+                </span>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+      {editing && (
+        <FloorFormDialog
+          propertyId={propertyId}
+          floor={editing.floor}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
+    </Page>
+  );
+}

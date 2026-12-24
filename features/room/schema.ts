@@ -27,7 +27,7 @@ export const roomSchema = z.object({
     .number("Enter the room number")
     .int()
     .positive("Enter the room number"),
-  floor: z.number("Enter the floor").int().positive("Enter the floor"),
+  floorId: z.string().min(1, "Choose a floor"),
   status: roomStatusSchema,
   cleaning: cleaningStatusSchema,
   note: z.string().max(300, "Keep it under 300 characters").nullable(),
@@ -41,7 +41,9 @@ export type RoomRecord = z.infer<typeof roomSchema>;
 export const createRoomSchema = roomSchema.pick({
   roomTypeId: true,
   number: true,
-  floor: true,
+  floorId: true,
+  status: true,
+  cleaning: true,
   note: true,
 });
 
@@ -51,7 +53,7 @@ export const updateRoomSchema = roomSchema
   .pick({
     roomTypeId: true,
     number: true,
-    floor: true,
+    floorId: true,
     status: true,
     cleaning: true,
     note: true,
@@ -61,7 +63,7 @@ export const updateRoomSchema = roomSchema
 
 export type UpdateRoom = z.infer<typeof updateRoomSchema>;
 
-export type Room = {
+export type SampleRoom = {
   number: number;
   floor: number;
   roomTypeId: string;

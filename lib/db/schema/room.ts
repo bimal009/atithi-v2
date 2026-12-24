@@ -9,6 +9,7 @@ import {
 
 import { cleaningStatuses, roomStatuses } from "@/features/room/schema";
 
+import { floor } from "./floor";
 import { property } from "./property";
 import { roomType } from "./room-type";
 
@@ -25,7 +26,9 @@ export const room = pgTable(
       .notNull()
       .references(() => roomType.id, { onDelete: "cascade" }),
     number: integer("number").notNull(),
-    floor: integer("floor").notNull(),
+    floorId: text("floor_id")
+      .notNull()
+      .references(() => floor.id),
     status: text("status", {
       enum: roomStatuses,
     })
@@ -47,6 +50,7 @@ export const room = pgTable(
   (table) => [
     index("room_propertyId_idx").on(table.propertyId),
     index("room_roomTypeId_idx").on(table.roomTypeId),
+    index("room_floorId_idx").on(table.floorId),
     uniqueIndex("room_propertyId_number_uidx").on(table.propertyId, table.number),
   ],
 );

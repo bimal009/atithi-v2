@@ -1,26 +1,41 @@
-import { delay } from "@/lib/delay"
-import { reservations } from "@/features/reservations/api/data"
-import { roomTypes } from "@/features/room-type/api/data"
+import type { InferResponseType } from "hono/client";
 
-import { rooms } from "./data"
+import { api } from "@/lib/api/client";
 
-export const getRooms = () =>
-  delay(
-    rooms.map((room) => {
-      const stay = reservations.find(
-        (item) =>
-          item.room === room.number &&
-          ((room.status === "Occupied" && item.status === "Checked in") ||
-            (room.status === "Reserved" && item.checkIn === "2026-12-23"))
-      )
-      return {
-        ...room,
-        type: roomTypes.find((type) => type.id === room.roomTypeId)!.name,
-        guest: stay?.guest,
-        reservationId: stay?.id,
-        until: stay?.checkOut ?? room.until,
-      }
-    })
-  )
+import type { CreateRoom } from "../schema";
 
-export type RoomRow = Awaited<ReturnType<typeof getRooms>>[number]
+export type Room = Extract<
+  InferResponseType<typeof api.room.$get>,
+  { success: true }
+>["data"][number];
+
+export async function getRooms(propertyId: string) {
+  const res = await api.room.$get({ query: { propertyId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function createRoom(propertyId: string, values: CreateRoom) {
+  const res = await api.room.$post({ query: { propertyId }, json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function updateRoom(roomId: string, values: CreateRoom) {
+  const res = await api.room[":roomId"].$patch({
+    param: { roomId },
+    json: values,
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function deleteRoom(roomId: string) {
+  const res = await api.room[":roomId"].$delete({ param: { roomId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}

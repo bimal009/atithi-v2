@@ -1,7 +1,41 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getRooms } from "../api/room"
+import { createRoom, deleteRoom, getRooms, updateRoom } from "../api/room";
+import { getSampleRooms } from "../api/sample";
+import type { CreateRoom } from "../schema";
 
-export function useRooms() {
-  return useQuery({ queryKey: ["rooms"], queryFn: getRooms })
+// For the screens that still run on sample data.
+export function useSampleRooms() {
+  return useQuery({ queryKey: ["sample-rooms"], queryFn: getSampleRooms });
+}
+
+export function useRooms(propertyId: string) {
+  return useQuery({
+    queryKey: ["rooms", propertyId],
+    queryFn: () => getRooms(propertyId),
+  });
+}
+
+export function useCreateRoom(propertyId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: CreateRoom) => createRoom(propertyId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+  });
+}
+
+export function useUpdateRoom(roomId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: CreateRoom) => updateRoom(roomId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+  });
+}
+
+export function useDeleteRoom() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteRoom,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+  });
 }

@@ -1,6 +1,6 @@
 import { roomTypes } from "@/features/room-type/api/data"
 
-import type { Room } from "../schema"
+import type { SampleRoom } from "../schema"
 
 const reserved = [105, 211, 304, 310]
 const available = [104, 109, 112, 113, 203, 209, 215, 301, 312]
@@ -12,10 +12,10 @@ const closed: Record<number, { note: string; until: string }> = {
   307: { note: "Geyser fault", until: "2026-12-26" },
 }
 
-export const rooms: Room[] = roomTypes
+export const rooms: SampleRoom[] = roomTypes
   .flatMap((type) =>
     type.numbers.map(
-      (number): Room => ({
+      (number): SampleRoom => ({
         number,
         floor: Math.floor(number / 100),
         roomTypeId: type.id,

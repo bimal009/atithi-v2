@@ -41,8 +41,10 @@ export function useUpdateRoomType(roomTypeId: string) {
   return useMutation({
     mutationFn: (values: RoomTypeFormValues) =>
       updateRoomType(roomTypeId, values),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["room-types"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["room-types"] });
+      queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    },
   });
 }
 
@@ -50,7 +52,9 @@ export function useDeleteRoomType() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteRoomType,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["room-types"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["room-types"] });
+      queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    },
   });
 }

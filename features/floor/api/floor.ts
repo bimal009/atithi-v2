@@ -1,0 +1,41 @@
+import type { InferResponseType } from "hono/client";
+
+import { api } from "@/lib/api/client";
+
+import type { CreateFloor } from "../schema";
+
+export type Floor = Extract<
+  InferResponseType<typeof api.floor.$get>,
+  { success: true }
+>["data"][number];
+
+export async function getFloors(propertyId: string) {
+  const res = await api.floor.$get({ query: { propertyId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function createFloor(propertyId: string, values: CreateFloor) {
+  const res = await api.floor.$post({ query: { propertyId }, json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function updateFloor(floorId: string, values: CreateFloor) {
+  const res = await api.floor[":floorId"].$patch({
+    param: { floorId },
+    json: values,
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function deleteFloor(floorId: string) {
+  const res = await api.floor[":floorId"].$delete({ param: { floorId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
