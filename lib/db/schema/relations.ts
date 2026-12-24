@@ -30,5 +30,21 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.user.id,
       optional: false,
     }),
+    properties: r.many.property(),
+    files: r.many.file(),
+  },
+  property: {
+    organization: r.one.organization({
+      from: r.property.organizationId,
+      to: r.organization.id,
+      optional: false,
+    }),
+  },
+  file: {
+    organization: r.one.organization({
+      from: r.file.organizationId,
+      to: r.organization.id,
+      optional: false,
+    }),
   },
 }));

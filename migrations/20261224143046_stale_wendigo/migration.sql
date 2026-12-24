@@ -1,0 +1,1 @@
+ALTER TABLE "property" RENAME COLUMN "district" TO "province";

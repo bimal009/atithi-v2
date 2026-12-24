@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e251e778-dd24-4667-a352-e991004902b7",
+  "prevIds": [
+    "958bc748-c1ee-4c37-a940-381dbdfb846c"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "district"
+      ],
+      "writes": [
+        "s|col|public.property.district",
+        "n|col|public.property.district",
+        "s|col|public.property.province",
+        "n|col|public.property.province"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"property\",\"district\"]",
+      "set": {
+        "name": "province"
+      }
+    }
+  ]
+}

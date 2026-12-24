@@ -33,6 +33,7 @@ export function getProperty(propertyId: string) {
 export function createProperty(values: PropertyFormValues) {
   const property = {
     ...values,
+    description: values.description ?? "",
     id: values.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     status: "Setup" as const,
     city: values.address.split(",").pop()!.trim(),
@@ -51,6 +52,6 @@ export function createProperty(values: PropertyFormValues) {
 
 export function updateProperty(propertyId: string, values: PropertyFormValues) {
   const property = properties.find((item) => item.id === propertyId)!
-  Object.assign(property, values)
+  Object.assign(property, { ...values, description: values.description ?? property.description })
   return delay(property)
 }

@@ -6,10 +6,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-import {
-  organizationSizeSchema,
-  type OrganizationSize,
-} from "@/features/organization/schema";
+import { organizationSizes } from "@/features/organization/schema";
 
 import { user } from "./auth";
 
@@ -27,10 +24,7 @@ export const organization = pgTable(
     phone: text("phone").notNull(),
     email: text("email").notNull(),
     size: text("size", {
-      enum: organizationSizeSchema.options as [
-        OrganizationSize,
-        ...OrganizationSize[],
-      ],
+      enum: organizationSizes,
     }).notNull(),
     address: text("address"),
     createdAt: timestamp("created_at").defaultNow().notNull(),

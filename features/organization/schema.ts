@@ -1,7 +1,8 @@
-import { z } from "zod"
+import { z } from "zod";
 
-export const organizationSizeSchema = z.enum(["Just one", "2 to 5", "6 or more"])
-export type OrganizationSize = z.infer<typeof organizationSizeSchema>
+export const organizationSizes = ["Just one", "2 to 5", "6 or more"] as const;
+export const organizationSizeSchema = z.enum(organizationSizes);
+export type OrganizationSize = z.infer<typeof organizationSizeSchema>;
 
 export const organizationSchema = z.object({
   id: z.string(),
@@ -14,9 +15,9 @@ export const organizationSchema = z.object({
   address: z.string().min(5, "Enter the address").nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
-})
+});
 
-export type Organization = z.infer<typeof organizationSchema>
+export type Organization = z.infer<typeof organizationSchema>;
 
 export const createOrganizationSchema = organizationSchema.pick({
   name: true,
@@ -24,9 +25,9 @@ export const createOrganizationSchema = organizationSchema.pick({
   phone: true,
   email: true,
   size: true,
-})
+});
 
-export type CreateOrganization = z.infer<typeof createOrganizationSchema>
+export type CreateOrganization = z.infer<typeof createOrganizationSchema>;
 
 export const updateOrganizationSchema = organizationSchema
   .pick({
@@ -37,6 +38,6 @@ export const updateOrganizationSchema = organizationSchema
     size: true,
     address: true,
   })
-  .partial()
+  .partial();
 
-export type UpdateOrganization = z.infer<typeof updateOrganizationSchema>
+export type UpdateOrganization = z.infer<typeof updateOrganizationSchema>;

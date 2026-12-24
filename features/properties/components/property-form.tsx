@@ -20,9 +20,9 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { InputField, SelectField, TextareaField } from "@/components/shared/form-fields"
 
 import {
-  districts,
   propertyFormSchema,
   propertyTypes,
+  provinces,
   type Property,
   type PropertyFormValues,
 } from "../schema"
@@ -84,7 +84,7 @@ export function PropertyForm({
         <FormSection title="Location and contact">
           <div className="grid gap-4 sm:grid-cols-2">
             <InputField control={form.control} name="address" label="Street and ward" placeholder="Street, municipality and ward" />
-            <SelectField control={form.control} name="district" label="District" options={districts} />
+            <SelectField control={form.control} name="province" label="Province" options={provinces} />
             <InputField control={form.control} name="phone" label="Front desk phone" prefix="+977" type="tel" />
             <InputField control={form.control} name="email" label="Reservation email" type="email" />
           </div>
