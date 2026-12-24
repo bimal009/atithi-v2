@@ -20,7 +20,7 @@ import { toast } from "@/components/ui/toast"
 import { InputField, SelectField } from "@/components/shared/form-fields"
 import { useProperties } from "@/features/properties/client/use-properties"
 
-import { useInviteMember } from "../client/use-organization"
+import { useInviteMember } from "../client/use-member"
 import { inviteMemberSchema, teamRoles, type InviteMemberValues } from "../schema"
 
 export function InviteMemberDialog() {

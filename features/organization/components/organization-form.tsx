@@ -9,12 +9,12 @@ import { InputField } from "@/components/shared/form-fields"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 
 import { useSaveOrganization } from "../client/use-organization"
-import { organizationSchema, type OrganizationValues } from "../schema"
+import { updateOrganizationSchema, type UpdateOrganization } from "../schema"
 
-export function OrganizationForm({ organization }: { organization: OrganizationValues }) {
+export function OrganizationForm({ organization }: { organization: UpdateOrganization }) {
   const save = useSaveOrganization()
-  const form = useForm<OrganizationValues>({
-    resolver: zodResolver(organizationSchema),
+  const form = useForm<UpdateOrganization>({
+    resolver: zodResolver(updateOrganizationSchema),
     defaultValues: organization,
   })
 
@@ -34,15 +34,14 @@ export function OrganizationForm({ organization }: { organization: OrganizationV
         }
       >
       <FormSection title="Legal">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <InputField control={form.control} name="name" label="Registered name" />
-          <InputField control={form.control} name="pan" label="PAN or VAT number" />
-          <InputField control={form.control} name="registration" label="Company registration" />
+          <InputField control={form.control} name="pan" label="PAN or VAT number" inputMode="numeric" maxLength={9} />
         </div>
       </FormSection>
       <FormSection title="Contact">
         <div className="grid gap-4 sm:grid-cols-2">
-          <InputField control={form.control} name="phone" label="Office phone" type="tel" />
+          <InputField control={form.control} name="phone" label="Office phone" type="tel" prefix="+977" inputMode="numeric" maxLength={10} />
           <InputField control={form.control} name="email" label="Billing email" type="email" />
           <div className="sm:col-span-2">
             <InputField control={form.control} name="address" label="Address" />

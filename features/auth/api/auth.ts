@@ -2,6 +2,7 @@ import { authClient } from "@/lib/auth";
 import { delay } from "@/lib/delay";
 
 import type {
+  ChangePasswordValues,
   ForgotPasswordValues,
   LoginValues,
   RegisterValues,
@@ -44,3 +45,13 @@ export const forgotPassword = (values: ForgotPasswordValues) =>
   delay({ email: values.email });
 export const resetPassword = (values: ResetPasswordValues) =>
   delay({ ok: values.password.length > 0 });
+
+export async function changePassword({ current, next }: ChangePasswordValues) {
+  const { error } = await authClient.changePassword({
+    currentPassword: current,
+    newPassword: next,
+    revokeOtherSessions: true,
+  });
+  if (error)
+    throw new Error(error.message || "Something went wrong. Try again.");
+}

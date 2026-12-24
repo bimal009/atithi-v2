@@ -15,8 +15,9 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { ConfirmButton } from "@/components/shared/confirm-button"
 import { SectionCard } from "@/components/shared/section-card"
 
+import { ChangePasswordForm } from "@/features/auth/components/change-password-form"
+
 import { useEndSession, useSessions } from "../client/use-organization"
-import { ChangePasswordForm } from "../components/change-password-form"
 
 // "Chrome on Windows" from a browser's user agent string.
 function deviceName(userAgent?: string | null) {

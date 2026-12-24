@@ -28,7 +28,13 @@ export const resetPasswordSchema = z
     message: "Both passwords must match",
   })
 
+export const changePasswordSchema = z.object({
+  current: z.string().min(1, "Enter your current password"),
+  next: password,
+})
+
 export type LoginValues = z.infer<typeof loginSchema>
 export type RegisterValues = z.infer<typeof registerSchema>
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>

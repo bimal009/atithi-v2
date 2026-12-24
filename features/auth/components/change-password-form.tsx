@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { InputField } from "@/components/shared/form-fields"
 
-import { useChangePassword } from "../client/use-organization"
+import { useChangePassword } from "../client/use-auth"
 import { changePasswordSchema, type ChangePasswordValues } from "../schema"
 
 export function ChangePasswordForm() {

@@ -2,8 +2,7 @@ import type { Plan } from "../schema"
 
 export const CREDIT_RATES = [
   { use: "AI reply", credits: 1 },
-  { use: "SMS in Nepal, per message part", credits: 1 },
-  { use: "WhatsApp confirmation or reply", credits: 1 },
+  { use: "Nepal SMS", credits: 1 },
   { use: "WhatsApp offer or promotion", credits: 15 },
 ]
 

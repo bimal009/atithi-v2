@@ -1,37 +1,43 @@
-"use client"
+"use client";
 
-import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useQueryClient } from "@tanstack/react-query"
-import { ArrowRightIcon } from "lucide-react"
-import { Controller, useForm, useWatch, type Control } from "react-hook-form"
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowRightIcon } from "lucide-react";
+import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 
-import { Logo, LogoMark } from "@/components/shared/logo"
-import { Button } from "@/components/ui/button"
-import { FieldError } from "@/components/ui/field"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { useLogout } from "@/features/auth/client/use-auth"
-import { authClient } from "@/lib/auth"
-import { cn } from "@/lib/utils"
+import { Logo, LogoMark } from "@/components/shared/logo";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useLogout } from "@/features/auth/client/use-auth";
+import { authClient } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 
-import { useSaveStep } from "../client/use-onboarding"
-import { organizationStepSchema, type OrganizationStep } from "../schema"
+import {
+  createOrganizationSchema,
+  organizationSizeSchema,
+  type CreateOrganization,
+} from "@/features/organization/schema";
 
-const sizes = organizationStepSchema.shape.size.options
+import { useSaveStep } from "../client/use-onboarding";
 
-// Input with its label inside the box.
+const sizes = organizationSizeSchema.options;
+
 function BoxField({
   control,
   name,
   label,
   prefix,
   type = "text",
+  digits,
 }: {
-  control: Control<OrganizationStep>
-  name: "name" | "pan" | "phone" | "email"
-  label: string
-  prefix?: string
-  type?: string
+  control: Control<CreateOrganization>;
+  name: "name" | "pan" | "phone" | "email";
+  label: string;
+  prefix?: string;
+  type?: string;
+  digits?: number;
 }) {
   return (
     <Controller
@@ -42,15 +48,25 @@ function BoxField({
           <label
             className={cn(
               "block cursor-text rounded-2xl border px-4 py-2.5 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25",
-              fieldState.invalid && "border-destructive"
+              fieldState.invalid && "border-destructive",
             )}
           >
             <span className="block text-xs text-muted-foreground">{label}</span>
             <span className="flex gap-1.5 text-sm">
-              {prefix && <span className="text-muted-foreground">{prefix}</span>}
+              {prefix && (
+                <span className="text-muted-foreground">{prefix}</span>
+              )}
               <input
                 {...field}
                 type={type}
+                inputMode={digits ? "numeric" : undefined}
+                onChange={(event) =>
+                  field.onChange(
+                    digits
+                      ? event.target.value.replace(/\D/g, "").slice(0, digits)
+                      : event.target.value,
+                  )
+                }
                 aria-invalid={fieldState.invalid}
                 className="w-full min-w-0 bg-transparent outline-none"
               />
@@ -60,20 +76,24 @@ function BoxField({
         </div>
       )}
     />
-  )
+  );
 }
 
-export function OrganizationStepForm({ values }: { values: OrganizationStep }) {
-  const save = useSaveStep("/overview")
-  const logout = useLogout()
-  const router = useRouter()
-  const queryClient = useQueryClient()
-  const { data: session } = authClient.useSession()
-  const form = useForm<OrganizationStep>({
-    resolver: zodResolver(organizationStepSchema),
+export function OrganizationStepForm({
+  values,
+}: {
+  values: CreateOrganization;
+}) {
+  const save = useSaveStep("/overview");
+  const logout = useLogout();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { data: session } = authClient.useSession();
+  const form = useForm<CreateOrganization>({
+    resolver: zodResolver(createOrganizationSchema),
     defaultValues: values,
-  })
-  const preview = useWatch({ control: form.control })
+  });
+  const preview = useWatch({ control: form.control });
 
   return (
     <div className="flex min-h-svh flex-col gap-8 bg-muted p-4 md:p-10">
@@ -84,29 +104,57 @@ export function OrganizationStepForm({ values }: { values: OrganizationStep }) {
       <main className="m-auto grid w-full max-w-md overflow-hidden rounded-3xl bg-card lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <form
           noValidate
-          onSubmit={form.handleSubmit((organization) => save.mutate({ organization }))}
+          onSubmit={form.handleSubmit((organization) =>
+            save.mutate({ organization }),
+          )}
           className="flex flex-col gap-3 p-6 md:p-10"
         >
           <div className="mb-3">
-            <h1 className="text-2xl font-semibold tracking-tight">Tell us about your business</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Tell us about your business
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              These details go on your invoices and are shared by all your properties.
+              These details go on your invoices and are shared by all your
+              properties.
             </p>
           </div>
 
-          <BoxField control={form.control} name="name" label="Registered business name" />
+          <BoxField
+            control={form.control}
+            name="name"
+            label="Registered business name"
+          />
           <div className="grid gap-3 sm:grid-cols-2">
-            <BoxField control={form.control} name="pan" label="PAN or VAT number" />
-            <BoxField control={form.control} name="phone" label="Business phone" prefix="+977" type="tel" />
+            <BoxField
+              control={form.control}
+              name="pan"
+              label="PAN or VAT number"
+              digits={9}
+            />
+            <BoxField
+              control={form.control}
+              name="phone"
+              label="Business phone"
+              prefix="+977"
+              type="tel"
+              digits={10}
+            />
           </div>
-          <BoxField control={form.control} name="email" label="Billing email" type="email" />
+          <BoxField
+            control={form.control}
+            name="email"
+            label="Billing email"
+            type="email"
+          />
 
           <Controller
             control={form.control}
             name="size"
             render={({ field }) => (
               <div className="mt-2">
-                <p className="mb-2 text-sm text-muted-foreground">How many properties do you run?</p>
+                <p className="mb-2 text-sm text-muted-foreground">
+                  How many properties do you run?
+                </p>
                 <RadioGroup
                   aria-label="How many properties do you run?"
                   value={field.value}
@@ -129,14 +177,21 @@ export function OrganizationStepForm({ values }: { values: OrganizationStep }) {
             )}
           />
 
-          <Button type="submit" disabled={save.isPending} className="mt-5 h-12 w-full rounded-full">
+          <Button
+            type="submit"
+            disabled={save.isPending}
+            className="mt-5 h-12 w-full rounded-full"
+          >
             {save.isPending ? "Saving" : "Continue"}
             <ArrowRightIcon />
           </Button>
         </form>
 
         {/* Live preview of the workspace, decorative only */}
-        <div aria-hidden className="relative overflow-hidden bg-primary/10 max-lg:hidden">
+        <div
+          aria-hidden
+          className="relative overflow-hidden bg-primary/10 max-lg:hidden"
+        >
           <div className="absolute top-14 right-0 bottom-0 left-14 flex overflow-hidden rounded-tl-3xl bg-card">
             <div className="flex w-16 flex-col items-center gap-5 pt-6">
               <LogoMark />
@@ -178,8 +233,8 @@ export function OrganizationStepForm({ values }: { values: OrganizationStep }) {
           onClick={() =>
             logout.mutate(undefined, {
               onSuccess: () => {
-                queryClient.clear()
-                router.push("/login")
+                queryClient.clear();
+                router.push("/login");
               },
             })
           }
@@ -188,5 +243,5 @@ export function OrganizationStepForm({ values }: { values: OrganizationStep }) {
         </Button>
       </footer>
     </div>
-  )
+  );
 }

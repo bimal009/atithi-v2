@@ -18,7 +18,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { UserAvatar } from "@/components/shared/user-avatar"
 
-import { useTeam } from "../client/use-organization"
+import { useTeam } from "../client/use-member"
 import { InviteMemberDialog } from "../components/invite-member-dialog"
 import { teamRoles } from "../schema"
 

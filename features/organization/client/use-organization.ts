@@ -1,14 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
-  changePassword,
   endSession,
   getActivity,
   getBilling,
   getOrganization,
   getSessions,
-  getTeam,
-  inviteMember,
   saveOrganization,
 } from "../api/organization"
 
@@ -24,32 +21,12 @@ export function useSaveOrganization() {
   })
 }
 
-export function useTeam() {
-  return useQuery({ queryKey: ["team"], queryFn: getTeam })
-}
-
-export function useInviteMember() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: inviteMember,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
-  })
-}
-
 export function useBilling() {
   return useQuery({ queryKey: ["billing"], queryFn: getBilling })
 }
 
 export function useActivity() {
   return useQuery({ queryKey: ["activity"], queryFn: getActivity })
-}
-
-export function useChangePassword() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: changePassword,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
-  })
 }
 
 export function useSessions() {

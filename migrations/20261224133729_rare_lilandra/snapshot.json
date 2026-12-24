@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f198848c-a249-480b-a5cc-b01b110d959f",
+  "prevIds": [
+    "00e7aaa3-89b4-457f-a96b-f6cabae459c5"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization",
+        "registration"
+      ],
+      "writes": [
+        "s|col|public.organization.registration",
+        "n|col|public.organization.registration",
+        "e|col|public.organization.registration"
+      ],
+      "reads": [
+        "n|tbl|public.organization",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"organization\",\"registration\"]"
+    }
+  ]
+}

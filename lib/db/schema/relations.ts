@@ -5,6 +5,10 @@ export const relations = defineRelations(schema, (r) => ({
   user: {
     sessions: r.many.session(),
     accounts: r.many.account(),
+    organization: r.one.organization({
+      from: r.user.id,
+      to: r.organization.ownerId,
+    }),
   },
   session: {
     user: r.one.user({
@@ -16,6 +20,13 @@ export const relations = defineRelations(schema, (r) => ({
   account: {
     user: r.one.user({
       from: r.account.userId,
+      to: r.user.id,
+      optional: false,
+    }),
+  },
+  organization: {
+    owner: r.one.user({
+      from: r.organization.ownerId,
       to: r.user.id,
       optional: false,
     }),

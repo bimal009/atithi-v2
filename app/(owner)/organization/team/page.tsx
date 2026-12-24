@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { TeamPage } from "@/features/organization/pages/team-page"
+import { TeamPage } from "@/features/member/pages/team-page"
 
 export const metadata: Metadata = { title: "Team" }
 

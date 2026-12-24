@@ -1,12 +1,12 @@
 import { delay } from "@/lib/delay"
 
-import type { Onboarding } from "../schema"
+import type { CreateOrganization } from "@/features/organization/schema"
 
-let onboarding: Onboarding = {
+let onboarding: { organization: CreateOrganization } = {
   organization: {
     name: "Pandey Hospitality Group Pvt. Ltd.",
-    pan: "609 482 175",
-    phone: "71-540218",
+    pan: "609482175",
+    phone: "9857012345",
     email: "accounts@pandeyhospitality.com.np",
     size: "6 or more",
   },
@@ -14,7 +14,7 @@ let onboarding: Onboarding = {
 
 export const getOnboarding = () => delay(onboarding)
 
-export function saveOnboardingStep(values: Partial<Onboarding>) {
+export function saveOnboardingStep(values: Partial<{ organization: CreateOrganization }>) {
   onboarding = { ...onboarding, ...values }
   return delay(onboarding)
 }
