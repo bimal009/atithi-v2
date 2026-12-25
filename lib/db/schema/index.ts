@@ -4,5 +4,6 @@ export * from "./floor";
 export * from "./organization";
 export * from "./property";
 export * from "./room-type";
+export * from "./rate-plan";
 export * from "./room";
 export * from "./venue";

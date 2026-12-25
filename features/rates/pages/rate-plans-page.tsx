@@ -1,10 +1,18 @@
 "use client"
 
-import Link from "next/link"
-import { PlusIcon } from "lucide-react"
+import { PencilIcon, PlusIcon, TagIcon, Trash2Icon } from "lucide-react"
+import { useQueryState } from "nuqs"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -13,102 +21,163 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
+import { toast } from "@/components/ui/toast"
+import { Page, PageHeader } from "@/components/layout/page"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { formatNumber } from "@/lib/format"
 import { usePropertyPath } from "@/hooks/use-property-path"
-import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
+import { formatNumber } from "@/lib/format"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
-import { planPrice } from "../api/rates"
-import { useRatePlans } from "../client/use-rates"
-import type { RatePlan } from "../schema"
-
-function priceRule(plan: RatePlan) {
-  if (plan.priceMode !== "Follow another plan") return "Base price"
-  const sign = plan.adjustment.startsWith("Less") ? "less" : "plus"
-  const amount = plan.adjustment.endsWith("percentage")
-    ? `${plan.amount}%`
-    : `NPR ${formatNumber(plan.amount)}`
-  return `Room only, ${sign} ${amount}`
-}
+import { useDeleteRatePlan, useRatePlans } from "../client/use-rates"
+import { mealPlanLabels, RatePlanFormDialog } from "../components/rate-plan-form-dialog"
 
 export function RatePlansPage() {
-  const { base } = usePropertyPath()
-  const { data: plans } = useRatePlans()
-  const { data: roomTypes } = useSampleRoomTypes()
-
-  if (!plans || !roomTypes) return <PageSkeleton />
+  const { propertyId } = usePropertyPath()
+  const { data: plans } = useRatePlans(propertyId)
+  const { data: roomTypes } = useRoomTypes(propertyId)
+  const deletePlan = useDeleteRatePlan()
+  const [edit, setEdit] = useQueryState("edit")
+  const editing = plans?.find((plan) => plan.id === edit)
 
   return (
     <Page>
       <PageHeader
         title="Rate plans"
-        description="A rate plan is a price plus its rules. Plans follow the Room only price, so you change one number and the rest move with it."
+        description="The deals you sell your rooms on: meals, price and booking rules."
       >
-        <Link href={`${base}/rate-plans/new`} className={buttonVariants()}>
+        <Button onClick={() => setEdit("new")}>
           <PlusIcon />
           Add rate plan
-        </Link>
+        </Button>
       </PageHeader>
-      <Card className="py-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Rate plan</TableHead>
-              <TableHead>Price rule</TableHead>
-              <TableHead>Includes</TableHead>
-              <TableHead>Cancellation</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {plans.map((plan) => (
-              <TableRow key={plan.id}>
-                <TableCell>
-                  <Link href={`${base}/rate-plans/${plan.id}`} className="font-medium hover:underline">
-                    {plan.name}
-                  </Link>
-                </TableCell>
-                <TableCell>{priceRule(plan)}</TableCell>
-                <TableCell>{plan.breakfast ? "Breakfast" : "Nothing extra"}</TableCell>
-                <TableCell>{plan.cancellation}</TableCell>
-                <TableCell>
-                  <StatusBadge status={plan.active ? "Active" : "Paused"} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-      <SectionCard title="What guests pay per night" description="Before tax" flush>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Rate plan</TableHead>
-              {roomTypes.map((type) => (
-                <TableHead key={type.id} className="text-right">
-                  {type.name}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody className="tabular-nums">
-            {plans
-              .filter((plan) => plan.active)
-              .map((plan) => (
-                <TableRow key={plan.id}>
-                  <TableCell>{plan.name}</TableCell>
-                  {roomTypes.map((type) => (
-                    <TableCell key={type.id} className="text-right">
-                      {formatNumber(planPrice(plan, type.rate))}
+
+      {!plans || !roomTypes ? (
+        <Skeleton className="h-64 rounded-xl" />
+      ) : plans.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <TagIcon />
+            </EmptyMedia>
+            <EmptyTitle>Add your first rate plan</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button onClick={() => setEdit("new")}>
+              <PlusIcon />
+              Add rate plan
+            </Button>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <>
+          <Card className="py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Rate plan</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Meals</TableHead>
+                  <TableHead>Cancellation</TableHead>
+                  <TableHead>Deposit</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {plans.map((plan) => (
+                  <TableRow key={plan.id}>
+                    <TableCell className="font-medium">{plan.name}</TableCell>
+                    <TableCell>
+                      {[
+                        plan.extraPrice && `+NPR ${formatNumber(plan.extraPrice)}`,
+                        plan.discountPercent && `${plan.discountPercent}% off`,
+                      ]
+                        .filter(Boolean)
+                        .join(", ") || "Room price"}
                     </TableCell>
+                    <TableCell>{mealPlanLabels[plan.mealPlan]}</TableCell>
+                    <TableCell>
+                      {plan.refundable
+                        ? `Free until ${plan.freeCancelHours} hours before`
+                        : "Non-refundable"}
+                    </TableCell>
+                    <TableCell>{plan.depositPercent ? `${plan.depositPercent}%` : "At property"}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={plan.active ? "Active" : "Paused"} />
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <Button variant="ghost" size="sm" aria-label={`Edit ${plan.name}`} onClick={() => setEdit(plan.id)}>
+                        <PencilIcon />
+                        Edit
+                      </Button>
+                      <ConfirmDialog
+                        variant="destructive"
+                        size="sm"
+                        aria-label={`Delete ${plan.name}`}
+                        disabled={deletePlan.isPending}
+                        title={`Delete ${plan.name}?`}
+                        description="The rate plan is removed. You cannot undo this."
+                        confirm="Delete plan"
+                        onConfirm={() =>
+                          toast.promise(deletePlan.mutateAsync(plan.id), {
+                            loading: { title: "Deleting" },
+                            success: { title: `${plan.name} deleted`, type: "success" },
+                            error: (error: Error) => ({ title: error.message, type: "error" }),
+                          })
+                        }
+                      >
+                        <Trash2Icon />
+                        Delete
+                      </ConfirmDialog>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <SectionCard title="What guests pay per night" description="For plans on sale. Choose a room type's plans on the Room types page." flush>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Rate plan</TableHead>
+                  {roomTypes.map((type) => (
+                    <TableHead key={type.id} className="text-right">
+                      {type.name}
+                    </TableHead>
                   ))}
                 </TableRow>
-              ))}
-          </TableBody>
-        </Table>
-      </SectionCard>
+              </TableHeader>
+              <TableBody className="tabular-nums">
+                {plans
+                  .filter((plan) => plan.active)
+                  .map((plan) => (
+                    <TableRow key={plan.id}>
+                      <TableCell>{plan.name}</TableCell>
+                      {roomTypes.map((type) => {
+                        const link = plan.roomTypes.find((item) => item.roomTypeId === type.id)
+                        return (
+                          <TableCell key={type.id} className="text-right">
+                            {link
+                              ? formatNumber(link.price ?? Math.round(((type.rate + plan.extraPrice) * (100 - plan.discountPercent)) / 100))
+                              : "Not sold"}
+                          </TableCell>
+                        )
+                      })}
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </SectionCard>
+        </>
+      )}
+
+      {(edit === "new" || editing) && (
+        <RatePlanFormDialog key={edit} propertyId={propertyId} plan={editing} onClose={() => setEdit(null)} />
+      )}
     </Page>
   )
 }

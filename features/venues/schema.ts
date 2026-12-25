@@ -2,7 +2,15 @@ import { z } from "zod"
 
 import { MAX_VENUE_IMAGES } from "@/lib/constants"
 
-export const priceUnits = ["Per plate", "Per day"] as const
+export const priceUnits = [
+  "Per plate",
+  "Per person",
+  "Per hour",
+  "Per 6 hours",
+  "Per half day",
+  "Per day",
+  "Per event",
+] as const
 export const slots = ["Morning", "Evening", "Full day"] as const
 export const occasions = [
   "Wedding",
@@ -18,7 +26,6 @@ export const venueSchema = z.object({
   propertyId: z.string(),
   name: z.string().min(2, "Enter the venue name"),
   description: z.string().max(300, "Keep it under 300 characters"),
-  // File ids in display order, the first one is the cover.
   imageIds: z.array(z.string()).max(MAX_VENUE_IMAGES),
   capacity: z.number("Enter the capacity").int().positive("Enter the capacity"),
   price: z.number("Enter a price").int().positive("Enter a price"),
@@ -49,9 +56,29 @@ export const bookingFormSchema = z.object({
   slot: z.enum(slots, "Choose a time"),
   guests: z.number("Enter the guests").int().positive("Enter the guests"),
   advance: z.number("Enter the advance").min(0, "Enter the advance"),
+  // Only asked for venues charged by time.
+  hours: z.number("Enter the hours").int().min(1, "Enter the hours").max(24, "Up to 24 hours").nullish(),
 })
 
 export type VenueFormValues = z.infer<typeof createVenueSchema>
 export type BookingFormValues = z.infer<typeof bookingFormSchema>
 
 export type VenueBooking = BookingFormValues & { id: string }
+
+/** The hall charge. Only plates, people and hours are counted, the rest is one price. */
+export function venueTotal(
+  venue: Pick<VenueRecord, "price" | "priceUnit">,
+  { guests, hours }: Pick<BookingFormValues, "guests" | "hours">,
+) {
+  switch (venue.priceUnit) {
+    case "Per plate":
+    case "Per person":
+      return venue.price * guests
+    case "Per hour":
+      return venue.price * (hours ?? 1)
+    case "Per 6 hours":
+      return venue.price * Math.ceil((hours ?? 6) / 6)
+    default:
+      return venue.price
+  }
+}

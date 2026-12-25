@@ -1,0 +1,336 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "421d95c5-0f0b-4517-ad17-aff58ad9041a",
+  "prevIds": [
+    "27563923-3d06-446f-8838-473210655b84"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type_price"
+      ],
+      "writes": [
+        "s|tbl|public.room_type_price",
+        "n|tbl|public.room_type_price",
+        "e|tbl|public.room_type_price",
+        "n|rel|public.room_type_price",
+        "n|type|public.room_type_price",
+        "n|rel|public.room_type_price_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "extra_price"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.extra_price",
+        "n|col|public.rate_plan.extra_price",
+        "e|col|public.rate_plan.extra_price"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "discount_percent"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.discount_percent",
+        "n|col|public.rate_plan.discount_percent",
+        "e|col|public.rate_plan.discount_percent"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "refundable"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.refundable",
+        "n|col|public.rate_plan.refundable",
+        "e|col|public.rate_plan.refundable"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "adjustment_type"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.adjustment_type",
+        "n|col|public.rate_plan.adjustment_type",
+        "e|col|public.rate_plan.adjustment_type"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "adjustment"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.adjustment",
+        "n|col|public.rate_plan.adjustment",
+        "e|col|public.rate_plan.adjustment"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "extra_adult_price"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.extra_adult_price",
+        "n|col|public.rate_plan.extra_adult_price",
+        "e|col|public.rate_plan.extra_adult_price"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "extra_child_price"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.extra_child_price",
+        "n|col|public.rate_plan.extra_child_price",
+        "e|col|public.rate_plan.extra_child_price"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_type_price"
+      ],
+      "writes": [
+        "s|fk|public.room_type_price.room_type_price_room_type_id_room_type_id_fkey",
+        "n|fk|public.room_type_price.room_type_price_room_type_id_room_type_id_fkey",
+        "e|fk|public.room_type_price.room_type_price_room_type_id_room_type_id_fkey",
+        "n|con|public.room_type_price.room_type_price_room_type_id_room_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_type_price",
+        "n|sch|public",
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type_price.room_type_id",
+        "n|col|public.room_type.id",
+        "e|uniqueness|public.room_type.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_type_price",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_price",
+        "name": "room_type_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_price",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_price",
+        "name": "price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "extra_price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "discount_percent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "refundable",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_price",
+        "name": "room_type_price_room_type_id_room_type_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "room_type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room_type",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_type_price",
+        "name": "room_type_price_pkey",
+        "columns": [
+          "room_type_id",
+          "date"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"adjustment_type\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"adjustment\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"extra_adult_price\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"extra_child_price\"]"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Hotel website builder with booking and front desk software. Nepal first.
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 ## Stack
 
@@ -22,11 +22,13 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Room types | List, add, edit, delete, up to 10 photos, amenities |
 | Rooms | List, add, edit, delete, filters, floor plan view |
 | Venues | List, add, edit, delete, up to 10 photos |
+| Rate plans | List, add, edit, delete, prices per room type |
+| Date prices | Set or clear a room type price for any dates, 14 day view |
 
 ## UI only (dummy data)
 
 - Overview, dashboard, analytics, reports
-- Reservations, calendar, availability, rate plans
+- Reservations, calendar, rooms to sell and closed dates
 - Guests, payments, invoices, billing and plans
 - Housekeeping, maintenance, hall bookings
 - Inbox, automation, notifications, search
@@ -34,7 +36,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 - Staff, team members, activity log
 - Forgot and reset password
 
-The dashboard, calendar, reservations, availability, rates and website screens still use sample rooms and room types.
+The dashboard, calendar, reservations, availability and website screens still use sample rooms and room types.
 
 ## Also done
 
@@ -51,11 +53,22 @@ The dashboard, calendar, reservations, availability, rates and website screens s
 ## Next (suggested)
 
 1. Reservations schema and API, so rooms can show guests
-2. Rate plans and availability
+2. Availability
 3. Guests
 
 ## Change log
 
+- 2026-12-26: Date fields use the shadcn calendar picker; past dates are blocked from the real current day.
+- 2026-12-26: Rate plan form has a Refundable switch; cancellation fields show only when it is on.
+- 2026-12-26: Rate plans now have an extra price and a discount %, instead of amount or percentage change.
+- 2026-12-25: Added prices by date (table, API, Prices page). Removed extra adult and child price from rate plans.
+- 2026-12-25: Venue bookings moved out of the Venues page to `venues/bookings`, with the form at `venues/bookings/new`. Still sample data.
+- 2026-12-25: Rate plans are now chosen in the room type form, not in the rate plan form.
+- 2026-12-25: Rate plans moved to the database with API and a dialog form; sample plans removed.
+- 2026-12-25: Added rate plan database tables (no API or screen yet).
+- 2026-12-25: Venues can be charged per hour or per 6 hours; bookings ask for the hours.
+- 2026-12-25: Long names in dropdowns now wrap instead of running under the tick.
+- 2026-12-25: More venue charge options: per person, per half day, per event.
 - 2026-12-25: Added a photo uploader to the venue form (sample data, not uploaded).
 - 2026-12-25: Venues moved to the database: schema, photo list, API and client.
 - 2026-12-25: Redesigned the whole UI in a glass style. No change to API, data or routes. Side menu regrouped, larger text, status colours defined, landing screenshots retaken as `public/landing/app-*.webp`.

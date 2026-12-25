@@ -46,6 +46,7 @@ export const relations = defineRelations(schema, (r) => ({
     roomTypes: r.many.roomType(),
     floors: r.many.floor(),
     venues: r.many.venue(),
+    ratePlans: r.many.ratePlan(),
     rooms: r.many.room(),
   },
   venue: {
@@ -55,6 +56,26 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
     images: r.many.venueImage(),
+  },
+  ratePlan: {
+    property: r.one.property({
+      from: r.ratePlan.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    roomTypes: r.many.ratePlanRoomType(),
+  },
+  ratePlanRoomType: {
+    ratePlan: r.one.ratePlan({
+      from: r.ratePlanRoomType.ratePlanId,
+      to: r.ratePlan.id,
+      optional: false,
+    }),
+    roomType: r.one.roomType({
+      from: r.ratePlanRoomType.roomTypeId,
+      to: r.roomType.id,
+      optional: false,
+    }),
   },
   venueImage: {
     venue: r.one.venue({
@@ -84,6 +105,15 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     images: r.many.roomTypeImage(),
     rooms: r.many.room(),
+    ratePlans: r.many.ratePlanRoomType(),
+    prices: r.many.roomTypePrice(),
+  },
+  roomTypePrice: {
+    roomType: r.one.roomType({
+      from: r.roomTypePrice.roomTypeId,
+      to: r.roomType.id,
+      optional: false,
+    }),
   },
   roomTypeImage: {
     roomType: r.one.roomType({

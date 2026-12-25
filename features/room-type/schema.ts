@@ -50,6 +50,13 @@ export const roomTypeSchema = z.object({
   extraAdult: z.number("Enter a price").int().min(0),
   child: z.number("Enter a price").int().min(0),
   amenities: z.array(z.enum(amenities)),
+  // Plans this room is sold on. A price replaces the plan's extra and discount.
+  ratePlans: z.array(
+    z.object({
+      ratePlanId: z.string(),
+      price: z.number().int().positive("Enter a price above 0").nullable(),
+    }),
+  ),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -84,6 +91,7 @@ export const createRoomTypeSchema = roomTypeSchema
     extraAdult: true,
     child: true,
     amenities: true,
+    ratePlans: true,
   })
   .refine((values) => values.maxGuests >= values.adults, guestsFit)
   .refine((values) => values.maxChildren < values.maxGuests, childrenFit);
@@ -105,6 +113,7 @@ export const updateRoomTypeSchema = roomTypeSchema
     extraAdult: true,
     child: true,
     amenities: true,
+    ratePlans: true,
   })
   .partial()
   .refine(
@@ -130,7 +139,7 @@ export type RoomTypeFormValues = CreateRoomType;
 // Shape used by the screens that still run on sample data.
 export type SampleRoomType = Omit<
   RoomTypeFormValues,
-  "imageIds" | "maxChildren"
+  "imageIds" | "maxChildren" | "ratePlans"
 > & {
   id: string;
   image: string;

@@ -1,32 +1,37 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
+  createRatePlan,
+  deleteRatePlan,
   getAvailability,
-  getRatePlan,
   getRatePlans,
-  saveRatePlan,
-  updateAvailability,
+  getRoomPrices,
+  saveRoomPrices,
+  updateRatePlan,
 } from "../api/rates"
 import type { RatePlanFormValues } from "../schema"
 
-export function useRatePlans() {
-  return useQuery({ queryKey: ["rate-plans"], queryFn: getRatePlans })
+export function useRatePlans(propertyId: string) {
+  return useQuery({ queryKey: ["rate-plans", propertyId], queryFn: () => getRatePlans(propertyId) })
 }
 
-export function useRatePlan(ratePlanId: string) {
-  return useQuery({
-    queryKey: ["rate-plan", ratePlanId],
-    queryFn: () => getRatePlan(ratePlanId),
+// Without a plan id it creates one.
+export function useSaveRatePlan(propertyId: string, ratePlanId?: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (values: RatePlanFormValues) =>
+      ratePlanId ? updateRatePlan(ratePlanId, values) : createRatePlan(propertyId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["rate-plans"] }),
   })
 }
 
-export function useSaveRatePlan(ratePlanId?: string) {
+export function useDeleteRatePlan() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (values: RatePlanFormValues) => saveRatePlan(ratePlanId, values),
+    mutationFn: deleteRatePlan,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["rate-plans"] })
-      queryClient.invalidateQueries({ queryKey: ["rate-plan", ratePlanId] })
+      queryClient.invalidateQueries({ queryKey: ["room-types"] })
     },
   })
 }
@@ -35,11 +40,17 @@ export function useAvailability() {
   return useQuery({ queryKey: ["availability"], queryFn: getAvailability })
 }
 
-export function useUpdateAvailability() {
+export function useRoomPrices(propertyId: string, from: string, to: string) {
+  return useQuery({
+    queryKey: ["room-prices", propertyId, from, to],
+    queryFn: () => getRoomPrices(propertyId, from, to),
+  })
+}
+
+export function useSaveRoomPrices() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: updateAvailability,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["availability"] }),
+    mutationFn: saveRoomPrices,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["room-prices"] }),
   })
 }

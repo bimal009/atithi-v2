@@ -47,6 +47,9 @@ export async function createBooking({ venue, values }: { venue: Venue; values: B
   if (values.guests > venue.capacity) {
     throw new Error(`${venue.name} holds ${venue.capacity} guests`)
   }
+  if ((venue.priceUnit === "Per hour" || venue.priceUnit === "Per 6 hours") && !values.hours) {
+    throw new Error("Enter the hours")
+  }
   const clash = bookings.some(
     (item) =>
       item.venueId === values.venueId &&

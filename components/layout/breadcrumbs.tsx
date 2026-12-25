@@ -17,6 +17,7 @@ import { useProperty } from "@/features/properties/client/use-properties"
 const LABELS: Record<string, string> = {
   overview: "Overview",
   api: "Developer API",
+  availability: "Prices",
   seo: "SEO",
   whatsapp: "WhatsApp Business",
   organization: "Organization",

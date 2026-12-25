@@ -1,47 +1,57 @@
+import type { InferResponseType } from "hono/client"
+
+import { api } from "@/lib/api/client"
 import { delay } from "@/lib/delay"
 
-import type { AvailabilityFormValues, RatePlan, RatePlanFormValues } from "../schema"
-import { availability, ratePlans } from "./data"
+import type { PriceFormValues, RatePlanFormValues } from "../schema"
+import { availability } from "./data"
 
-export const getRatePlans = () => delay([...ratePlans])
+export type RatePlan = Extract<
+  InferResponseType<(typeof api)["rate-plan"]["$get"]>,
+  { success: true }
+>["data"][number]
 
-export const getRatePlan = (ratePlanId: string) =>
-  delay(ratePlans.find((plan) => plan.id === ratePlanId) ?? null)
-
-export function saveRatePlan(
-  ratePlanId: string | undefined,
-  values: RatePlanFormValues
-) {
-  const existing = ratePlans.find((plan) => plan.id === ratePlanId)
-  if (existing) return delay(Object.assign(existing, values))
-
-  const created: RatePlan = {
-    ...values,
-    id: values.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  }
-  ratePlans.push(created)
-  return delay(created)
+export async function getRatePlans(propertyId: string) {
+  const res = await api["rate-plan"].$get({ query: { propertyId } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
+export async function createRatePlan(propertyId: string, values: RatePlanFormValues) {
+  const res = await api["rate-plan"].$post({ query: { propertyId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function updateRatePlan(ratePlanId: string, values: RatePlanFormValues) {
+  const res = await api["rate-plan"][":ratePlanId"].$patch({ param: { ratePlanId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function deleteRatePlan(ratePlanId: string) {
+  const res = await api["rate-plan"][":ratePlanId"].$delete({ param: { ratePlanId } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function getRoomPrices(propertyId: string, from: string, to: string) {
+  const res = await api.price.$get({ query: { propertyId, from, to } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function saveRoomPrices(values: PriceFormValues) {
+  const res = await api.price.$put({ json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+// Sample data for the reservation form, until reservations get their own tables.
 export const getAvailability = () => delay({ ...availability })
-
-export function updateAvailability(values: AvailabilityFormValues) {
-  availability[values.roomTypeId] = availability[values.roomTypeId].map((day) =>
-    day.date >= values.from && day.date <= values.to
-      ? { ...day, price: values.price, minNights: values.minNights }
-      : day
-  )
-  return delay({ ...availability })
-}
-
-// What a guest pays per night on a plan, starting from the room only price.
-export function planPrice(
-  plan: Pick<RatePlan, "priceMode" | "adjustment" | "amount">,
-  rate: number
-) {
-  if (plan.priceMode !== "Follow another plan") return rate
-  const change = plan.adjustment.endsWith("percentage")
-    ? (rate * plan.amount) / 100
-    : plan.amount
-  return plan.adjustment.startsWith("Less") ? rate - change : rate + change
-}

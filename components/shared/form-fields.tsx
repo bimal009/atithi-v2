@@ -44,7 +44,6 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { SettingRow } from "@/components/shared/setting-row"
-import { TODAY } from "@/lib/constants"
 import { formatDate } from "@/lib/format"
 
 type FieldProps<T extends FieldValues> = {
@@ -97,7 +96,9 @@ export function InputField<T extends FieldValues>({
               onChange={(event) =>
                 field.onChange(
                   type === "number"
-                    ? event.target.valueAsNumber
+                    ? Number.isNaN(event.target.valueAsNumber)
+                      ? null
+                      : event.target.valueAsNumber
                     : event.target.value
                 )
               }
@@ -355,12 +356,11 @@ export function DateField<T extends FieldValues>({
             <PopoverContent align="start" className="w-auto p-0">
               <Calendar
                 mode="single"
-                required
-                selected={parseISO(field.value)}
-                defaultMonth={parseISO(field.value)}
-                today={parseISO(TODAY)}
-                disabled={{ before: parseISO(TODAY) }}
-                onSelect={(date) => field.onChange(format(date, "yyyy-MM-dd"))}
+                selected={field.value ? parseISO(field.value) : undefined}
+                defaultMonth={field.value ? parseISO(field.value) : undefined}
+                disabled={{ before: new Date() }}
+                // Choosing the selected date again clears it.
+                onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
               />
             </PopoverContent>
           </Popover>

@@ -1,4 +1,5 @@
 import {
+  date,
   index,
   integer,
   pgTable,
@@ -69,4 +70,17 @@ export const roomTypeImage = pgTable(
     primaryKey({ columns: [table.roomTypeId, table.fileId] }),
     index("roomTypeImage_fileId_idx").on(table.fileId),
   ],
+);
+
+// A price for one date that replaces the room type's rate.
+export const roomTypePrice = pgTable(
+  "room_type_price",
+  {
+    roomTypeId: text("room_type_id")
+      .notNull()
+      .references(() => roomType.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    price: integer("price").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.roomTypeId, table.date] })],
 );

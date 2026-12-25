@@ -30,7 +30,13 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  FieldTitle,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -48,6 +54,7 @@ import {
   useDeleteImage,
   useUploadImage,
 } from "@/features/image/client/use-images";
+import { useRatePlans } from "@/features/rates/client/use-rates";
 import { ROOM_AMENITIES } from "@/lib/amenities";
 import { MAX_ROOM_IMAGES } from "@/lib/constants";
 
@@ -91,6 +98,7 @@ export function RoomTypeFormDialog({
           child: 0,
           amenities: ["Free Wi-Fi"],
           imageIds: [],
+          ratePlans: [],
         },
   });
   // Saved photos stay until Save, new ones are uploaded as soon as they are picked.
@@ -99,6 +107,7 @@ export function RoomTypeFormDialog({
   const [uploads, setUploads] = useState<{ file: File; id: string }[]>([]);
   const [uploading, setUploading] = useState(false);
   const [search, setSearch] = useState("");
+  const { data: plans } = useRatePlans(propertyId);
   const uploadImage = useUploadImage();
   const deleteImage = useDeleteImage();
 
@@ -316,6 +325,61 @@ export function RoomTypeFormDialog({
                   prefix="NPR"
                 />
               </div>
+              <Controller
+                control={form.control}
+                name="ratePlans"
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldTitle>Rate plans</FieldTitle>
+                    {plans?.length === 0 && (
+                      <p className="text-sm text-muted-foreground">
+                        No rate plans yet. Add them on the Rate plans page.
+                      </p>
+                    )}
+                    <ul className="flex flex-col gap-2">
+                      {plans?.map((plan) => {
+                        const chosen = field.value.find((item) => item.ratePlanId === plan.id);
+                        return (
+                          <li key={plan.id} className="flex items-center gap-3">
+                            <Checkbox
+                              id={`plan-${plan.id}`}
+                              checked={!!chosen}
+                              onCheckedChange={(checked) =>
+                                field.onChange(
+                                  checked
+                                    ? [...field.value, { ratePlanId: plan.id, price: null }]
+                                    : field.value.filter((item) => item.ratePlanId !== plan.id),
+                                )
+                              }
+                            />
+                            <FieldLabel htmlFor={`plan-${plan.id}`} className="flex-1">
+                              {plan.name}
+                            </FieldLabel>
+                            <Input
+                              type="number"
+                              className="w-32"
+                              placeholder="Fixed price"
+                              aria-label={`Fixed price on ${plan.name}`}
+                              disabled={!chosen}
+                              value={chosen?.price ?? ""}
+                              onChange={(event) =>
+                                field.onChange(
+                                  field.value.map((item) =>
+                                    item.ratePlanId === plan.id
+                                      ? { ...item, price: event.target.value ? Number(event.target.value) : null }
+                                      : item,
+                                  ),
+                                )
+                              }
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <FieldError className="text-sm" errors={[fieldState.error]} />
+                  </Field>
+                )}
+              />
               <h3 className="text-sm font-semibold">Amenities</h3>
               <Controller
                 control={form.control}

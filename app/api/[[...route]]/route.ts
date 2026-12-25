@@ -8,8 +8,10 @@ import { authRoutes } from "./auth";
 import { floorRoutes } from "./floor";
 import { imageRoutes } from "./image";
 import { organizationRoutes } from "./organization";
+import { priceRoutes } from "./price";
 import { propertyRoutes } from "./property";
 import { roomRoutes } from "./room";
+import { ratePlanRoutes } from "./rate-plan";
 import { roomTypeRoutes } from "./room-type";
 import { venueRoutes } from "./venue";
 
@@ -28,7 +30,9 @@ const routes = app
   .route("/room-type", roomTypeRoutes)
   .route("/room", roomRoutes)
   .route("/floor", floorRoutes)
-  .route("/venue", venueRoutes);
+  .route("/venue", venueRoutes)
+  .route("/rate-plan", ratePlanRoutes)
+  .route("/price", priceRoutes);
 
 export type AppType = typeof routes;
 

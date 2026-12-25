@@ -1,0 +1,794 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "27563923-3d06-446f-8838-473210655b84",
+  "prevIds": [
+    "17967389-f978-46ff-bcf0-9d13a4944493"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_plan"
+      ],
+      "writes": [
+        "s|tbl|public.rate_plan",
+        "n|tbl|public.rate_plan",
+        "e|tbl|public.rate_plan",
+        "n|rel|public.rate_plan",
+        "n|type|public.rate_plan",
+        "n|rel|public.rate_plan_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_plan_room_type"
+      ],
+      "writes": [
+        "s|tbl|public.rate_plan_room_type",
+        "n|tbl|public.rate_plan_room_type",
+        "e|tbl|public.rate_plan_room_type",
+        "n|rel|public.rate_plan_room_type",
+        "n|type|public.rate_plan_room_type",
+        "n|rel|public.rate_plan_room_type_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rate_plan",
+        "ratePlan_propertyId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ratePlan_propertyId_idx",
+        "n|idx|public.ratePlan_propertyId_idx",
+        "e|idx|public.ratePlan_propertyId_idx",
+        "n|rel|public.ratePlan_propertyId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|col|public.rate_plan.property_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rate_plan",
+        "ratePlan_propertyId_name_uidx"
+      ],
+      "writes": [
+        "s|idx|public.ratePlan_propertyId_name_uidx",
+        "n|idx|public.ratePlan_propertyId_name_uidx",
+        "e|idx|public.ratePlan_propertyId_name_uidx",
+        "n|rel|public.ratePlan_propertyId_name_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|col|public.rate_plan.property_id",
+        "n|col|public.rate_plan.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rate_plan_room_type",
+        "ratePlanRoomType_roomTypeId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ratePlanRoomType_roomTypeId_idx",
+        "n|idx|public.ratePlanRoomType_roomTypeId_idx",
+        "e|idx|public.ratePlanRoomType_roomTypeId_idx",
+        "n|rel|public.ratePlanRoomType_roomTypeId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan_room_type",
+        "n|sch|public",
+        "n|col|public.rate_plan_room_type.room_type_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_plan"
+      ],
+      "writes": [
+        "s|fk|public.rate_plan.rate_plan_property_id_property_id_fkey",
+        "n|fk|public.rate_plan.rate_plan_property_id_property_id_fkey",
+        "e|fk|public.rate_plan.rate_plan_property_id_property_id_fkey",
+        "n|con|public.rate_plan.rate_plan_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.rate_plan.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_plan_room_type"
+      ],
+      "writes": [
+        "s|fk|public.rate_plan_room_type.rate_plan_room_type_rate_plan_id_rate_plan_id_fkey",
+        "n|fk|public.rate_plan_room_type.rate_plan_room_type_rate_plan_id_rate_plan_id_fkey",
+        "e|fk|public.rate_plan_room_type.rate_plan_room_type_rate_plan_id_rate_plan_id_fkey",
+        "n|con|public.rate_plan_room_type.rate_plan_room_type_rate_plan_id_rate_plan_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan_room_type",
+        "n|sch|public",
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|col|public.rate_plan_room_type.rate_plan_id",
+        "n|col|public.rate_plan.id",
+        "e|uniqueness|public.rate_plan.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_plan_room_type"
+      ],
+      "writes": [
+        "s|fk|public.rate_plan_room_type.rate_plan_room_type_room_type_id_room_type_id_fkey",
+        "n|fk|public.rate_plan_room_type.rate_plan_room_type_room_type_id_room_type_id_fkey",
+        "e|fk|public.rate_plan_room_type.rate_plan_room_type_room_type_id_room_type_id_fkey",
+        "n|con|public.rate_plan_room_type.rate_plan_room_type_room_type_id_room_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan_room_type",
+        "n|sch|public",
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.rate_plan_room_type.room_type_id",
+        "n|col|public.room_type.id",
+        "e|uniqueness|public.room_type.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "rate_plan",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "rate_plan_room_type",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "meal_plan",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'EP'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "adjustment_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'amount'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "adjustment",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "tax_included",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "extra_adult_price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "extra_child_price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "min_nights",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "max_nights",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "min_advance_days",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "max_advance_days",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "valid_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "valid_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "weekdays",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "free_cancel_hours",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "late_cancel_fee",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'first_night'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "no_show_fee",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'first_night'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "deposit_percent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "rate_plan_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "room_type_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "ratePlan_propertyId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "ratePlan_propertyId_name_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "ratePlanRoomType_roomTypeId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "rate_plan_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "rate_plan_room_type_rate_plan_id_rate_plan_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "rate_plan_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "rate_plan",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "rate_plan_room_type_room_type_id_room_type_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "room_type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "room_type",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan_room_type",
+        "name": "rate_plan_room_type_pkey",
+        "columns": [
+          "rate_plan_id",
+          "room_type_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_plan",
+        "name": "rate_plan_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

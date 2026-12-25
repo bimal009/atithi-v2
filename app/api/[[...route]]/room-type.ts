@@ -15,7 +15,11 @@ import {
 } from "@/lib/api/middleware";
 import { created, notFound, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
-import { roomType, roomTypeImage } from "@/lib/db/schema";
+import {
+  ratePlanRoomType,
+  roomType,
+  roomTypeImage,
+} from "@/lib/db/schema";
 
 export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
@@ -35,6 +39,7 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
         where: { propertyId },
         with: {
           images: { with: { file: true }, orderBy: { position: "asc" } },
+          ratePlans: true,
         },
         orderBy: { createdAt: "asc" },
       });
@@ -51,7 +56,7 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
     }),
     async (c) => {
       const { propertyId } = c.req.valid("query");
-      const { imageIds, ...values } = c.req.valid("json");
+      const { imageIds, ratePlans, ...values } = c.req.valid("json");
       const organizationId = c.get("organization").id;
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId },
@@ -62,6 +67,15 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
       });
       if (files.length !== imageIds.length) {
         return notFound(c, "File not found.");
+      }
+      const plans = await db.query.ratePlan.findMany({
+        where: {
+          id: { in: ratePlans.map((plan) => plan.ratePlanId) },
+          propertyId,
+        },
+      });
+      if (plans.length !== ratePlans.length) {
+        return notFound(c, "Rate plan not found.");
       }
 
       const row = await db.transaction(async (tx) => {
@@ -78,6 +92,13 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
             })),
           );
         }
+        if (ratePlans.length > 0) {
+          await tx
+            .insert(ratePlanRoomType)
+            .values(
+              ratePlans.map((plan) => ({ ...plan, roomTypeId: inserted.id })),
+            );
+        }
         return inserted;
       });
       return created(c, row);
@@ -89,7 +110,7 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const { imageIds, ...values } = c.req.valid("json");
+      const { imageIds, ratePlans, ...values } = c.req.valid("json");
       const organizationId = c.get("organization").id;
       const before = await db.query.roomType.findFirst({
         where: {
@@ -105,6 +126,18 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
         });
         if (files.length !== imageIds.length) {
           return notFound(c, "File not found.");
+        }
+      }
+
+      if (ratePlans) {
+        const plans = await db.query.ratePlan.findMany({
+          where: {
+            id: { in: ratePlans.map((plan) => plan.ratePlanId) },
+            propertyId: before.propertyId,
+          },
+        });
+        if (plans.length !== ratePlans.length) {
+          return notFound(c, "Rate plan not found.");
         }
       }
 
@@ -126,6 +159,18 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
                 position,
               })),
             );
+          }
+        }
+        if (ratePlans) {
+          await tx
+            .delete(ratePlanRoomType)
+            .where(eq(ratePlanRoomType.roomTypeId, before.id));
+          if (ratePlans.length > 0) {
+            await tx
+              .insert(ratePlanRoomType)
+              .values(
+                ratePlans.map((plan) => ({ ...plan, roomTypeId: before.id })),
+              );
           }
         }
         return updated;
