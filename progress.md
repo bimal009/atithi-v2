@@ -45,6 +45,7 @@ The dashboard, availability and website screens still use sample rooms and room 
 
 ## Database ready, screens not connected
 
+- `conversations`, `messages`, `integrations`, `knowledge_chunks` (pgvector), `ai_calls`: chat and AI data
 - `chat`, `chat_message`: website conversations
 
 Their migrations are applied.
@@ -70,6 +71,7 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Database tables for conversations, messages, integrations, knowledge chunks and AI calls; pgvector enabled.
 - 2026-12-26: The organization owner is saved as a member with the Owner role, on creation and for existing organizations.
 - 2026-12-26: Booking assistant extra instructions limited to 150 words, with a live count.
 - 2026-12-26: TikTok listed on Integrations as "Coming soon".

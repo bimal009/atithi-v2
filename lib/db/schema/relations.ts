@@ -49,6 +49,51 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.property.id,
     }),
   },
+  integration: {
+    property: r.one.property({
+      from: r.integration.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    conversations: r.many.conversation(),
+  },
+  conversation: {
+    property: r.one.property({
+      from: r.conversation.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    integration: r.one.integration({
+      from: r.conversation.integrationId,
+      to: r.integration.id,
+    }),
+    messages: r.many.message(),
+  },
+  message: {
+    conversation: r.one.conversation({
+      from: r.message.conversationId,
+      to: r.conversation.id,
+      optional: false,
+    }),
+  },
+  knowledgeChunk: {
+    property: r.one.property({
+      from: r.knowledgeChunk.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+  },
+  aiCall: {
+    property: r.one.property({
+      from: r.aiCall.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    message: r.one.message({
+      from: r.aiCall.messageId,
+      to: r.message.id,
+    }),
+  },
   property: {
     organization: r.one.organization({
       from: r.property.organizationId,
@@ -69,6 +114,10 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.assistant.propertyId,
     }),
     chats: r.many.chat(),
+    integrations: r.many.integration(),
+    conversations: r.many.conversation(),
+    knowledgeChunks: r.many.knowledgeChunk(),
+    aiCalls: r.many.aiCall(),
   },
   venue: {
     property: r.one.property({

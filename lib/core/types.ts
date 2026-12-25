@@ -30,3 +30,24 @@ export const resultSchema = z.object({
   intent: CHAT_INTENT,
   type: CHAT_TYPE,
 });
+
+export const AI_CALL_KIND = z.enum(["classify", "embed", "chat"]);
+export type AiCallKind = z.infer<typeof AI_CALL_KIND>;
+
+export const AI_CALL_STATUS = z.enum(["ok", "http_error", "parse_error", "timeout"]);
+export type AiCallStatus = z.infer<typeof AI_CALL_STATUS>;
+
+export const INTEGRATION_PROVIDER = z.enum(["whatsapp", "messenger", "instagram"]);
+export type IntegrationProvider = z.infer<typeof INTEGRATION_PROVIDER>;
+
+export const INTEGRATION_STATUS = z.enum(["active", "expired", "revoked", "error"]);
+export type IntegrationStatus = z.infer<typeof INTEGRATION_STATUS>;
+
+export const CONVERSATION_CHANNEL = z.enum(["website", "whatsapp", "messenger", "instagram"]);
+export type ConversationChannel = z.infer<typeof CONVERSATION_CHANNEL>;
+
+export const HANDLED_BY = z.enum(["bot", "staff"]);
+export type HandledBy = z.infer<typeof HANDLED_BY>;
+
+export const MESSAGE_ROLE = z.enum(["guest", "bot", "staff"]);
+export type MessageRole = z.infer<typeof MESSAGE_ROLE>;
