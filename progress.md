@@ -70,6 +70,7 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: The organization owner is saved as a member with the Owner role, on creation and for existing organizations.
 - 2026-12-26: Booking assistant extra instructions limited to 150 words, with a live count.
 - 2026-12-26: TikTok listed on Integrations as "Coming soon".
 - 2026-12-26: Booking assistant settings saved to the database (`/api/v1/assistant`). Website chat still uses sample replies.
