@@ -21,8 +21,7 @@ import {
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatsCard } from "@/components/shared/stats"
-import { TODAY } from "@/lib/constants"
-import { formatDate, formatNpr } from "@/lib/format"
+import { formatDate, formatNpr, todayDate } from "@/lib/format"
 import { useProperty } from "@/features/properties/client/use-properties"
 import { useAllReservations } from "@/features/reservations/client/use-reservations"
 import { useSampleRooms } from "@/features/room/client/use-room"
@@ -66,7 +65,7 @@ export function DashboardPage({ propertyId }: { propertyId: string }) {
     <Page>
       <PageHeader
         title={`Good evening, ${property.name}`}
-        description={`${formatDate(TODAY, "EEEE d MMMM")}. Here is what is left for today.`}
+        description={`${formatDate(todayDate(), "EEEE d MMMM")}. Here is what is left for today.`}
       >
         <Link href={`${base}/reservations/new`} className={buttonVariants()}>
           <PlusIcon />

@@ -9,12 +9,11 @@ import {
   StoreIcon,
   TagIcon,
   UserIcon,
-  WalletIcon,
 } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { addDays, format } from "date-fns"
+import { addDays, format, parseISO } from "date-fns"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -37,22 +36,22 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { toast } from "@/components/ui/toast"
 import { PriceLines } from "@/components/shared/description-list"
 import {
-  CheckboxField,
   DateField,
   InputField,
   SelectField,
   TextareaField,
 } from "@/components/shared/form-fields"
-import { countNights, formatDate, formatNpr, formatNumber, plural } from "@/lib/format"
-import type { AvailabilityDay } from "@/features/rates/schema"
-import type { SampleRoomType } from "@/features/room-type/schema"
+import { formatDate, formatNpr, formatNumber, plural, todayDate } from "@/lib/format"
+import type { RatePlan } from "@/features/rates/api/rates"
+import { useRoomPrices } from "@/features/rates/client/use-rates"
+import { nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing"
+import type { RoomType } from "@/features/room-type/api/room-type"
 
-import { useCreateReservation } from "../client/use-reservations"
+import { useCreateReservation, useFreeRooms } from "../client/use-reservations"
 import {
   bookingSources,
-  depositOptions,
   nationalities,
-  ratePlanNames,
+  NO_PLAN,
   reservationFormSchema,
   type ReservationFormValues,
 } from "../schema"
@@ -60,59 +59,64 @@ import {
 export function ReservationForm({
   propertyId,
   roomTypes,
-  availability,
+  ratePlans,
 }: {
   propertyId: string
-  roomTypes: SampleRoomType[]
-  availability: Record<string, AvailabilityDay[]>
+  roomTypes: RoomType[]
+  ratePlans: RatePlan[]
 }) {
   const router = useRouter()
   const base = `/properties/${propertyId}`
-  const createReservation = useCreateReservation()
+  const createReservation = useCreateReservation(propertyId)
 
   const form = useForm<ReservationFormValues>({
     resolver: zodResolver(reservationFormSchema),
     defaultValues: {
-      checkIn: format(new Date(), "yyyy-MM-dd"),
-      checkOut: format(addDays(new Date(), 2), "yyyy-MM-dd"),
+      checkIn: todayDate(),
+      checkOut: format(addDays(parseISO(todayDate()), 2), "yyyy-MM-dd"),
       adults: 2,
       children: 0,
-      roomTypeId: "standard-garden",
-      ratePlan: "Room only",
+      roomTypeId: "",
+      ratePlanId: NO_PLAN,
       guest: "",
       phone: "+977 ",
       email: "",
       nationality: "Nepali",
       note: "",
       source: "Phone",
-      deposit: "No deposit",
-      sendConfirmation: true,
     },
   })
 
   const values = useWatch({ control: form.control }) as ReservationFormValues
-  const roomType = roomTypes.find((type) => type.id === values.roomTypeId)
-  const nights = Math.max(0, countNights(values.checkIn, values.checkOut))
-  // The room must be free every night. Dates without data count as fully open.
-  const freeRooms = (type: SampleRoomType) =>
-    Math.min(
-      type.numbers.length,
-      ...(availability[type.id] ?? [])
-        .filter((day) => day.date >= values.checkIn && day.date < values.checkOut)
-        .map((day) => day.free)
-    )
+  const { checkIn, checkOut } = values
+  const { data: freeRooms } = useFreeRooms(propertyId, checkIn, checkOut)
+  const { data: datePrices = [] } = useRoomPrices(propertyId, checkIn, checkOut)
 
-  const roomPrice = (roomType?.rate ?? 0) * nights
-  const service = roomPrice * 0.1
-  const vat = (roomPrice + service) * 0.13
-  const total = roomPrice + service + vat
+  const roomType = roomTypes.find((type) => type.id === values.roomTypeId)
+  const plans = ratePlans.filter(
+    (plan) => plan.active && plan.roomTypes.some((item) => item.roomTypeId === values.roomTypeId)
+  )
+  const plan = plans.find((item) => item.id === values.ratePlanId)
+  const problem = plan ? planProblem(plan, checkIn, checkOut, todayDate()) : null
+  const nights = stayNights(checkIn, checkOut).length
+  const prices = roomType
+    ? nightlyPrices({
+        checkIn,
+        checkOut,
+        rate: roomType.rate,
+        datePrices: datePrices.filter((item) => item.roomTypeId === roomType.id),
+        plan,
+        fixedPrice: plan?.roomTypes.find((item) => item.roomTypeId === roomType.id)?.price,
+      })
+    : []
+  const { rooms, serviceCharge, vat, total } = stayTotals(prices, plan?.taxIncluded ?? false)
 
   const onSubmit = form.handleSubmit((data) =>
     createReservation.mutate(data, {
       onSuccess: (reservation) => {
         toast.add({
           title: "Reservation created",
-          description: `${reservation.id} for ${reservation.guest}.`,
+          description: `${reservation.id} for ${data.guest}.`,
           type: "success",
         })
         router.push(`${base}/reservations/${reservation.id}`)
@@ -158,48 +162,57 @@ export function ReservationForm({
                   <RadioGroup
                     aria-label="Room type"
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                      form.setValue("ratePlanId", NO_PLAN)
+                    }}
                   >
-                    {roomTypes.map((type) => (
-                      <FieldLabel key={type.id} htmlFor={type.id}>
-                        <Field
-                          orientation="horizontal"
-                          data-disabled={!freeRooms(type)}
-                        >
-                          <RadioGroupItem
-                            id={type.id}
-                            value={type.id}
-                            disabled={!freeRooms(type)}
-                          />
-                          <Image
-                            src={type.image}
-                            alt=""
-                            width={112}
-                            height={80}
-                            className="h-10 w-14 shrink-0 rounded-md object-cover"
-                          />
-                          <FieldContent>
-                            <FieldTitle>{type.name}</FieldTitle>
-                            <FieldDescription className="text-xs">
-                              {type.bed}, sleeps {type.maxGuests}.{" "}
-                              {freeRooms(type)
-                                ? `${freeRooms(type)} free`
-                                : "Full on these dates"}
-                            </FieldDescription>
-                          </FieldContent>
-                          <span className="shrink-0 text-sm font-medium tabular-nums">
-                            {formatNumber(type.rate)}
-                          </span>
-                        </Field>
-                      </FieldLabel>
-                    ))}
+                    {roomTypes.map((type) => {
+                      const free = freeRooms?.filter((room) => room.roomTypeId === type.id).length ?? 0
+                      return (
+                        <FieldLabel key={type.id} htmlFor={type.id}>
+                          <Field orientation="horizontal" data-disabled={!free}>
+                            <RadioGroupItem id={type.id} value={type.id} disabled={!free} />
+                            <Image
+                              src={type.images[0]?.file.url ?? "/no-photo.svg"}
+                              alt=""
+                              width={112}
+                              height={80}
+                              className="h-10 w-14 shrink-0 rounded-md object-cover"
+                            />
+                            <FieldContent>
+                              <FieldTitle>{type.name}</FieldTitle>
+                              <FieldDescription className="text-xs">
+                                {type.bed}, sleeps {type.maxGuests}.{" "}
+                                {!freeRooms ? "Checking rooms" : free ? `${free} free` : "Full on these dates"}
+                              </FieldDescription>
+                            </FieldContent>
+                            <span className="shrink-0 text-sm font-medium tabular-nums">
+                              {formatNumber(type.rate)}
+                            </span>
+                          </Field>
+                        </FieldLabel>
+                      )
+                    })}
                   </RadioGroup>
                   <FieldError className="text-xs" errors={[fieldState.error]} />
                 </Field>
               )}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField control={form.control} name="ratePlan" icon={<TagIcon />} placeholder="Choose a rate plan" label="Rate plan" options={ratePlanNames} />
+              <SelectField
+                control={form.control}
+                name="ratePlanId"
+                icon={<TagIcon />}
+                placeholder="Choose a rate plan"
+                label="Rate plan"
+                description={problem ?? undefined}
+                options={[NO_PLAN, ...plans.map((item) => item.id)]}
+                labels={{
+                  [NO_PLAN]: "No rate plan (room price)",
+                  ...Object.fromEntries(plans.map((item) => [item.id, item.name])),
+                }}
+              />
             </div>
           </CardContent>
         </Card>
@@ -224,31 +237,22 @@ export function ReservationForm({
         <CardHeader>
           <CardTitle>Summary</CardTitle>
           <CardDescription>
-            {roomType?.name}, {formatDate(values.checkIn)} to{" "}
-            {formatDate(values.checkOut)}, {plural(values.adults || 0, "adult")}
+            {roomType?.name ?? "No room yet"},{" "}
+            {checkIn && checkOut ? `${formatDate(checkIn)} to ${formatDate(checkOut)}` : "choose dates"},{" "}
+            {plural(values.adults || 0, "adult")}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <PriceLines
             items={[
-              [`${plural(nights, "night")} at ${formatNumber(roomType?.rate ?? 0)}`, formatNumber(roomPrice)],
-              ["Service charge 10%", formatNumber(service)],
+              [plural(nights, "night"), formatNumber(rooms)],
+              ["Service charge 10%", formatNumber(serviceCharge)],
               ["VAT 13%", formatNumber(vat)],
             ]}
             total={["Total", formatNpr(total)]}
           />
           <SelectField control={form.control} name="source" icon={<StoreIcon />} placeholder="Choose a source" label="Booking source" options={bookingSources} />
-          <SelectField
-            control={form.control}
-            name="deposit"
-            icon={<WalletIcon />}
-            placeholder="Choose a deposit"
-            label="Deposit now"
-            description={`30% policy, ${formatNpr(total * 0.3)}`}
-            options={depositOptions}
-          />
-          <CheckboxField control={form.control} name="sendConfirmation" label="Send confirmation by email" />
-          <Button type="submit" size="lg" disabled={createReservation.isPending}>
+          <Button type="submit" size="lg" disabled={createReservation.isPending || !!problem}>
             {createReservation.isPending ? "Creating" : "Create reservation"}
           </Button>
         </CardContent>

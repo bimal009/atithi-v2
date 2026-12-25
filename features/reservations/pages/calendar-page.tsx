@@ -8,8 +8,8 @@ import { useQueryStates } from "nuqs"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
-import { useSampleRooms } from "@/features/room/client/use-room"
-import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useRooms } from "@/features/room/client/use-room"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useAllReservations } from "../client/use-reservations"
 import { barStyles, TapeChart } from "../components/tape-chart"
@@ -22,8 +22,8 @@ export function CalendarPage({ propertyId }: { propertyId: string }) {
   const [params, setParams] = useQueryStates(calendarParams)
   const { type } = params
   const from = isValid(parseISO(params.from)) ? params.from : calendarParams.from.defaultValue
-  const { data: roomTypes } = useSampleRoomTypes()
-  const { data: rooms } = useSampleRooms()
+  const { data: roomTypes } = useRoomTypes(propertyId)
+  const { data: rooms } = useRooms(propertyId)
   const { data: reservations } = useAllReservations(propertyId)
 
   if (!roomTypes || !rooms || !reservations) return <PageSkeleton />

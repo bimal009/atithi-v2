@@ -7,7 +7,6 @@ import {
   WalletIcon,
 } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -25,8 +24,7 @@ import { InputField, SelectField } from "@/components/shared/form-fields"
 import { formatNpr } from "@/lib/format"
 
 import { useTakePayment } from "../client/use-reservations"
-
-const methods = ["Cash", "eSewa", "Khalti", "Fonepay", "Card"] as const
+import { paymentMethods, paymentSchema } from "../schema"
 
 export function TakePaymentDialog({
   reservationId,
@@ -42,24 +40,20 @@ export function TakePaymentDialog({
 
   const form = useForm({
     resolver: zodResolver(
-      z.object({
-        amount: z
-          .number("Enter an amount")
-          .positive("Enter an amount")
-          .max(due, `The balance is ${formatNpr(due)}`),
-        method: z.enum(methods),
+      paymentSchema.extend({
+        amount: paymentSchema.shape.amount.max(due, `The balance is ${formatNpr(due)}`),
       })
     ),
     values: { amount: due, method: "Cash" as const },
   })
 
-  const onSubmit = form.handleSubmit(({ amount }) =>
-    takePayment.mutate(amount, {
+  const onSubmit = form.handleSubmit((values) =>
+    takePayment.mutate(values, {
       onSuccess: () => {
         setOpen(false)
         toast.add({
           title: "Payment recorded",
-          description: `${formatNpr(amount)} from ${guest}.`,
+          description: `${formatNpr(values.amount)} from ${guest}.`,
           type: "success",
         })
       },
@@ -81,7 +75,7 @@ export function TakePaymentDialog({
             </DialogDescription>
           </DialogHeader>
           <InputField control={form.control} name="amount" icon={<BanknoteIcon />} placeholder="6500" label="Amount" type="number" prefix="NPR" />
-          <SelectField control={form.control} name="method" icon={<WalletIcon />} placeholder="Choose a method" label="Method" options={methods} />
+          <SelectField control={form.control} name="method" icon={<WalletIcon />} placeholder="Choose a method" label="Method" options={paymentMethods} />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={takePayment.isPending}>

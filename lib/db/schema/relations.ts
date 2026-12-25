@@ -144,6 +144,52 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
   },
+  guest: {
+    property: r.one.property({
+      from: r.guest.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    reservations: r.many.reservation(),
+    notes: r.many.guestNote(),
+  },
+  guestNote: {
+    guest: r.one.guest({
+      from: r.guestNote.guestId,
+      to: r.guest.id,
+      optional: false,
+    }),
+  },
+  reservation: {
+    property: r.one.property({
+      from: r.reservation.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    guest: r.one.guest({
+      from: r.reservation.guestId,
+      to: r.guest.id,
+      optional: false,
+    }),
+    roomType: r.one.roomType({
+      from: r.reservation.roomTypeId,
+      to: r.roomType.id,
+      optional: false,
+    }),
+    room: r.one.room({
+      from: r.reservation.roomId,
+      to: r.room.id,
+      optional: false,
+    }),
+    payments: r.many.payment(),
+  },
+  payment: {
+    reservation: r.one.reservation({
+      from: r.payment.reservationId,
+      to: r.reservation.id,
+      optional: false,
+    }),
+  },
   file: {
     organization: r.one.organization({
       from: r.file.organizationId,

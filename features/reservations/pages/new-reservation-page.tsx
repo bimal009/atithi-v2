@@ -1,17 +1,17 @@
 "use client"
 
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { useAvailability } from "@/features/rates/client/use-rates"
-import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useRatePlans } from "@/features/rates/client/use-rates"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { ReservationForm } from "../components/reservation-form"
 
 export function NewReservationPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
-  const { data: roomTypes } = useSampleRoomTypes()
-  const { data: availability } = useAvailability()
+  const { data: roomTypes } = useRoomTypes(propertyId)
+  const { data: ratePlans } = useRatePlans(propertyId)
 
-  if (!roomTypes || !availability) return <PageSkeleton />
+  if (!roomTypes || !ratePlans) return <PageSkeleton />
 
   return (
     <Page>
@@ -20,7 +20,7 @@ export function NewReservationPage({ propertyId }: { propertyId: string }) {
         title="New reservation"
         description="For phone calls, walk-ins and message enquiries."
       />
-      <ReservationForm propertyId={propertyId} roomTypes={roomTypes} availability={availability} />
+      <ReservationForm propertyId={propertyId} roomTypes={roomTypes} ratePlans={ratePlans} />
     </Page>
   )
 }

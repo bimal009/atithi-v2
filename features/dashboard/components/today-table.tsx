@@ -19,17 +19,17 @@ import { ChannelLabel } from "@/components/shared/channel-label"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { TwoLine } from "@/components/shared/two-line"
 import { UserAvatar } from "@/components/shared/user-avatar"
-import { TODAY } from "@/lib/constants"
-import { formatNumber, plural } from "@/lib/format"
-import type { Reservation } from "@/features/reservations/schema"
+import { formatNumber, plural, todayDate } from "@/lib/format"
+import type { ReservationRow } from "@/features/reservations/api/reservations"
+import { SOURCE_CHANNEL } from "@/features/reservations/schema"
 
 const TABS = {
-  Arriving: (item: Reservation) =>
-    item.checkIn === TODAY && item.status === "Confirmed",
-  Leaving: (item: Reservation) =>
-    item.checkOut === TODAY && item.status === "Checked in",
-  "In house": (item: Reservation) => item.status === "Checked in",
-  Requests: (item: Reservation) => item.status === "Pending",
+  Arriving: (item: ReservationRow) =>
+    item.checkIn === todayDate() && item.status === "Confirmed",
+  Leaving: (item: ReservationRow) =>
+    item.checkOut === todayDate() && item.status === "Checked in",
+  "In house": (item: ReservationRow) => item.status === "Checked in",
+  Requests: (item: ReservationRow) => item.status === "Pending",
 }
 
 const tabNames = ["Arriving", "Leaving", "In house", "Requests"] as const
@@ -38,7 +38,7 @@ export function TodayTable({
   reservations,
   base,
 }: {
-  reservations: Reservation[]
+  reservations: ReservationRow[]
   base: string
 }) {
   const [tab, setTab] = useQueryState(
@@ -81,18 +81,18 @@ export function TodayTable({
             <TableRow key={item.id}>
               <TableCell>
                 <div className="flex items-center gap-2.5">
-                  <UserAvatar name={item.guest} />
+                  <UserAvatar name={item.guest.name} />
                   <TwoLine
-                    title={item.guest}
+                    title={item.guest.name}
                     description={`${item.id}, ${plural(item.adults, "adult")}`}
                   />
                 </div>
               </TableCell>
               <TableCell>
-                <TwoLine title={`Room ${item.room}`} description={item.roomType} />
+                <TwoLine title={`Room ${item.room.number}`} description={item.roomType.name} />
               </TableCell>
               <TableCell>
-                <ChannelLabel channel={item.channel} />
+                <ChannelLabel channel={SOURCE_CHANNEL[item.source]} />
               </TableCell>
               <TableCell className="text-right tabular-nums">
                 {item.paid >= item.total ? "Paid" : formatNumber(item.total - item.paid)}

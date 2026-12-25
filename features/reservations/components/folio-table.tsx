@@ -7,16 +7,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { addDays, format, parseISO } from "date-fns"
-import { countNights, formatDate, formatNpr, formatNumber } from "@/lib/format"
+import { formatDate, formatNpr, formatNumber } from "@/lib/format"
 
-import type { Reservation } from "../schema"
+import type { ReservationDetail } from "../api/reservations"
 
-export function FolioTable({ reservation }: { reservation: Reservation }) {
-  const nights = countNights(reservation.checkIn, reservation.checkOut)
-  const roomPrice = reservation.total / 1.1 / 1.13
-  const service = roomPrice * 0.1
-  const vat = reservation.total - roomPrice - service
+export function FolioTable({ reservation }: { reservation: ReservationDetail }) {
+  const charges = [
+    ["Service charge 10%", reservation.serviceCharge],
+    ["VAT 13%", reservation.vat],
+  ] as const
 
   return (
     <Table>
@@ -28,41 +27,29 @@ export function FolioTable({ reservation }: { reservation: Reservation }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {Array.from({ length: nights }, (_, index) => (
-          <TableRow key={index}>
+        {reservation.nights.map((night) => (
+          <TableRow key={night.date}>
+            <TableCell>{formatDate(night.date)}</TableCell>
             <TableCell>
-              {format(addDays(parseISO(reservation.checkIn), index), "d MMM")}
+              Room {reservation.room.number}, {reservation.roomType.name}
             </TableCell>
-            <TableCell>
-              {reservation.room && `Room ${reservation.room}, `}
-              {reservation.roomType}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {formatNumber(roomPrice / nights)}
-            </TableCell>
+            <TableCell className="text-right tabular-nums">{formatNumber(night.price)}</TableCell>
           </TableRow>
         ))}
-        <TableRow>
-          <TableCell>{formatDate(reservation.checkOut)}</TableCell>
-          <TableCell>Service charge 10%</TableCell>
-          <TableCell className="text-right tabular-nums">
-            {formatNumber(service)}
-          </TableCell>
-        </TableRow>
-        <TableRow>
-          <TableCell>{formatDate(reservation.checkOut)}</TableCell>
-          <TableCell>VAT 13%</TableCell>
-          <TableCell className="text-right tabular-nums">
-            {formatNumber(vat)}
-          </TableCell>
-        </TableRow>
+        {charges
+          .filter(([, amount]) => amount > 0)
+          .map(([label, amount]) => (
+            <TableRow key={label}>
+              <TableCell>{formatDate(reservation.checkOut)}</TableCell>
+              <TableCell>{label}</TableCell>
+              <TableCell className="text-right tabular-nums">{formatNumber(amount)}</TableCell>
+            </TableRow>
+          ))}
       </TableBody>
       <TableFooter>
         <TableRow>
           <TableCell colSpan={2}>Total</TableCell>
-          <TableCell className="text-right tabular-nums">
-            {formatNpr(reservation.total)}
-          </TableCell>
+          <TableCell className="text-right tabular-nums">{formatNpr(reservation.total)}</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

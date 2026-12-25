@@ -45,6 +45,7 @@ export function useRoomPrices(propertyId: string, from: string, to: string) {
   return useQuery({
     queryKey: ["room-prices", propertyId, from, to],
     queryFn: () => getRoomPrices(propertyId, from, to),
+    enabled: from !== "" && to !== "",
   })
 }
 

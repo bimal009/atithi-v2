@@ -27,7 +27,7 @@ export function PortfolioReservationsPage() {
         <ExportButton
           file="all-reservations"
           label="Export page"
-          rows={data.items.map((item) => ({ Booking: item.id, Guest: item.guest, "Check-in": item.checkIn, "Check-out": item.checkOut, Status: item.status, "Total NPR": item.total, "Paid NPR": item.paid }))}
+          rows={data.items.map((item) => ({ Booking: item.id, Guest: item.guest.name, "Check-in": item.checkIn, "Check-out": item.checkOut, Status: item.status, "Total NPR": item.total, "Paid NPR": item.paid }))}
         />
       </PageHeader>
       <ReservationTabs counts={data.counts} />

@@ -8,18 +8,16 @@ import {
 import {
   createReservation,
   getAllReservations,
+  getFreeRooms,
   getReservation,
   getReservations,
   takePayment,
   updateReservationStatus,
   type ReservationFilters,
 } from "../api/reservations"
-import type { ReservationStatus } from "../schema"
+import type { PaymentValues, ReservationFormValues, ReservationStatus } from "../schema"
 
-export function useReservations(
-  propertyId: string | null,
-  filters: ReservationFilters
-) {
+export function useReservations(propertyId: string | null, filters: ReservationFilters) {
   return useQuery({
     queryKey: ["reservations", propertyId, filters],
     queryFn: () => getReservations(propertyId, filters),
@@ -38,26 +36,40 @@ export function useReservation(reservationId: string) {
   return useQuery({
     queryKey: ["reservation", reservationId],
     queryFn: () => getReservation(reservationId),
+    enabled: reservationId !== "",
   })
 }
 
-export function useCreateReservation() {
+export function useFreeRooms(propertyId: string, checkIn: string, checkOut: string) {
+  return useQuery({
+    queryKey: ["reservations", propertyId, "free-rooms", checkIn, checkOut],
+    queryFn: () => getFreeRooms(propertyId, checkIn, checkOut),
+    enabled: checkIn !== "" && checkOut > checkIn,
+  })
+}
+
+export function useCreateReservation(propertyId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: createReservation,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["reservations"] }),
+    mutationFn: (values: ReservationFormValues) => createReservation(propertyId, values),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["reservations"] })
+      queryClient.invalidateQueries({ queryKey: ["guests"] })
+      queryClient.invalidateQueries({ queryKey: ["guest"] })
+    },
   })
 }
 
 export function useUpdateReservationStatus(reservationId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (status: ReservationStatus) =>
-      updateReservationStatus(reservationId, status),
+    mutationFn: (status: ReservationStatus) => updateReservationStatus(reservationId, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reservations"] })
       queryClient.invalidateQueries({ queryKey: ["reservation", reservationId] })
+      queryClient.invalidateQueries({ queryKey: ["guests"] })
+      queryClient.invalidateQueries({ queryKey: ["guest"] })
+      queryClient.invalidateQueries({ queryKey: ["rooms"] })
     },
   })
 }
@@ -65,10 +77,12 @@ export function useUpdateReservationStatus(reservationId: string) {
 export function useTakePayment(reservationId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (amount: number) => takePayment(reservationId, amount),
+    mutationFn: (values: PaymentValues) => takePayment(reservationId, values),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reservations"] })
       queryClient.invalidateQueries({ queryKey: ["reservation", reservationId] })
+      queryClient.invalidateQueries({ queryKey: ["guests"] })
+      queryClient.invalidateQueries({ queryKey: ["guest"] })
     },
   })
 }

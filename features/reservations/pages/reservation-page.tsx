@@ -19,25 +19,22 @@ import { DemoButton } from "@/components/shared/demo-button"
 import { DescriptionList, PriceLines } from "@/components/shared/description-list"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { countNights, formatDate, formatNpr, plural } from "@/lib/format"
-import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useReservation } from "../client/use-reservations"
 import { FolioTable } from "../components/folio-table"
 import { StatusActions } from "../components/status-actions"
 import { TakePaymentDialog } from "../components/take-payment-dialog"
+import { SOURCE_CHANNEL } from "../schema"
 
 export function ReservationPage({ propertyId, reservationId }: { propertyId: string; reservationId: string }) {
   const base = `/properties/${propertyId}`
   const { data: reservation } = useReservation(reservationId)
-  const { data: roomTypes = [] } = useSampleRoomTypes()
 
   if (reservation === undefined) return <PageSkeleton />
   if (reservation === null) notFound()
 
   const due = reservation.total - reservation.paid
-  const image =
-    roomTypes.find((type) => type.name === reservation.roomType)?.image ??
-    "/images/heritage.jpg"
+  const image = reservation.roomType.images[0]?.file.url ?? "/no-photo.svg"
 
   return (
     <Page>
@@ -45,11 +42,11 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
         back={{ href: `${base}/reservations`, label: "Reservations" }}
         title={
           <>
-            {reservation.guest}
+            {reservation.guest.name}
             <StatusBadge status={reservation.status} />
           </>
         }
-        description={`${reservation.id}, ${reservation.phone}, ${reservation.country}.`}
+        description={`${reservation.id}, ${reservation.guest.phone}, ${reservation.guest.nationality}.`}
       >
         <DemoButton>
           <PrinterIcon />
@@ -61,7 +58,7 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
       <Card className="grid gap-0 py-0 lg:grid-cols-[260px_minmax(0,1fr)]">
         <Image
           src={image}
-          alt={reservation.roomType}
+          alt={reservation.roomType.name}
           width={520}
           height={400}
           className="h-44 w-full object-cover lg:h-full"
@@ -79,10 +76,10 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
                   ? `${plural(reservation.adults, "adult")}, ${reservation.children} children`
                   : plural(reservation.adults, "adult"),
               ],
-              ["Room", reservation.room ?? "Not assigned"],
-              ["Room type", reservation.roomType],
-              ["Rate plan", "Room only"],
-              ["Source", <ChannelLabel key="source" channel={reservation.channel} />],
+              ["Room", reservation.room.number],
+              ["Room type", reservation.roomType.name],
+              ["Rate plan", reservation.ratePlanName ?? "Room price"],
+              ["Source", <ChannelLabel key="source" channel={SOURCE_CHANNEL[reservation.source]} />],
             ]}
           />
           <div className="flex flex-wrap gap-2">
@@ -94,13 +91,16 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
               Message
             </Link>
             <Link
-              href={`${base}/guests/${reservation.guest.toLowerCase().replaceAll(" ", "-")}`}
+              href={`${base}/guests/${reservation.guestId}`}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <UserIcon />
               Guest profile
             </Link>
           </div>
+          {reservation.note && (
+            <p className="text-sm text-muted-foreground">{reservation.note}</p>
+          )}
         </div>
       </Card>
 
@@ -131,7 +131,7 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
             {due > 0 && reservation.status !== "Cancelled" && (
               <TakePaymentDialog
                 reservationId={reservation.id}
-                guest={reservation.guest}
+                guest={reservation.guest.name}
                 due={due}
               />
             )}

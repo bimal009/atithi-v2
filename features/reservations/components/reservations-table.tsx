@@ -14,15 +14,14 @@ import { TableEmpty } from "@/components/shared/table-empty"
 import { TwoLine } from "@/components/shared/two-line"
 import { countNights, formatDate, formatNumber, plural } from "@/lib/format"
 
-import type { getReservations } from "../api/reservations"
-
-type Rows = Awaited<ReturnType<typeof getReservations>>["items"]
+import type { ReservationRow } from "../api/reservations"
+import { SOURCE_CHANNEL } from "../schema"
 
 export function ReservationsTable({
   reservations,
   showProperty,
 }: {
-  reservations: Rows
+  reservations: ReservationRow[]
   showProperty?: boolean
 }) {
   return (
@@ -49,7 +48,7 @@ export function ReservationsTable({
                     href={`/properties/${item.propertyId}/reservations/${item.id}`}
                     className="hover:underline"
                   >
-                    {item.guest}
+                    {item.guest.name}
                   </Link>
                 }
                 description={item.id}
@@ -71,12 +70,12 @@ export function ReservationsTable({
             </TableCell>
             <TableCell>
               <TwoLine
-                title={item.room ? `Room ${item.room}` : "Not assigned"}
-                description={item.roomType}
+                title={`Room ${item.room.number}`}
+                description={item.roomType.name}
               />
             </TableCell>
             <TableCell>
-              <ChannelLabel channel={item.channel} />
+              <ChannelLabel channel={SOURCE_CHANNEL[item.source]} />
             </TableCell>
             <TableCell>
               <StatusBadge status={item.status} />

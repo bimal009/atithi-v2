@@ -1,0 +1,254 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "60f8d178-0647-4643-8062-2af2f3d6a801",
+  "prevIds": [
+    "3304ae39-02e0-48fe-942e-e7f34d57e23a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "guest_note"
+      ],
+      "writes": [
+        "s|tbl|public.guest_note",
+        "n|tbl|public.guest_note",
+        "e|tbl|public.guest_note",
+        "n|rel|public.guest_note",
+        "n|type|public.guest_note",
+        "n|rel|public.guest_note_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "guest",
+        "vip"
+      ],
+      "writes": [
+        "s|col|public.guest.vip",
+        "n|col|public.guest.vip",
+        "e|col|public.guest.vip"
+      ],
+      "reads": [
+        "n|tbl|public.guest",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "guest_note",
+        "guestNote_guestId_idx"
+      ],
+      "writes": [
+        "s|idx|public.guestNote_guestId_idx",
+        "n|idx|public.guestNote_guestId_idx",
+        "e|idx|public.guestNote_guestId_idx",
+        "n|rel|public.guestNote_guestId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.guest_note",
+        "n|sch|public",
+        "n|col|public.guest_note.guest_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "guest_note"
+      ],
+      "writes": [
+        "s|fk|public.guest_note.guest_note_guest_id_guest_id_fkey",
+        "n|fk|public.guest_note.guest_note_guest_id_guest_id_fkey",
+        "e|fk|public.guest_note.guest_note_guest_id_guest_id_fkey",
+        "n|con|public.guest_note.guest_note_guest_id_guest_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.guest_note",
+        "n|sch|public",
+        "n|tbl|public.guest",
+        "n|sch|public",
+        "n|col|public.guest_note.guest_id",
+        "n|col|public.guest.id",
+        "e|uniqueness|public.guest.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "guest_note",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest",
+        "name": "vip",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "guest_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "author",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "guestNote_guestId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "guest_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "guest_note_guest_id_guest_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "guest_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "guest",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "guest_note",
+        "name": "guest_note_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

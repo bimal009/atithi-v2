@@ -2,6 +2,9 @@ export const TODAY = "2026-12-23";
 
 export const PAGE_SIZE = 10;
 
+export const SERVICE_CHARGE_RATE = 0.1;
+export const VAT_RATE = 0.13;
+
 export const CHANNELS = {
   direct: { name: "Direct website", icon: null },
   whatsapp: { name: "WhatsApp", icon: "/brands/whatsapp.svg" },

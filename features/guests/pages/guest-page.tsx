@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -21,15 +22,21 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { formatDate, formatNpr, formatNumber } from "@/lib/format"
 
-import { useGuest } from "../client/use-guests"
+import { SOURCE_CHANNEL } from "@/features/reservations/schema"
+
+import { guestSummary } from "../api/guests"
+import { useGuest, useSetGuestVip } from "../client/use-guests"
 import { GuestNotes } from "../components/guest-notes"
 
 export function GuestPage({ propertyId, guestId }: { propertyId: string; guestId: string }) {
   const base = `/properties/${propertyId}`
   const { data: guest } = useGuest(guestId)
+  const setVip = useSetGuestVip(guestId)
 
   if (guest === undefined) return <PageSkeleton />
   if (guest === null) notFound()
+
+  const summary = guestSummary(guest)
 
   return (
     <Page>
@@ -38,26 +45,35 @@ export function GuestPage({ propertyId, guestId }: { propertyId: string; guestId
         title={
           <>
             {guest.name}
-            <Badge variant={guest.group === "VIP" ? "accent" : "secondary"}>{guest.group}</Badge>
+            <Badge variant={summary.group === "VIP" ? "accent" : "secondary"}>{summary.group}</Badge>
           </>
         }
-      />
+      >
+        <Button
+          variant="outline"
+          disabled={setVip.isPending}
+          onClick={() => setVip.mutate(!guest.vip)}
+        >
+          {guest.vip ? "Remove VIP" : "Mark as VIP"}
+        </Button>
+      </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
         <SectionCard title="Contact">
           <DescriptionList
             items={[
               ["Mobile", guest.phone],
-              ["From", guest.country],
-              ["Latest stay", guest.stays ? formatDate(guest.lastStay, "d MMMM yyyy") : "None yet"],
+              ["Email", guest.email || "Not given"],
+              ["From", guest.nationality],
+              ["Latest stay", summary.lastStay ? formatDate(summary.lastStay, "d MMMM yyyy") : "None yet"],
             ]}
           />
         </SectionCard>
         <div className="flex min-w-0 flex-col gap-5">
           <StatsCard
             items={[
-              { label: "Stays", value: guest.stays },
-              { label: "Nights", value: guest.nights },
-              { label: "Spent", value: formatNpr(guest.spent) },
+              { label: "Stays", value: summary.stays },
+              { label: "Nights", value: summary.nights },
+              { label: "Paid", value: formatNpr(summary.spent) },
             ]}
           />
           <SectionCard title="Bookings" flush>
@@ -83,9 +99,11 @@ export function GuestPage({ propertyId, guestId }: { propertyId: string; guestId
                     <TableCell>
                       {formatDate(item.checkIn)} to {formatDate(item.checkOut, "d MMM yyyy")}
                     </TableCell>
-                    <TableCell>{item.roomType}</TableCell>
                     <TableCell>
-                      <ChannelLabel channel={item.channel} />
+                      Room {item.room.number}, {item.roomType.name}
+                    </TableCell>
+                    <TableCell>
+                      <ChannelLabel channel={SOURCE_CHANNEL[item.source]} />
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={item.status} />

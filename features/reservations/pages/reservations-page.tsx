@@ -31,7 +31,7 @@ export function ReservationsPage({ propertyId }: { propertyId: string }) {
         <ExportButton
           file="reservations"
           label="Export page"
-          rows={data.items.map((item) => ({ Booking: item.id, Guest: item.guest, "Check-in": item.checkIn, "Check-out": item.checkOut, Status: item.status, "Total NPR": item.total, "Paid NPR": item.paid }))}
+          rows={data.items.map((item) => ({ Booking: item.id, Guest: item.guest.name, "Check-in": item.checkIn, "Check-out": item.checkOut, Status: item.status, "Total NPR": item.total, "Paid NPR": item.paid }))}
         />
         <Link href={`${base}/reservations/new`} className={buttonVariants()}>
           <PlusIcon />

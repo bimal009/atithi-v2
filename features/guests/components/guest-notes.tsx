@@ -11,14 +11,14 @@ import { TextareaField } from "@/components/shared/form-fields"
 import { formatDate } from "@/lib/format"
 
 import { useAddGuestNote } from "../client/use-guests"
-import { noteFormSchema, type GuestNote } from "../schema"
+import { noteFormSchema } from "../schema"
 
 export function GuestNotes({
   guestId,
   notes,
 }: {
   guestId: string
-  notes: GuestNote[]
+  notes: { id: string; author: string; createdAt: string; text: string }[]
 }) {
   const addNote = useAddGuestNote(guestId)
   const form = useForm({
@@ -26,8 +26,8 @@ export function GuestNotes({
     defaultValues: { text: "" },
   })
 
-  const onSubmit = form.handleSubmit(({ text }) =>
-    addNote.mutate(text, { onSuccess: () => form.reset() })
+  const onSubmit = form.handleSubmit((values) =>
+    addNote.mutate(values, { onSuccess: () => form.reset() })
   )
 
   return (
@@ -35,7 +35,7 @@ export function GuestNotes({
       {notes.map((note) => (
         <div key={note.id}>
           <p className="text-xs text-muted-foreground">
-            {note.author}, {formatDate(note.date)}
+            {note.author}, {formatDate(note.createdAt)}
           </p>
           <p>{note.text}</p>
         </div>

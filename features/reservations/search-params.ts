@@ -1,5 +1,7 @@
 import { parseAsInteger, parseAsString, parseAsStringLiteral } from "nuqs"
 
+import { todayDate } from "@/lib/format"
+
 export const reservationTabs = [
   "All",
   "Arriving today",
@@ -18,6 +20,6 @@ export const reservationParams = {
 }
 
 export const calendarParams = {
-  from: parseAsString.withDefault("2026-12-21"),
+  from: parseAsString.withDefault(todayDate()),
   type: parseAsString.withDefault("All"),
 }

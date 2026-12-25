@@ -23,18 +23,21 @@ import { UserAvatar } from "@/components/shared/user-avatar"
 import { PAGE_SIZE } from "@/lib/constants"
 import { formatDate, formatNumber } from "@/lib/format"
 
+import { guestSummary } from "../api/guests"
 import { useGuests } from "../client/use-guests"
 import { AddGuestDialog } from "../components/add-guest-dialog"
+import { guestGroups } from "../schema"
 import { guestParams } from "../search-params"
 
 export function GuestsPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(guestParams)
-  const { data: guests } = useGuests()
+  const { data: guests } = useGuests(propertyId)
 
   if (!guests) return <PageSkeleton />
 
-  const matches = guests.filter(
+  const rows = guests.map((guest) => ({ ...guest, ...guestSummary(guest) }))
+  const matches = rows.filter(
     (guest) =>
       `${guest.name} ${guest.phone}`.toLowerCase().includes(params.q.toLowerCase()) &&
       (params.group === "All" || guest.group === params.group)
@@ -50,7 +53,7 @@ export function GuestsPage({ propertyId }: { propertyId: string }) {
           <UploadIcon />
           Import
         </DemoButton>
-        <AddGuestDialog />
+        <AddGuestDialog propertyId={propertyId} />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput placeholder="Name or phone" value={params.q} onChange={(q) => setParams({ q, page: 1 })} />
@@ -58,7 +61,7 @@ export function GuestsPage({ propertyId }: { propertyId: string }) {
           label="Group"
           value={params.group}
           onChange={(group) => setParams({ group, page: 1 })}
-          options={["All", "VIP", "Returning", "New"]}
+          options={["All", ...guestGroups]}
         />
       </div>
       <Card className="gap-0 py-0">
@@ -92,9 +95,9 @@ export function GuestsPage({ propertyId }: { propertyId: string }) {
                     </div>
                   </TableCell>
                   <TableCell>{guest.phone}</TableCell>
-                  <TableCell>{guest.country}</TableCell>
+                  <TableCell>{guest.nationality}</TableCell>
                   <TableCell className="text-right">{guest.stays}</TableCell>
-                  <TableCell>{guest.stays ? formatDate(guest.lastStay, "d MMM yyyy") : "-"}</TableCell>
+                  <TableCell>{guest.lastStay ? formatDate(guest.lastStay, "d MMM yyyy") : "-"}</TableCell>
                   <TableCell className="text-right">{formatNumber(guest.spent)}</TableCell>
                 </TableRow>
               ))}

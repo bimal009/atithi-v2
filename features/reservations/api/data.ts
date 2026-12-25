@@ -3,7 +3,7 @@ import { countNights } from "@/lib/format"
 import { rooms } from "@/features/room/api/data"
 import { roomTypes } from "@/features/room-type/api/data"
 
-import type { Reservation, ReservationStatus } from "../schema"
+import type { SampleReservation, ReservationStatus } from "../schema"
 
 const SERVICE_AND_VAT = 1.1 * 1.13
 
@@ -26,7 +26,7 @@ function stay(
   country = "Kathmandu, Nepal",
   adults = 2,
   children = 0
-): Reservation {
+): SampleReservation {
   const type = typeOf(room)
   const total = stayTotal(type.rate, checkIn, checkOut)
   return {
@@ -116,7 +116,7 @@ const other = (
   channel: Channel,
   status: ReservationStatus,
   total: number
-): Reservation => ({
+): SampleReservation => ({
   id: `HA-${id}`,
   propertyId,
   guest,
@@ -134,7 +134,7 @@ const other = (
   paid: 0,
 })
 
-export const reservations: Reservation[] = [
+export const reservations: SampleReservation[] = [
   ...named,
   ...inHouse,
   other(24826, "thamel-courtyard", "Arjun Basnet", "Courtyard Double", 204, "2026-12-23", "2026-12-25", "direct", "Checked in", 18595),

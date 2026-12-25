@@ -6,12 +6,14 @@ import { errorHandler, notFoundHandler } from "@/lib/errors";
 
 import { authRoutes } from "./auth";
 import { floorRoutes } from "./floor";
+import { guestRoutes } from "./guest";
 import { imageRoutes } from "./image";
 import { organizationRoutes } from "./organization";
 import { priceRoutes } from "./price";
 import { propertyRoutes } from "./property";
 import { roomRoutes } from "./room";
 import { ratePlanRoutes } from "./rate-plan";
+import { reservationRoutes } from "./reservation";
 import { roomTypeRoutes } from "./room-type";
 import { venueRoutes } from "./venue";
 
@@ -32,7 +34,9 @@ const routes = app
   .route("/floor", floorRoutes)
   .route("/venue", venueRoutes)
   .route("/rate-plan", ratePlanRoutes)
-  .route("/price", priceRoutes);
+  .route("/price", priceRoutes)
+  .route("/reservation", reservationRoutes)
+  .route("/guest", guestRoutes);
 
 export type AppType = typeof routes;
 

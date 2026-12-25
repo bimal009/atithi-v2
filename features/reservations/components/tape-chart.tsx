@@ -4,13 +4,13 @@ import { WrenchIcon } from "lucide-react"
 
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { ChannelIcon } from "@/components/shared/channel-label"
-import { TODAY } from "@/lib/constants"
-import { formatDate } from "@/lib/format"
+import { formatDate, todayDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { SampleRoomRow } from "@/features/room/api/sample"
-import type { SampleRoomType } from "@/features/room-type/schema"
+import type { Room } from "@/features/room/api/room"
+import type { RoomType } from "@/features/room-type/api/room-type"
 
-import type { Reservation } from "../schema"
+import type { ReservationRow } from "../api/reservations"
+import { SOURCE_CHANNEL } from "../schema"
 
 const DAYS = 14
 
@@ -31,9 +31,9 @@ export function TapeChart({
   base,
 }: {
   from: string
-  roomTypes: SampleRoomType[]
-  rooms: SampleRoomRow[]
-  reservations: Reservation[]
+  roomTypes: RoomType[]
+  rooms: Room[]
+  reservations: ReservationRow[]
   base: string
 }) {
   const start = parseISO(from)
@@ -60,7 +60,7 @@ export function TapeChart({
             </div>
             <div className="grid grid-cols-14">
               {days.map((day) => {
-                const isToday = format(day, "yyyy-MM-dd") === TODAY
+                const isToday = format(day, "yyyy-MM-dd") === todayDate()
                 return (
                   <div
                     key={day.toISOString()}
@@ -90,14 +90,14 @@ export function TapeChart({
               <div className="flex h-10 items-center gap-2 border-b bg-muted px-4 text-sm">
                 <span className="font-semibold">{type.name}</span>
                 <span className="text-muted-foreground tabular-nums">
-                  {type.numbers.length} rooms
+                  {rooms.filter((room) => room.roomTypeId === type.id).length} rooms
                 </span>
               </div>
               {rooms
                 .filter((room) => room.roomTypeId === type.id)
                 .map((room) => (
                   <div
-                    key={room.number}
+                    key={room.id}
                     className="grid grid-cols-[112px_minmax(0,1fr)] border-b"
                   >
                     <div className="flex h-12 items-center px-4 text-base font-semibold tabular-nums">
@@ -115,26 +115,26 @@ export function TapeChart({
                           href={`${base}/maintenance`}
                           className={barStyles["Out of order"]}
                           title={`${room.note}, until ${formatDate(room.until)}`}
-                          {...position("2026-12-22", room.until)}
+                          {...position(from, room.until)}
                         >
                           <WrenchIcon className="size-3.5 shrink-0" />
                           {room.note}
                         </Bar>
                       )}
                       {reservations
-                        .filter((item) => item.room === room.number)
+                        .filter((item) => item.roomId === room.id)
                         .map((item) => (
                           <Bar
                             key={item.id}
                             href={`${base}/reservations/${item.id}`}
                             className={barStyles[item.status]}
-                            title={`${item.guest}, ${formatDate(item.checkIn)} to ${formatDate(item.checkOut)}`}
+                            title={`${item.guest.name}, ${formatDate(item.checkIn)} to ${formatDate(item.checkOut)}`}
                             {...position(item.checkIn, item.checkOut)}
                           >
                             <span className="shrink-0 rounded-full bg-white p-0.5">
-                              <ChannelIcon channel={item.channel} size={12} />
+                              <ChannelIcon channel={SOURCE_CHANNEL[item.source]} size={12} />
                             </span>
-                            {item.guest}
+                            {item.guest.name}
                           </Bar>
                         ))}
                     </div>

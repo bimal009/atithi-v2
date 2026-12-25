@@ -1,64 +1,64 @@
+import type { InferResponseType } from "hono/client"
 import type { inferParserType } from "nuqs"
 
-import { CHANNELS, PAGE_SIZE, TODAY, type Channel } from "@/lib/constants"
-import { delay } from "@/lib/delay"
-import { getProperties } from "@/features/properties/api/properties"
-import { roomTypes } from "@/features/room-type/api/data"
+import { api } from "@/lib/api/client"
+import { CHANNELS, PAGE_SIZE } from "@/lib/constants"
+import { todayDate } from "@/lib/format"
 
-import type { Reservation, ReservationFormValues, ReservationStatus } from "../schema"
+import {
+  SOURCE_CHANNEL,
+  type PaymentValues,
+  type ReservationFormValues,
+  type ReservationStatus,
+} from "../schema"
 import type { reservationParams, reservationTabs } from "../search-params"
-import { reservations, stayTotal } from "./data"
+
+export type ReservationRow = Extract<
+  InferResponseType<typeof api.reservation.$get>,
+  { success: true }
+>["data"][number]
+
+export type ReservationDetail = Extract<
+  InferResponseType<(typeof api.reservation)[":reservationId"]["$get"]>,
+  { success: true }
+>["data"]
 
 export type ReservationFilters = inferParserType<typeof reservationParams>
 type Tab = (typeof reservationTabs)[number]
 
-// Only Himalayan Retreat has full sample data, so every property shows it for now.
-const forProperty = () =>
-  reservations.filter((item) => item.propertyId === "himalayan-retreat")
-
-const inTab = (item: Reservation, tab: Tab) => {
-  if (tab === "Arriving today")
-    return item.checkIn === TODAY && item.status !== "Checked in"
+const inTab = (item: ReservationRow, tab: Tab) => {
+  if (tab === "Arriving today") return item.checkIn === todayDate() && item.status === "Confirmed"
   if (tab === "In house") return item.status === "Checked in"
   if (tab === "Pending" || tab === "Cancelled") return item.status === tab
   return true
 }
 
-const paymentOf = (item: Reservation) =>
+const paymentOf = (item: ReservationRow) =>
   item.paid >= item.total ? "Paid" : item.paid > 0 ? "Partial" : "Unpaid"
 
-export async function getReservations(
-  propertyId: string | null,
-  filters: ReservationFilters
-) {
-  const properties = await getProperties()
-  const all = propertyId ? forProperty() : reservations
-  const q = filters.q.toLowerCase()
+// Without a property it returns the bookings of every property.
+export async function getAllReservations(propertyId: string | null) {
+  const res = await api.reservation.$get({ query: { propertyId: propertyId ?? undefined } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
 
-  const matches = all
-    .flatMap((item) => {
-      const property = properties.find(
-        (property) => property.id === (propertyId ?? item.propertyId)
-      )
-      return property ? [{ ...item, property }] : []
-    })
-    .filter(
-      (item) =>
-        `${item.guest} ${item.id} ${item.phone}`.toLowerCase().includes(q) &&
-        (filters.source === "All" ||
-          CHANNELS[item.channel].name === filters.source) &&
-        (filters.payment === "All" || paymentOf(item) === filters.payment) &&
-        (filters.property === "All" || item.property.name === filters.property)
-    )
+export async function getReservations(propertyId: string | null, filters: ReservationFilters) {
+  const q = filters.q.toLowerCase()
+  const matches = (await getAllReservations(propertyId)).filter(
+    (item) =>
+      `${item.guest.name} ${item.id} ${item.guest.phone}`.toLowerCase().includes(q) &&
+      (filters.source === "All" || CHANNELS[SOURCE_CHANNEL[item.source]].name === filters.source) &&
+      (filters.payment === "All" || paymentOf(item) === filters.payment) &&
+      (filters.property === "All" || item.property.name === filters.property)
+  )
 
   const inCurrentTab = matches.filter((item) => inTab(item, filters.tab))
   const count = (tab: Tab) => matches.filter((item) => inTab(item, tab)).length
 
   return {
-    items: inCurrentTab.slice(
-      (filters.page - 1) * PAGE_SIZE,
-      filters.page * PAGE_SIZE
-    ),
+    items: inCurrentTab.slice((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE),
     total: inCurrentTab.length,
     counts: {
       All: matches.length,
@@ -70,56 +70,46 @@ export async function getReservations(
   }
 }
 
-export const getAllReservations = (propertyId: string) =>
-  delay(propertyId ? [...forProperty()] : [])
-
-export function getReservation(reservationId: string) {
-  const reservation = reservations.find((item) => item.id === reservationId)
-  return delay(reservation ? { ...reservation } : null)
+export async function getReservation(reservationId: string) {
+  const res = await api.reservation[":reservationId"].$get({ param: { reservationId } })
+  if (res.status === 404) return null
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
-const SOURCE_CHANNEL: Record<ReservationFormValues["source"], Channel> = {
-  Phone: "direct",
-  "Walk-in": "direct",
-  WhatsApp: "whatsapp",
-  Messenger: "messenger",
-  Instagram: "instagram",
+export async function getFreeRooms(propertyId: string, checkIn: string, checkOut: string) {
+  const res = await api.reservation["free-rooms"].$get({
+    query: { propertyId, checkIn, checkOut },
+  })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
-export function createReservation(values: ReservationFormValues) {
-  const type = roomTypes.find((item) => item.id === values.roomTypeId)!
-  const reservation: Reservation = {
-    id: `HA-${24856 + reservations.length}`,
-    propertyId: "himalayan-retreat",
-    guest: values.guest,
-    phone: values.phone,
-    country: values.nationality,
-    adults: values.adults,
-    children: values.children,
-    roomType: type.name,
-    room: null,
-    checkIn: values.checkIn,
-    checkOut: values.checkOut,
-    channel: SOURCE_CHANNEL[values.source],
-    status: "Confirmed",
-    total: stayTotal(type.rate, values.checkIn, values.checkOut),
-    paid: 0,
-  }
-  reservations.unshift(reservation)
-  return delay(reservation)
+export async function createReservation(propertyId: string, values: ReservationFormValues) {
+  const res = await api.reservation.$post({ query: { propertyId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
-export function updateReservationStatus(
-  reservationId: string,
-  status: ReservationStatus
-) {
-  const reservation = reservations.find((item) => item.id === reservationId)!
-  reservation.status = status
-  return delay(reservation)
+export async function updateReservationStatus(reservationId: string, status: ReservationStatus) {
+  const res = await api.reservation[":reservationId"].status.$patch({
+    param: { reservationId },
+    json: { status },
+  })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }
 
-export function takePayment(reservationId: string, amount: number) {
-  const reservation = reservations.find((item) => item.id === reservationId)!
-  reservation.paid += amount
-  return delay(reservation)
+export async function takePayment(reservationId: string, values: PaymentValues) {
+  const res = await api.reservation[":reservationId"].payment.$post({
+    param: { reservationId },
+    json: values,
+  })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }

@@ -10,6 +10,7 @@ export const reservationStatuses = [
   "Cancelled",
 ] as const
 
+// The shape of the sample data that guests, search and rooms still use.
 export const reservationSchema = z.object({
   id: z.string(),
   propertyId: z.string(),
@@ -28,13 +29,24 @@ export const reservationSchema = z.object({
   paid: z.number(),
 })
 
-export type Reservation = z.infer<typeof reservationSchema>
-export type ReservationStatus = Reservation["status"]
+export type SampleReservation = z.infer<typeof reservationSchema>
+export type ReservationStatus = SampleReservation["status"]
+
+export const activeStatuses: ReservationStatus[] = ["Pending", "Confirmed", "Checked in"]
 
 export const nationalities = ["Nepali", "Indian", "British", "French", "Other"] as const
 export const bookingSources = ["Phone", "Walk-in", "WhatsApp", "Messenger", "Instagram"] as const
-export const depositOptions = ["Cash at desk", "No deposit"] as const
-export const ratePlanNames = ["Room only", "Bed and breakfast", "Non-refundable"] as const
+export const paymentMethods = ["Cash", "eSewa", "Khalti", "Fonepay", "Card"] as const
+
+export const SOURCE_CHANNEL: Record<(typeof bookingSources)[number], Channel> = {
+  Phone: "direct",
+  "Walk-in": "direct",
+  WhatsApp: "whatsapp",
+  Messenger: "messenger",
+  Instagram: "instagram",
+}
+
+export const NO_PLAN = "room-only"
 
 export const reservationFormSchema = z
   .object({
@@ -43,17 +55,15 @@ export const reservationFormSchema = z
     adults: z.number("Enter a number").int().min(1, "At least 1 adult"),
     children: z.number("Enter a number").int().min(0),
     roomTypeId: z.string().min(1, "Choose a room"),
-    ratePlan: z.enum(ratePlanNames),
+    ratePlanId: z.string(),
     guest: z.string().min(2, "Enter the guest name"),
     phone: z
       .string()
       .regex(/^\+?[\d\s-]{10,20}$/, "Enter a full mobile number with the country code"),
     email: z.union([z.literal(""), z.email("Enter a valid email")]),
     nationality: z.enum(nationalities),
-    note: z.string(),
+    note: z.string().max(300, "Keep it under 300 characters"),
     source: z.enum(bookingSources),
-    deposit: z.enum(depositOptions),
-    sendConfirmation: z.boolean(),
   })
   .refine((values) => values.checkOut > values.checkIn, {
     path: ["checkOut"],
@@ -61,3 +71,12 @@ export const reservationFormSchema = z
   })
 
 export type ReservationFormValues = z.infer<typeof reservationFormSchema>
+
+export const statusChangeSchema = z.object({ status: z.enum(reservationStatuses) })
+
+export const paymentSchema = z.object({
+  amount: z.number("Enter an amount").int("Whole rupees only").positive("Enter an amount"),
+  method: z.enum(paymentMethods),
+})
+
+export type PaymentValues = z.infer<typeof paymentSchema>

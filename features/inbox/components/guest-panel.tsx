@@ -39,8 +39,8 @@ export function GuestPanel({ propertyId, conversation }: { propertyId: string; c
               <PriceLines
                 items={[
                   ["Dates", `${formatDate(reservation.checkIn)} to ${formatDate(reservation.checkOut)}`],
-                  ["Room", reservation.room ?? "Not assigned"],
-                  ["Type", reservation.roomType],
+                  ["Room", reservation.room.number],
+                  ["Type", reservation.roomType.name],
                   ["Total", formatNpr(reservation.total)],
                 ]}
               />

@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import {
   UserPlusIcon,
   GlobeIcon,
+  MailIcon,
   PhoneIcon,
   UserIcon,
 } from "lucide-react"
@@ -22,17 +23,18 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/toast"
-import { InputField } from "@/components/shared/form-fields"
+import { InputField, SelectField } from "@/components/shared/form-fields"
+import { nationalities } from "@/features/reservations/schema"
 
 import { useCreateGuest } from "../client/use-guests"
 import { guestFormSchema, type GuestFormValues } from "../schema"
 
-export function AddGuestDialog() {
+export function AddGuestDialog({ propertyId }: { propertyId: string }) {
   const [open, setOpen] = useState(false)
-  const createGuest = useCreateGuest()
+  const createGuest = useCreateGuest(propertyId)
   const form = useForm<GuestFormValues>({
     resolver: zodResolver(guestFormSchema),
-    defaultValues: { name: "", phone: "+977 ", country: "Nepal" },
+    defaultValues: { name: "", phone: "+977 ", email: "", nationality: "Nepali" },
   })
 
   const onSubmit = form.handleSubmit((values) =>
@@ -61,7 +63,8 @@ export function AddGuestDialog() {
           </DialogHeader>
           <InputField control={form.control} name="name" icon={<UserIcon />} placeholder="Anisha Gurung" label="Full name" />
           <InputField control={form.control} name="phone" icon={<PhoneIcon />} placeholder="98XXXXXXXX" label="Mobile" type="tel" />
-          <InputField control={form.control} name="country" icon={<GlobeIcon />} placeholder="Nepal" label="From" />
+          <InputField control={form.control} name="email" icon={<MailIcon />} placeholder="guest@example.com" label="Email (optional)" type="email" />
+          <SelectField control={form.control} name="nationality" icon={<GlobeIcon />} placeholder="Choose a country" label="Nationality" options={nationalities} />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={createGuest.isPending}>

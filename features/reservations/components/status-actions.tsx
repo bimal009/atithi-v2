@@ -8,9 +8,10 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { formatNpr } from "@/lib/format"
 
 import { useUpdateReservationStatus } from "../client/use-reservations"
-import type { Reservation, ReservationStatus } from "../schema"
+import type { ReservationDetail } from "../api/reservations"
+import type { ReservationStatus } from "../schema"
 
-export function StatusActions({ reservation }: { reservation: Reservation }) {
+export function StatusActions({ reservation }: { reservation: ReservationDetail }) {
   const updateStatus = useUpdateReservationStatus(reservation.id)
   const due = reservation.total - reservation.paid
 
@@ -18,7 +19,7 @@ export function StatusActions({ reservation }: { reservation: Reservation }) {
     updateStatus.mutate(status, {
       onSuccess: () =>
         toast.add({
-          title: `${reservation.guest}: ${status.toLowerCase()}`,
+          title: `${reservation.guest.name}: ${status.toLowerCase()}`,
           type: "success",
         }),
     })
@@ -32,7 +33,7 @@ export function StatusActions({ reservation }: { reservation: Reservation }) {
         <ConfirmDialog
           variant="outline"
           title="Cancel this reservation?"
-          description={`${reservation.id}, ${reservation.guest}. The room goes back on sale on your website.`}
+          description={`${reservation.id}, ${reservation.guest.name}. The room is free to book again.`}
           cancel="Keep it"
           confirm="Cancel reservation"
           onConfirm={() => changeTo("Cancelled")}
@@ -51,11 +52,11 @@ export function StatusActions({ reservation }: { reservation: Reservation }) {
       )}
       {reservation.status === "Checked in" && (
         <ConfirmDialog
-          title={`Check out ${reservation.guest}?`}
+          title={`Check out ${reservation.guest.name}?`}
           description={
             due > 0
-              ? `There is still ${formatNpr(due)} to collect for room ${reservation.room}.`
-              : `Everything is paid for room ${reservation.room}.`
+              ? `There is still ${formatNpr(due)} to collect for room ${reservation.room.number}.`
+              : `Everything is paid for room ${reservation.room.number}.`
           }
           cancel="Not yet"
           confirm={due > 0 ? "Check out unpaid" : "Check out"}

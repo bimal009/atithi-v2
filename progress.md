@@ -24,19 +24,21 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Venues | List, add, edit, delete, up to 10 photos |
 | Rate plans | List, add, edit, delete, prices per room type |
 | Date prices | Set or clear a room type price for any dates, 14 day view |
+| Guests | List, search, add, profile with bookings and payments, VIP flag, staff notes |
+| Reservations | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking |
 
 ## UI only (dummy data)
 
-- Overview, dashboard, analytics, reports
-- Reservations, calendar, rooms to sell and closed dates
-- Guests, payments, invoices, billing and plans
+- Overview, dashboard (except the arrivals table), analytics, reports
+- Rooms to sell and closed dates
+- Payments, invoices, billing and plans
 - Housekeeping, maintenance, hall bookings
 - Inbox, automation, notifications, search
 - Website builder, integrations, settings
 - Staff, team members, activity log
 - Forgot and reset password
 
-The dashboard, calendar, reservations, availability and website screens still use sample rooms and room types.
+The dashboard, availability and website screens still use sample rooms and room types.
 
 ## Also done
 
@@ -52,12 +54,13 @@ The dashboard, calendar, reservations, availability and website screens still us
 
 ## Next (suggested)
 
-1. Reservations schema and API, so rooms can show guests
-2. Availability
-3. Guests
+1. Availability: closed dates and rooms to sell
+2. Automation: booking confirmation and thank-you SMS (later)
 
 ## Change log
 
+- 2026-12-26: Guests moved to the database: list, add, profile, VIP flag and notes. Import is still a demo button.
+- 2026-12-26: Reservations moved to the database: guest, reservation and payment tables, API and screens. Search no longer lists sample bookings.
 - 2026-12-26: Failed saves always show a message; bad dates in the URL no longer crash Prices and Calendar; booking forms default to today; date math uses date-fns.
 - 2026-12-26: Property pages read route params on the server inside Suspense and pass ids as props; removed `usePropertyPath`.
 - 2026-12-26: Date fields use the shadcn calendar picker; past dates are blocked from the real current day.
