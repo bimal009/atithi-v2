@@ -131,9 +131,8 @@ export function RoomTypeFormDialog({
       try {
         const { id } = await uploadImage.mutateAsync(file);
         setUploads((current) => [...current, { file, id }]);
-      } catch (error) {
+      } catch {
         setPhotos((current) => current.filter((item) => item !== file));
-        toast.add({ title: (error as Error).message, type: "error" });
       }
     }
     setUploading(false);
@@ -151,9 +150,6 @@ export function RoomTypeFormDialog({
       onSuccess: () => {
         toast.add({ title: `${values.name} saved`, type: "success" });
         onClose();
-      },
-      onError: (error: Error) => {
-        toast.add({ title: error.message, type: "error" });
       },
     };
     if (roomType) updateRoomType.mutate(data, options);

@@ -19,7 +19,6 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { PAGE_SIZE } from "@/lib/constants"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useFloors } from "@/features/floor/client/use-floor"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
@@ -31,8 +30,8 @@ import { RoomsTable } from "../components/rooms-table"
 import { roomStatuses } from "../schema"
 import { roomParams } from "../search-params"
 
-export function RoomsPage() {
-  const { base, propertyId } = usePropertyPath()
+export function RoomsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(roomParams)
   const { data: rooms } = useRooms(propertyId)
   const { data: roomTypes } = useRoomTypes(propertyId)

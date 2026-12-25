@@ -3,7 +3,6 @@
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
 
 import { useGoogleLogin } from "../client/use-auth"
 
@@ -17,7 +16,7 @@ export function GoogleButton({ verb, href }: { verb: string; href: string }) {
         size="lg"
         variant="outline"
         disabled={googleLogin.isPending}
-        onClick={() => googleLogin.mutate(href, { onError: (error) => toast.add({ title: error.message, type: "error" }) })}
+        onClick={() => googleLogin.mutate(href)}
       >
         <Image src="/brands/google.svg" alt="" width={18} height={18} unoptimized />
         {verb} with Google

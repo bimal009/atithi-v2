@@ -8,15 +8,14 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { toast } from "@/components/ui/toast"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { websiteTemplates } from "../api/website"
 import { useChangeTemplate, useWebsite } from "../client/use-website"
 import { TemplateThumbnail } from "../components/template-thumbnail"
 import { WebsiteTabs } from "../components/website-tabs"
 
-export function TemplatesPage() {
-  const { base } = usePropertyPath()
+export function TemplatesPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: website } = useWebsite()
   const changeTemplate = useChangeTemplate()
 
@@ -28,7 +27,7 @@ export function TemplatesPage() {
         title="Templates"
         description="Your text, photos and prices move with you when you switch."
       />
-      <WebsiteTabs />
+      <WebsiteTabs propertyId={propertyId} />
       <div className="grid gap-5 md:grid-cols-2">
         {websiteTemplates.map((template) => {
           const inUse = template.id === website.template

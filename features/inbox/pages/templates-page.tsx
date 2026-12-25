@@ -19,7 +19,7 @@ import { useTemplates } from "../client/use-inbox"
 import { InboxTabs } from "../components/inbox-tabs"
 import { TemplateForm } from "../components/template-form"
 
-export function TemplatesPage() {
+export function TemplatesPage({ propertyId }: { propertyId: string }) {
   const [templateId, setTemplateId] = useQueryState(
     "template",
     parseAsString.withDefault("arrival-details")
@@ -36,7 +36,7 @@ export function TemplatesPage() {
         title="Message templates"
         description="Longer messages with guest details filled in. Used by staff and by automation."
       />
-      <InboxTabs />
+      <InboxTabs propertyId={propertyId} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <Card className="py-0">
           <Table>

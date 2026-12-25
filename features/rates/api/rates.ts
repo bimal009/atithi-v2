@@ -53,5 +53,4 @@ export async function saveRoomPrices(values: PriceFormValues) {
   return body.data
 }
 
-// Sample data for the reservation form, until reservations get their own tables.
 export const getAvailability = () => delay({ ...availability })

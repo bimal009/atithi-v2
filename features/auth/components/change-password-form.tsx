@@ -24,7 +24,6 @@ export function ChangePasswordForm() {
         form.reset()
         toast.add({ title: "Password changed", description: "Other devices were logged out.", type: "success" })
       },
-      onError: (error) => toast.add({ title: error.message, type: "error" }),
     })
   )
 

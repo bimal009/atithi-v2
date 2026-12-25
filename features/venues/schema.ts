@@ -52,7 +52,7 @@ export const bookingFormSchema = z.object({
   customer: z.string().min(2, "Enter the customer name"),
   phone: z.string().regex(/^[\d-]{8,12}$/, "Enter a valid phone number"),
   occasion: z.enum(occasions, "Choose an occasion"),
-  date: z.string(),
+  date: z.iso.date("Choose a date"),
   slot: z.enum(slots, "Choose a time"),
   guests: z.number("Enter the guests").int().positive("Enter the guests"),
   advance: z.number("Enter the advance").min(0, "Enter the advance"),

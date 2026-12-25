@@ -15,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { useLogout } from "@/features/auth/client/use-auth"
 import { authClient } from "@/lib/auth"
@@ -33,7 +32,6 @@ export function UserMenu() {
         queryClient.clear()
         router.push("/login")
       },
-      onError: (error) => toast.add({ title: error.message, type: "error" }),
     })
 
   return (

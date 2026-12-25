@@ -2,18 +2,19 @@
 
 import { Page, PageHeader } from "@/components/layout/page"
 import { LinkTabs } from "@/components/shared/link-tabs"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 export function SettingsShell({
+  propertyId,
   title,
   description,
   children,
 }: {
+  propertyId: string
   title: string
   description: string
   children: React.ReactNode
 }) {
-  const { base } = usePropertyPath()
+  const base = `/properties/${propertyId}`
 
   return (
     <Page>

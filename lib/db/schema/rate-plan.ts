@@ -29,7 +29,6 @@ export const ratePlan = pgTable(
     active: boolean("active").notNull().default(true),
     mealPlan: text("meal_plan", { enum: mealPlans }).notNull().default("EP"),
 
-    // Added to the room price, then the discount is taken off.
     extraPrice: integer("extra_price").notNull().default(0),
     discountPercent: integer("discount_percent").notNull().default(0),
     taxIncluded: boolean("tax_included").notNull().default(false),

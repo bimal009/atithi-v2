@@ -1,14 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { addDays, format, parseISO } from "date-fns"
+import { addDays, format, isValid, parseISO } from "date-fns"
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react"
 import { useQueryStates } from "nuqs"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useSampleRooms } from "@/features/room/client/use-room"
 import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
@@ -18,9 +17,11 @@ import { calendarParams } from "../search-params"
 
 const legend = ["Checked in", "Confirmed", "Pending", "Checked out", "Out of order"] as const
 
-export function CalendarPage() {
-  const { propertyId, base } = usePropertyPath()
-  const [{ from, type }, setParams] = useQueryStates(calendarParams)
+export function CalendarPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
+  const [params, setParams] = useQueryStates(calendarParams)
+  const { type } = params
+  const from = isValid(parseISO(params.from)) ? params.from : calendarParams.from.defaultValue
   const { data: roomTypes } = useSampleRoomTypes()
   const { data: rooms } = useSampleRooms()
   const { data: reservations } = useAllReservations(propertyId)

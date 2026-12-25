@@ -18,15 +18,13 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useRooms } from "@/features/room/client/use-room";
 import { roomStatusStyles } from "@/features/room/components/room-map";
 import { roomStatuses } from "@/features/room/schema";
-import { usePropertyPath } from "@/hooks/use-property-path";
 import { cn } from "@/lib/utils";
 
 import type { Floor } from "../api/floor";
 import { useDeleteFloor, useFloors } from "../client/use-floor";
 import { FloorFormDialog } from "../components/floor-form-dialog";
 
-export function FloorsPage() {
-  const { propertyId } = usePropertyPath();
+export function FloorsPage({ propertyId }: { propertyId: string }) {
   const { data: floors } = useFloors(propertyId);
   const { data: rooms } = useRooms(propertyId);
   const deleteFloor = useDeleteFloor();

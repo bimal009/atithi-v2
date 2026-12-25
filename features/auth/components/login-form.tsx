@@ -7,7 +7,6 @@ import { LockIcon, MailIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import { CheckboxField, InputField } from "@/components/shared/form-fields";
 
 import { useLogin } from "../client/use-auth";
@@ -24,7 +23,6 @@ export function LoginForm() {
   const onSubmit = form.handleSubmit((values) =>
     login.mutate(values, {
       onSuccess: () => router.push("/overview"),
-      onError: (error) => toast.add({ title: error.message, type: "error" }),
     }),
   );
 

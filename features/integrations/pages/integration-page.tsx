@@ -1,20 +1,18 @@
 "use client"
 
-import { notFound, useParams } from "next/navigation"
+import { notFound } from "next/navigation"
 
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SimulatedNote } from "@/components/shared/simulated-note"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useIntegration } from "../client/use-integrations"
 import { EmailForm } from "../components/email-form"
 import { IntegrationIcon } from "../components/integration-icon"
 import { MessagingForm } from "../components/messaging-form"
 
-export function IntegrationPage() {
-  const { base } = usePropertyPath()
-  const { integrationId } = useParams<{ integrationId: string }>()
+export function IntegrationPage({ propertyId, integrationId }: { propertyId: string; integrationId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: integration } = useIntegration(integrationId)
 
   if (integration === undefined) return <PageSkeleton />

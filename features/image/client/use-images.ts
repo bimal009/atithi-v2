@@ -7,5 +7,5 @@ export function useUploadImage() {
 }
 
 export function useDeleteImage() {
-  return useMutation({ mutationFn: deleteImage });
+  return useMutation({ mutationFn: deleteImage, meta: { quiet: true } });
 }

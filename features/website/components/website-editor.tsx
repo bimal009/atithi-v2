@@ -18,7 +18,6 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import type { Property } from "@/features/properties/api/properties"
 import type { SampleRoomType } from "@/features/room-type/schema"
 
@@ -40,17 +39,19 @@ const SECTIONS = {
 const WIDTHS = { desktop: "max-w-5xl", tablet: "max-w-2xl", phone: "max-w-sm" }
 
 export function WebsiteEditor({
+  propertyId,
   content,
   domain,
   property,
   roomTypes,
 }: {
+  propertyId: string
   content: WebsiteFormValues
   domain: string
   property: Property
   roomTypes: SampleRoomType[]
 }) {
-  const { base } = usePropertyPath()
+  const base = `/properties/${propertyId}`
   const [{ section, device }, setParams] = useQueryStates({
     section: parseAsStringLiteral(siteSections).withDefault("hero"),
     device: parseAsStringLiteral(["desktop", "tablet", "phone"]).withDefault("desktop"),

@@ -1,3 +1,4 @@
+import { differenceInCalendarDays, parseISO } from "date-fns"
 import { z } from "zod"
 
 
@@ -57,7 +58,7 @@ export const priceFormSchema = z
     path: ["to"],
     message: "Must be the same day or later",
   })
-  .refine((values) => Date.parse(values.to) - Date.parse(values.from) <= 366 * 86_400_000, {
+  .refine((values) => differenceInCalendarDays(parseISO(values.to), parseISO(values.from)) <= 366, {
     path: ["to"],
     message: "Choose a year or less",
   })

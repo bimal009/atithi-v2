@@ -23,14 +23,13 @@ import {
 } from "@/components/ui/table"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { TwoLine } from "@/components/shared/two-line"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { formatDate, formatNpr, plural } from "@/lib/format"
 
 import { useVenueBookings, useVenues } from "../client/use-venues"
 import { venueTotal } from "../schema"
 
-export function VenueBookingsPage() {
-  const { propertyId, base } = usePropertyPath()
+export function VenueBookingsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: venues } = useVenues(propertyId)
   const { data: bookings } = useVenueBookings()
 

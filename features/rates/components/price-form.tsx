@@ -37,7 +37,6 @@ export function PriceForm({
   const submit = (values: PriceFormValues) =>
     save.mutate(values, {
       onSuccess: () => toast.add({ title: "Prices saved", type: "success" }),
-      onError: (error) => toast.add({ title: error.message, type: "error" }),
     })
 
   return (

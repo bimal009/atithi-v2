@@ -16,7 +16,6 @@ import { Card, CardContent } from "@/components/ui/card"
 import { toast } from "@/components/ui/toast"
 import { InputField, RadioField } from "@/components/shared/form-fields"
 import { SectionCard } from "@/components/shared/section-card"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useInviteStaff } from "../client/use-staff"
 import {
@@ -26,9 +25,9 @@ import {
   type InviteStaffValues,
 } from "../schema"
 
-export function InviteStaffForm() {
+export function InviteStaffForm({ propertyId }: { propertyId: string }) {
   const router = useRouter()
-  const { base } = usePropertyPath()
+  const base = `/properties/${propertyId}`
   const inviteStaff = useInviteStaff()
   const form = useForm<InviteStaffValues>({
     resolver: zodResolver(inviteStaffSchema),

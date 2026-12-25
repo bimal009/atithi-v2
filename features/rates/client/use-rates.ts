@@ -29,6 +29,7 @@ export function useDeleteRatePlan() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: deleteRatePlan,
+    meta: { quiet: true },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["rate-plans"] })
       queryClient.invalidateQueries({ queryKey: ["room-types"] })

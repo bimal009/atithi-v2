@@ -20,15 +20,14 @@ import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { formatDate, formatNpr, formatNumber } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { usePayments } from "../client/use-payments"
 import { RecordPaymentDialog } from "../components/record-payment-dialog"
 import { paymentMethods, paymentStatuses } from "../schema"
 import { paymentParams } from "../search-params"
 
-export function PaymentsPage() {
-  const { base } = usePropertyPath()
+export function PaymentsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(paymentParams)
   const { data } = usePayments()
 

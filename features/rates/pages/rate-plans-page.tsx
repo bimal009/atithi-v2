@@ -26,15 +26,13 @@ import { Page, PageHeader } from "@/components/layout/page"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { formatNumber } from "@/lib/format"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useDeleteRatePlan, useRatePlans } from "../client/use-rates"
 import { mealPlanLabels, RatePlanFormDialog } from "../components/rate-plan-form-dialog"
 
-export function RatePlansPage() {
-  const { propertyId } = usePropertyPath()
+export function RatePlansPage({ propertyId }: { propertyId: string }) {
   const { data: plans } = useRatePlans(propertyId)
   const { data: roomTypes } = useRoomTypes(propertyId)
   const deletePlan = useDeleteRatePlan()

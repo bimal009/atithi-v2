@@ -22,14 +22,13 @@ import { TablePagination } from "@/components/shared/table-pagination"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { PAGE_SIZE } from "@/lib/constants"
 import { formatDate, formatNumber } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useGuests } from "../client/use-guests"
 import { AddGuestDialog } from "../components/add-guest-dialog"
 import { guestParams } from "../search-params"
 
-export function GuestsPage() {
-  const { base } = usePropertyPath()
+export function GuestsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(guestParams)
   const { data: guests } = useGuests()
 

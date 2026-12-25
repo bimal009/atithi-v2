@@ -1,12 +1,11 @@
 "use client"
 
 import { Page, PageHeader } from "@/components/layout/page"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { InviteStaffForm } from "../components/invite-staff-form"
 
-export function InviteStaffPage() {
-  const { base } = usePropertyPath()
+export function InviteStaffPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
 
   return (
     <Page>
@@ -15,7 +14,7 @@ export function InviteStaffPage() {
         title="Invite staff"
         description="We email them a link. They set their own password and never see yours."
       />
-      <InviteStaffForm />
+      <InviteStaffForm propertyId={propertyId} />
     </Page>
   )
 }

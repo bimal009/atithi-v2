@@ -15,12 +15,11 @@ import {
 } from "@/components/ui/table"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useAutomations } from "../client/use-automation"
 
-export function AutomationsPage() {
-  const { base } = usePropertyPath()
+export function AutomationsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: automations } = useAutomations()
 
   if (!automations) return <PageSkeleton />

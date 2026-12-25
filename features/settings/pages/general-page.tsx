@@ -7,13 +7,13 @@ import { ArchiveProperty } from "../components/archive-property"
 import { GeneralForm } from "../components/general-form"
 import { SettingsShell } from "../components/settings-shell"
 
-export function GeneralPage() {
+export function GeneralPage({ propertyId }: { propertyId: string }) {
   const { data: settings } = useSettings()
 
   if (!settings) return <PageSkeleton />
 
   return (
-    <SettingsShell
+    <SettingsShell propertyId={propertyId}
       title="General settings"
       description="Changes appear on your website and invoices."
     >

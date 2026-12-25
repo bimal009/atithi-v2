@@ -1,10 +1,9 @@
 "use client"
 
 import { LinkTabs } from "@/components/shared/link-tabs"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
-export function WebsiteTabs() {
-  const { base } = usePropertyPath()
+export function WebsiteTabs({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   return (
     <LinkTabs
       items={[

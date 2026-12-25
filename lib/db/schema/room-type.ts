@@ -72,7 +72,6 @@ export const roomTypeImage = pgTable(
   ],
 );
 
-// A price for one date that replaces the room type's rate.
 export const roomTypePrice = pgTable(
   "room_type_price",
   {

@@ -9,15 +9,14 @@ import { buttonVariants } from "@/components/ui/button"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { ExportButton } from "@/components/shared/export-button"
 import { TablePagination } from "@/components/shared/table-pagination"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useReservations } from "../client/use-reservations"
 import { ReservationFilters, ReservationTabs } from "../components/reservation-filters"
 import { ReservationsTable } from "../components/reservations-table"
 import { reservationParams } from "../search-params"
 
-export function ReservationsPage() {
-  const { propertyId, base } = usePropertyPath()
+export function ReservationsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [filters, setFilters] = useQueryStates(reservationParams)
   const { data } = useReservations(propertyId, filters)
 

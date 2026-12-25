@@ -17,14 +17,13 @@ import { Separator } from "@/components/ui/separator"
 import { toast } from "@/components/ui/toast"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { formatNpr } from "@/lib/format"
 
 import { useDeleteVenue, useVenues } from "../client/use-venues"
 import { VenueFormDialog } from "../components/venue-form-dialog"
 
-export function VenuesPage() {
-  const { propertyId, base } = usePropertyPath()
+export function VenuesPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: venues } = useVenues(propertyId)
   const deleteVenue = useDeleteVenue()
   const [edit, setEdit] = useQueryState("edit", parseAsString)

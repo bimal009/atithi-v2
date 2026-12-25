@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 import { useGallery } from "../client/use-website"
 import { WebsiteTabs } from "../components/website-tabs"
 
-export function GalleryPage() {
+export function GalleryPage({ propertyId }: { propertyId: string }) {
   const [{ album, photo: photoId }, setParams] = useQueryStates({
     album: parseAsString.withDefault("All"),
     photo: parseAsString,
@@ -34,7 +34,7 @@ export function GalleryPage() {
           Upload photos
         </DemoButton>
       </PageHeader>
-      <WebsiteTabs />
+      <WebsiteTabs propertyId={propertyId} />
       <Tabs value={album} onValueChange={(value) => setParams({ album: value, photo: null })}>
         <TabsList>
           {["All", "Rooms", "Outside"].map((name) => (

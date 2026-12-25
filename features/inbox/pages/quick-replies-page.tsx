@@ -20,7 +20,7 @@ import { useQuickReplies } from "../client/use-inbox"
 import { AddQuickReplyDialog } from "../components/add-quick-reply-dialog"
 import { InboxTabs } from "../components/inbox-tabs"
 
-export function QuickRepliesPage() {
+export function QuickRepliesPage({ propertyId }: { propertyId: string }) {
   const [q, setQ] = useQueryState("q", parseAsString.withDefault(""))
   const { data: replies } = useQuickReplies()
 
@@ -38,7 +38,7 @@ export function QuickRepliesPage() {
       >
         <AddQuickReplyDialog />
       </PageHeader>
-      <InboxTabs />
+      <InboxTabs propertyId={propertyId} />
       <SearchInput placeholder="Search replies" value={q} onChange={(value) => setQ(value)} />
       <Card className="py-0">
         <Table>

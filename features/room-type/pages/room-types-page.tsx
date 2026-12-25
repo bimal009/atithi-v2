@@ -24,15 +24,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Page, PageHeader } from "@/components/layout/page";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { usePropertyPath } from "@/hooks/use-property-path";
 import { formatNpr } from "@/lib/format";
 
 import type { RoomType } from "../api/room-type";
 import { RoomTypeFormDialog } from "../components/room-type-form-dialog";
 import { useDeleteRoomType, useRoomTypes } from "../client/use-room-type";
 
-export function RoomTypesPage() {
-  const { propertyId } = usePropertyPath();
+export function RoomTypesPage({ propertyId }: { propertyId: string }) {
   const { data: roomTypes } = useRoomTypes(propertyId);
   const deleteRoomType = useDeleteRoomType();
   // Set while the dialog is open. Without a room type it adds a new one.

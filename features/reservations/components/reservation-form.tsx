@@ -14,6 +14,7 @@ import {
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { addDays, format } from "date-fns"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -43,7 +44,6 @@ import {
   TextareaField,
 } from "@/components/shared/form-fields"
 import { countNights, formatDate, formatNpr, formatNumber, plural } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import type { AvailabilityDay } from "@/features/rates/schema"
 import type { SampleRoomType } from "@/features/room-type/schema"
 
@@ -58,21 +58,23 @@ import {
 } from "../schema"
 
 export function ReservationForm({
+  propertyId,
   roomTypes,
   availability,
 }: {
+  propertyId: string
   roomTypes: SampleRoomType[]
   availability: Record<string, AvailabilityDay[]>
 }) {
   const router = useRouter()
-  const { base } = usePropertyPath()
+  const base = `/properties/${propertyId}`
   const createReservation = useCreateReservation()
 
   const form = useForm<ReservationFormValues>({
     resolver: zodResolver(reservationFormSchema),
     defaultValues: {
-      checkIn: "2026-12-26",
-      checkOut: "2026-12-28",
+      checkIn: format(new Date(), "yyyy-MM-dd"),
+      checkOut: format(addDays(new Date(), 2), "yyyy-MM-dd"),
       adults: 2,
       children: 0,
       roomTypeId: "standard-garden",

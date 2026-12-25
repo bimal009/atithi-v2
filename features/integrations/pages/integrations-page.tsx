@@ -8,14 +8,13 @@ import { Card } from "@/components/ui/card"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
 import { SimulatedBadge, StatusBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useIntegrations } from "../client/use-integrations"
 import { IntegrationIcon } from "../components/integration-icon"
 import { integrationCategories } from "../schema"
 
-export function IntegrationsPage() {
-  const { base } = usePropertyPath()
+export function IntegrationsPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [category, setCategory] = useQueryState("category", parseAsString.withDefault("All"))
   const { data: integrations } = useIntegrations()
 

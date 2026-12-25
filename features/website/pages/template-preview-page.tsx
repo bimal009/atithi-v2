@@ -1,22 +1,20 @@
 "use client"
 
 import Link from "next/link"
-import { notFound, useParams, useRouter } from "next/navigation"
+import { notFound, useRouter } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { websiteTemplates } from "../api/website"
 import { useChangeTemplate } from "../client/use-website"
 import { BrowserFrame } from "../components/browser-frame"
 import { TemplateThumbnail } from "../components/template-thumbnail"
 
-export function TemplatePreviewPage() {
+export function TemplatePreviewPage({ propertyId, templateId }: { propertyId: string; templateId: string }) {
   const router = useRouter()
-  const { base } = usePropertyPath()
-  const { templateId } = useParams<{ templateId: string }>()
+  const base = `/properties/${propertyId}`
   const changeTemplate = useChangeTemplate()
   const template = websiteTemplates.find((item) => item.id === templateId)
 

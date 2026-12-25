@@ -106,9 +106,8 @@ export function PropertyFormDialog({
     if (!files[0]) return;
     uploadImage.mutate(files[0], {
       onSuccess: (row) => form.setValue("coverFileId", row.id),
-      onError: (error) => {
+      onError: () => {
         setPhoto([]);
-        toast.add({ title: error.message, type: "error" });
       },
     });
   }

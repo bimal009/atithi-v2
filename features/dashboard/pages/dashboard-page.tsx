@@ -23,7 +23,6 @@ import { SectionCard } from "@/components/shared/section-card"
 import { StatsCard } from "@/components/shared/stats"
 import { TODAY } from "@/lib/constants"
 import { formatDate, formatNpr } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useProperty } from "@/features/properties/client/use-properties"
 import { useAllReservations } from "@/features/reservations/client/use-reservations"
 import { useSampleRooms } from "@/features/room/client/use-room"
@@ -33,8 +32,8 @@ import { useNextNights } from "../client/use-dashboard"
 import { NextNightsTable } from "../components/next-nights-table"
 import { TodayTable } from "../components/today-table"
 
-export function DashboardPage() {
-  const { propertyId, base } = usePropertyPath()
+export function DashboardPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: property } = useProperty(propertyId)
   const { data: rooms } = useSampleRooms()
   const { data: reservations } = useAllReservations(propertyId)

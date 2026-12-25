@@ -12,6 +12,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { format } from "date-fns"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -34,8 +35,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { toast } from "@/components/ui/toast"
 import { PriceLines } from "@/components/shared/description-list"
 import { DateField, InputField, SelectField } from "@/components/shared/form-fields"
-import { usePropertyPath } from "@/hooks/use-property-path"
-import { TODAY } from "@/lib/constants"
 import { formatDate, formatNpr, plural } from "@/lib/format"
 
 import type { Venue } from "../api/venues"
@@ -48,9 +47,9 @@ import {
   type BookingFormValues,
 } from "../schema"
 
-export function VenueBookingForm({ venues }: { venues: Venue[] }) {
+export function VenueBookingForm({ propertyId, venues }: { propertyId: string; venues: Venue[] }) {
   const router = useRouter()
-  const { base } = usePropertyPath()
+  const base = `/properties/${propertyId}`
   const create = useCreateBooking()
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
@@ -58,7 +57,7 @@ export function VenueBookingForm({ venues }: { venues: Venue[] }) {
       venueId: venues.length === 1 ? venues[0].id : "",
       customer: "",
       phone: "",
-      date: TODAY,
+      date: format(new Date(), "yyyy-MM-dd"),
       advance: 0,
     },
   })
@@ -76,7 +75,6 @@ export function VenueBookingForm({ venues }: { venues: Venue[] }) {
         toast.add({ title: `Hall booked for ${data.customer}`, type: "success" })
         router.push(`${base}/venues/bookings`)
       },
-      onError: (error) => toast.add({ title: error.message, type: "error" }),
     })
   )
 
@@ -168,7 +166,7 @@ export function VenueBookingForm({ venues }: { venues: Venue[] }) {
           <CardTitle>Summary</CardTitle>
           <CardDescription>
             {venue
-              ? `${venue.name}, ${formatDate(values.date ?? TODAY, "d MMM yyyy")}${values.slot ? `, ${values.slot.toLowerCase()}` : ""}`
+              ? `${venue.name}, ${formatDate(values.date || format(new Date(), "yyyy-MM-dd"), "d MMM yyyy")}${values.slot ? `, ${values.slot.toLowerCase()}` : ""}`
               : "Choose a venue to see the price."}
           </CardDescription>
         </CardHeader>

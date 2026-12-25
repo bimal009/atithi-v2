@@ -1,6 +1,6 @@
 "use client"
 
-import { addDays, format, parseISO } from "date-fns"
+import { addDays, format, isValid, parseISO } from "date-fns"
 import { BedDoubleIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useQueryState } from "nuqs"
 
@@ -10,7 +10,6 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empt
 import { Skeleton } from "@/components/ui/skeleton"
 import { Page, PageHeader } from "@/components/layout/page"
 import { SectionCard } from "@/components/shared/section-card"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useRoomPrices } from "../client/use-rates"
@@ -20,11 +19,10 @@ import { PriceTable } from "../components/price-table"
 const DAYS_SHOWN = 14
 const toIso = (date: Date) => format(date, "yyyy-MM-dd")
 
-export function AvailabilityPage() {
-  const { propertyId } = usePropertyPath()
+export function AvailabilityPage({ propertyId }: { propertyId: string }) {
   const [start, setStart] = useQueryState("from")
   const today = toIso(new Date())
-  const from = start ?? today
+  const from = start && isValid(parseISO(start)) ? start : today
   const dates = Array.from({ length: DAYS_SHOWN }, (_, index) => toIso(addDays(parseISO(from), index)))
   const move = (days: number) => setStart(toIso(addDays(parseISO(from), days)))
 

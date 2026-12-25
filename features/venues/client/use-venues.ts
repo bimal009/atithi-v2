@@ -31,6 +31,7 @@ export function useDeleteVenue() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: deleteVenue,
+    meta: { quiet: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["venues"] }),
   })
 }

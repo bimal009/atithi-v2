@@ -28,6 +28,7 @@ export function useDeleteFloor() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteFloor,
+    meta: { quiet: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["floors"] }),
   });
 }

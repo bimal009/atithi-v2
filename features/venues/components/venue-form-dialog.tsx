@@ -77,9 +77,8 @@ export function VenueFormDialog({
       try {
         const { id } = await uploadImage.mutateAsync(file)
         setUploads((current) => [...current, { file, id }])
-      } catch (error) {
+      } catch {
         setPhotos((current) => current.filter((item) => item !== file))
-        toast.add({ title: (error as Error).message, type: "error" })
       }
     }
     setUploading(false)
@@ -97,7 +96,6 @@ export function VenueFormDialog({
           toast.add({ title: venue ? "Changes saved" : `${values.name} added`, type: "success" })
           onClose()
         },
-        onError: (error) => toast.add({ title: error.message, type: "error" }),
       },
     )
   }

@@ -36,6 +36,7 @@ export function useDeleteRoom() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteRoom,
+    meta: { quiet: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["rooms"] }),
   });
 }

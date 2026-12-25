@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { notFound, useParams } from "next/navigation"
+import { notFound } from "next/navigation"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -20,14 +20,12 @@ import { StatsCard } from "@/components/shared/stats"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { formatDate, formatNpr, formatNumber } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useGuest } from "../client/use-guests"
 import { GuestNotes } from "../components/guest-notes"
 
-export function GuestPage() {
-  const { base } = usePropertyPath()
-  const { guestId } = useParams<{ guestId: string }>()
+export function GuestPage({ propertyId, guestId }: { propertyId: string; guestId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: guest } = useGuest(guestId)
 
   if (guest === undefined) return <PageSkeleton />

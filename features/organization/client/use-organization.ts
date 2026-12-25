@@ -18,6 +18,7 @@ export function useCreateOrganization() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createOrganization,
+    meta: { quiet: true },
     onSuccess: (data) => queryClient.setQueryData(["organization"], data),
   })
 }
@@ -26,6 +27,7 @@ export function useSaveOrganization() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: updateOrganization,
+    meta: { quiet: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["organization"] }),
   })
 }

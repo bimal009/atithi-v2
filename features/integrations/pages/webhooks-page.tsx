@@ -34,7 +34,7 @@ const payload = `{
   }
 }`
 
-export function WebhooksPage() {
+export function WebhooksPage({ propertyId }: { propertyId: string }) {
   const { data: webhooks } = useWebhooks()
 
   if (!webhooks) return <PageSkeleton />
@@ -47,7 +47,7 @@ export function WebhooksPage() {
       >
         <AddWebhookDialog />
       </PageHeader>
-      <IntegrationTabs />
+      <IntegrationTabs propertyId={propertyId} />
       <Card className="py-0">
         <Table>
           <TableHeader>

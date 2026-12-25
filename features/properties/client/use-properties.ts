@@ -62,6 +62,7 @@ export function useDeleteProperty() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: deleteProperty,
+    meta: { quiet: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["properties"] }),
   })
 }

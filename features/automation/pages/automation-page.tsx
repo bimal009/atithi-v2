@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { notFound, useParams } from "next/navigation"
+import { notFound } from "next/navigation"
 import { PauseIcon, PencilIcon, PlayIcon } from "lucide-react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -18,13 +18,11 @@ import { ColumnChart } from "@/components/shared/charts"
 import { DescriptionList } from "@/components/shared/description-list"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useAutomation, useSetAutomationStatus } from "../client/use-automation"
 
-export function AutomationPage() {
-  const { base } = usePropertyPath()
-  const { automationId } = useParams<{ automationId: string }>()
+export function AutomationPage({ propertyId, automationId }: { propertyId: string; automationId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: automation } = useAutomation(automationId)
   const setStatus = useSetAutomationStatus(automationId)
 

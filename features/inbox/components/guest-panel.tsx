@@ -8,13 +8,12 @@ import { PriceLines, DescriptionList } from "@/components/shared/description-lis
 import { StatusBadge } from "@/components/shared/status-badge"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { formatDate, formatNpr } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useReservation } from "@/features/reservations/client/use-reservations"
 
 import type { Conversation } from "../schema"
 
-export function GuestPanel({ conversation }: { conversation: Conversation }) {
-  const { base } = usePropertyPath()
+export function GuestPanel({ propertyId, conversation }: { propertyId: string; conversation: Conversation }) {
+  const base = `/properties/${propertyId}`
   const { data: reservation } = useReservation(conversation.reservationId ?? "")
 
   return (

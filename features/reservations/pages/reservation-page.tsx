@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { notFound, useParams } from "next/navigation"
+import { notFound } from "next/navigation"
 import { MessageCircleIcon, PrinterIcon, UserIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -19,7 +19,6 @@ import { DemoButton } from "@/components/shared/demo-button"
 import { DescriptionList, PriceLines } from "@/components/shared/description-list"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { countNights, formatDate, formatNpr, plural } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import { useReservation } from "../client/use-reservations"
@@ -27,9 +26,8 @@ import { FolioTable } from "../components/folio-table"
 import { StatusActions } from "../components/status-actions"
 import { TakePaymentDialog } from "../components/take-payment-dialog"
 
-export function ReservationPage() {
-  const { base } = usePropertyPath()
-  const { reservationId } = useParams<{ reservationId: string }>()
+export function ReservationPage({ propertyId, reservationId }: { propertyId: string; reservationId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: reservation } = useReservation(reservationId)
   const { data: roomTypes = [] } = useSampleRoomTypes()
 

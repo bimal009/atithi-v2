@@ -1,6 +1,6 @@
 "use client"
 
-import { notFound, useParams } from "next/navigation"
+import { notFound } from "next/navigation"
 import { PrinterIcon, SendIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -18,15 +18,13 @@ import { DemoButton } from "@/components/shared/demo-button"
 import { DescriptionList, PriceLines } from "@/components/shared/description-list"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { formatDate, formatNpr, formatNumber } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 import { useProperty } from "@/features/properties/client/use-properties"
 
 import { invoiceTotals } from "../api/payments"
 import { useInvoice } from "../client/use-payments"
 
-export function InvoicePage() {
-  const { propertyId, base } = usePropertyPath()
-  const { invoiceId } = useParams<{ invoiceId: string }>()
+export function InvoicePage({ propertyId, invoiceId }: { propertyId: string; invoiceId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: invoice } = useInvoice(invoiceId)
   const { data: property } = useProperty(propertyId)
 

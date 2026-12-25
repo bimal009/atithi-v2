@@ -11,7 +11,7 @@ import { GuestPanel } from "../components/guest-panel"
 import { InboxTabs } from "../components/inbox-tabs"
 import { inboxParams } from "../search-params"
 
-export function InboxPage() {
+export function InboxPage({ propertyId }: { propertyId: string }) {
   const [{ tab, chat }, setParams] = useQueryStates(inboxParams)
   const { data: conversations } = useConversations()
 
@@ -26,7 +26,7 @@ export function InboxPage() {
     <div className="flex h-[calc(100svh-5.75rem)] flex-col m-3 overflow-hidden panel">
       <h1 className="sr-only">Inbox</h1>
       <div className="border-b p-3">
-        <InboxTabs />
+        <InboxTabs propertyId={propertyId} />
       </div>
       <div className="flex min-h-0 flex-1">
         <ConversationList
@@ -40,7 +40,7 @@ export function InboxPage() {
               conversation={active}
               onBack={() => setParams({ chat: null })}
             />
-            <GuestPanel conversation={active} />
+            <GuestPanel propertyId={propertyId} conversation={active} />
           </div>
         ) : (
           <p className="m-auto hidden text-sm text-muted-foreground md:block">

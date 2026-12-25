@@ -58,6 +58,8 @@ The dashboard, calendar, reservations, availability and website screens still us
 
 ## Change log
 
+- 2026-12-26: Failed saves always show a message; bad dates in the URL no longer crash Prices and Calendar; booking forms default to today; date math uses date-fns.
+- 2026-12-26: Property pages read route params on the server inside Suspense and pass ids as props; removed `usePropertyPath`.
 - 2026-12-26: Date fields use the shadcn calendar picker; past dates are blocked from the real current day.
 - 2026-12-26: Rate plan form has a Refundable switch; cancellation fields show only when it is on.
 - 2026-12-26: Rate plans now have an extra price and a discount %, instead of amount or percentage change.

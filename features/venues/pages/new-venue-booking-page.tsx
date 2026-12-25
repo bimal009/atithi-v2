@@ -12,13 +12,12 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useVenues } from "../client/use-venues"
 import { VenueBookingForm } from "../components/venue-booking-form"
 
-export function NewVenueBookingPage() {
-  const { propertyId, base } = usePropertyPath()
+export function NewVenueBookingPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: venues } = useVenues(propertyId)
 
   if (!venues) return <PageSkeleton />
@@ -45,7 +44,7 @@ export function NewVenueBookingPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <VenueBookingForm venues={venues} />
+        <VenueBookingForm propertyId={propertyId} venues={venues} />
       )}
     </Page>
   )

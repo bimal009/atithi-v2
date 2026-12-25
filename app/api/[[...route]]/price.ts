@@ -53,7 +53,7 @@ export const priceRoutes = new Hono<{ Variables: OrganizationVariables }>()
       });
       if (!found) return notFound(c, "Room type not found.");
 
-      // No weekday chosen means every day.
+  
       const dates = eachDayOfInterval({ start: parseISO(from), end: parseISO(to) })
         .filter((day) => weekdays.length === 0 || weekdays.includes(getDay(day)))
         .map((day) => format(day, "yyyy-MM-dd"));

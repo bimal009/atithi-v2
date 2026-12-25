@@ -2,13 +2,12 @@
 
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SimulatedBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useAssistant } from "../client/use-automation"
 import { AssistantForm } from "../components/assistant-form"
 
-export function AssistantPage() {
-  const { base } = usePropertyPath()
+export function AssistantPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data: assistant } = useAssistant()
 
   if (!assistant) return <PageSkeleton />

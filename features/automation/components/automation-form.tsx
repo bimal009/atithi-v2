@@ -23,7 +23,6 @@ import {
 } from "@/components/shared/form-fields"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useSaveAutomation } from "../client/use-automation"
 import {
@@ -35,9 +34,9 @@ import {
   type AutomationFormValues,
 } from "../schema"
 
-export function AutomationForm({ automation }: { automation: Automation }) {
+export function AutomationForm({ propertyId, automation }: { propertyId: string; automation: Automation }) {
   const router = useRouter()
-  const { base } = usePropertyPath()
+  const base = `/properties/${propertyId}`
   const save = useSaveAutomation(automation.id)
   const form = useForm<AutomationFormValues>({
     resolver: zodResolver(automationFormSchema),

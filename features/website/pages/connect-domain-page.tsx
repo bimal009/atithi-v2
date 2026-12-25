@@ -12,14 +12,13 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page";
 import { DemoButton } from "@/components/shared/demo-button";
 import { InputField } from "@/components/shared/form-fields";
 import { SectionCard } from "@/components/shared/section-card";
-import { usePropertyPath } from "@/hooks/use-property-path";
 
 import { useDomains } from "../client/use-website";
 import { RecordsTable } from "../components/records-table";
 import { domainSchema, type DomainValues } from "../schema";
 
-export function ConnectDomainPage() {
-  const { base } = usePropertyPath();
+export function ConnectDomainPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data } = useDomains();
   const [domain, setDomain] = useState<string>();
   const form = useForm<DomainValues>({

@@ -31,7 +31,7 @@ const example = `curl https://api.hiatithi.com/v1/reservations \\
   -d property=himalayan-retreat \\
   -d check_in=2026-12-23`
 
-export function ApiPage() {
+export function ApiPage({ propertyId }: { propertyId: string }) {
   const { data: keys } = useApiKeys()
   const deleteKey = useDeleteApiKey()
 
@@ -45,7 +45,7 @@ export function ApiPage() {
       >
         <CreateKeyDialog />
       </PageHeader>
-      <IntegrationTabs />
+      <IntegrationTabs propertyId={propertyId} />
       <Card className="py-0">
         <Table>
           <TableHeader>

@@ -19,13 +19,12 @@ import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { UserAvatar } from "@/components/shared/user-avatar"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useStaff } from "../client/use-staff"
 import { ROLE_ACCESS, staffRoles } from "../schema"
 
-export function StaffPage() {
-  const { base } = usePropertyPath()
+export function StaffPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates({
     q: parseAsString.withDefault(""),
     role: parseAsString.withDefault("All"),

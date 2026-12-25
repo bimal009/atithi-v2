@@ -76,9 +76,6 @@ export function RoomFormDialog({
         toast.add({ title: `Room ${values.number} saved`, type: "success" });
         onClose();
       },
-      onError: (error: Error) => {
-        toast.add({ title: error.message, type: "error" });
-      },
     };
     if (room) updateRoom.mutate(data, options);
     else createRoom.mutate(data, options);

@@ -45,9 +45,6 @@ export function FloorFormDialog({
           toast.add({ title: `${values.name} saved`, type: "success" });
           onClose();
         },
-        onError: (error) => {
-          toast.add({ title: error.message, type: "error" });
-        },
       },
     );
   }

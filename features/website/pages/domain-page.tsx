@@ -8,14 +8,13 @@ import { Card } from "@/components/ui/card"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { useDomains } from "../client/use-website"
 import { RecordsTable } from "../components/records-table"
 import { WebsiteTabs } from "../components/website-tabs"
 
-export function DomainPage() {
-  const { base } = usePropertyPath()
+export function DomainPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const { data } = useDomains()
 
   if (!data) return <PageSkeleton />
@@ -28,7 +27,7 @@ export function DomainPage() {
           Connect a domain
         </Link>
       </PageHeader>
-      <WebsiteTabs />
+      <WebsiteTabs propertyId={propertyId} />
       <Card className="gap-0 divide-y py-0">
         {data.domains.map((domain) => (
           <div key={domain.name} className="flex flex-wrap items-center gap-4 p-5">

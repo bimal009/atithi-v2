@@ -18,15 +18,14 @@ import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { formatDate, formatNumber } from "@/lib/format"
-import { usePropertyPath } from "@/hooks/use-property-path"
 
 import { invoiceTotals } from "../api/payments"
 import { useInvoices } from "../client/use-payments"
 import { invoiceStatuses } from "../schema"
 import { invoiceParams } from "../search-params"
 
-export function InvoicesPage() {
-  const { base } = usePropertyPath()
+export function InvoicesPage({ propertyId }: { propertyId: string }) {
+  const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(invoiceParams)
   const { data: invoices } = useInvoices()
 
