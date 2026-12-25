@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const teamRoles = ["Admin", "Manager", "Accountant"] as const;
+// Only the person who created the organization is the Owner.
+export const assignableRoles = ["Admin", "Manager", "Accountant"] as const;
+export const assignableRoleSchema = z.enum(assignableRoles, "Choose a role");
+
+export const teamRoles = ["Owner", ...assignableRoles] as const;
 export const teamRoleSchema = z.enum(teamRoles, "Choose a role");
 export type TeamRole = z.infer<typeof teamRoleSchema>;
 
@@ -12,7 +16,6 @@ export const memberSchema = z.object({
   id: z.string(),
   organizationId: z.string(),
   userId: z.string().nullable(),
-  // Empty means every property.
   propertyId: z.string().nullable(),
   name: z.string().min(2, "Enter the full name"),
   email: z.email("Enter a valid email"),
@@ -27,31 +30,10 @@ export type MemberRecord = z.infer<typeof memberSchema>;
 export const createMemberSchema = memberSchema.pick({
   name: true,
   email: true,
-  role: true,
   propertyId: true,
-});
+}).extend({ role: assignableRoleSchema });
 
 export type CreateMember = z.infer<typeof createMemberSchema>;
 
-export const updateMemberSchema = memberSchema.pick({ role: true, propertyId: true }).partial();
+export const updateMemberSchema = createMemberSchema.pick({ role: true, propertyId: true }).partial();
 export type UpdateMember = z.infer<typeof updateMemberSchema>;
-
-// Used by the Team screen, which still runs on sample data.
-export const inviteMemberSchema = z.object({
-  name: memberSchema.shape.name,
-  email: memberSchema.shape.email,
-  role: teamRoleSchema,
-  access: z.string().min(1, "Choose the access"),
-});
-
-export type InviteMemberValues = z.infer<typeof inviteMemberSchema>;
-
-export type TeamMember = {
-  id: string;
-  name: string;
-  role: TeamRole | "Owner";
-  access: string;
-  twoStep: boolean;
-  status: MemberStatus;
-  lastActive: string;
-};

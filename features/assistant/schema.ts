@@ -10,6 +10,9 @@ export type ChatSender = z.infer<typeof chatSenderSchema>;
 
 export const welcomeMessage = "Namaste! Ask me about rooms, prices or how to reach us.";
 
+export const MAX_INSTRUCTION_WORDS = 150;
+export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
 export const assistantSchema = z.object({
   propertyId: z.string(),
   name: z.string().min(2, "Enter a name"),
@@ -22,7 +25,11 @@ export const assistantSchema = z.object({
   confirmBookings: z.boolean(),
   offerDiscounts: z.boolean(),
   websiteChat: z.boolean(),
-  instructions: z.string().trim().max(1000, "1000 characters at most"),
+  instructions: z
+    .string()
+    .trim()
+    .max(1000, "1000 characters at most")
+    .refine((text) => countWords(text) <= MAX_INSTRUCTION_WORDS, `${MAX_INSTRUCTION_WORDS} words at most`),
   updatedAt: z.date(),
 });
 
@@ -45,6 +52,20 @@ export type CreateAssistant = z.infer<typeof createAssistantSchema>;
 
 export const updateAssistantSchema = createAssistantSchema.partial();
 export type UpdateAssistant = z.infer<typeof updateAssistantSchema>;
+
+// Shown until the property saves its own settings.
+export const defaultAssistant = (propertyName: string): CreateAssistant => ({
+  name: `${propertyName} assistant`,
+  language: "Nepali",
+  handOverMemberId: null,
+  answerQuestions: true,
+  checkRooms: true,
+  holdRooms: false,
+  confirmBookings: false,
+  offerDiscounts: false,
+  websiteChat: false,
+  instructions: "",
+});
 
 export const chatMessageSchema = z.object({
   id: z.string(),

@@ -51,12 +51,14 @@ export function IntegrationsPage({ propertyId }: { propertyId: string }) {
                     </div>
                     {item.simulated && item.status !== "Not connected" && <SimulatedBadge />}
                     <StatusBadge status={item.status} />
-                    <Link
-                      href={`${base}/integrations/${item.id}`}
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                    >
-                      {item.status === "Not connected" ? "Set up" : "Manage"}
-                    </Link>
+                    {item.kind !== "coming-soon" && (
+                      <Link
+                        href={`${base}/integrations/${item.id}`}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      >
+                        {item.status === "Not connected" ? "Set up" : "Manage"}
+                      </Link>
+                    )}
                   </div>
                 ))}
             </Card>

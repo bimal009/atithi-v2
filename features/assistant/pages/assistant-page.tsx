@@ -5,9 +5,12 @@ import { SimulatedBadge } from "@/components/shared/status-badge"
 
 import { useAssistant } from "../client/use-assistant"
 import { AssistantForm } from "../components/assistant-form"
+import { useMembers } from "@/features/member/client/use-member"
 
 export function AssistantPage({ propertyId }: { propertyId: string }) {
-  const { data: assistant } = useAssistant()
+  const { data: assistant } = useAssistant(propertyId)
+  
+
 
   if (!assistant) return <PageSkeleton />
 
@@ -22,7 +25,7 @@ export function AssistantPage({ propertyId }: { propertyId: string }) {
         }
         description="Answers simple questions in chat, checks free rooms, and hands over to your team when unsure."
       />
-      <AssistantForm propertyId={propertyId} assistant={assistant} />
+      <AssistantForm key={propertyId} propertyId={propertyId} assistant={assistant} />
     </Page>
   )
 }

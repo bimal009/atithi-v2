@@ -1,30 +1,41 @@
-import { delay } from "@/lib/delay"
+import type { InferResponseType } from "hono/client";
 
-import type { InviteMemberValues, TeamMember } from "../schema"
+import { api } from "@/lib/api/client";
 
-const team: TeamMember[] = [
-  { id: "bimal", name: "Bimal Pandey", role: "Owner", access: "All properties", status: "Active", lastActive: "Now", twoStep: true },
-  { id: "anusha", name: "Anusha Pandey", role: "Admin", access: "All properties", status: "Active", lastActive: "Yesterday", twoStep: true },
-  { id: "sarita", name: "Sarita Poudel", role: "Manager", access: "Himalayan Retreat", status: "Active", lastActive: "Now", twoStep: true },
-  { id: "rajesh", name: "Rajesh Maharjan", role: "Manager", access: "Thamel Courtyard Hotel", status: "Active", lastActive: "22 min ago", twoStep: true },
-  { id: "manoj", name: "Manoj Chaudhary", role: "Manager", access: "Rapti Riverside Resort", status: "Active", lastActive: "1 h ago", twoStep: false },
-  { id: "sunita", name: "Sunita Kewat", role: "Manager", access: "Maya Garden Lodge", status: "Active", lastActive: "Today, 08:15", twoStep: false },
-  { id: "dinesh", name: "Dinesh Bhattarai", role: "Manager", access: "Siddhartha Guest House", status: "Active", lastActive: "Yesterday", twoStep: true },
-  { id: "kamal", name: "Kamal Regmi", role: "Accountant", access: "All properties", status: "Active", lastActive: "20 Dec", twoStep: true },
-]
+import type { CreateMember, UpdateMember } from "../schema";
 
-export const getTeam = () => delay([...team])
+export type Member = Extract<
+  InferResponseType<typeof api.member.$get>,
+  { success: true }
+>["data"][number];
 
-export function inviteMember(values: InviteMemberValues) {
-  const member: TeamMember = {
-    id: crypto.randomUUID(),
-    name: values.name,
-    role: values.role,
-    access: values.access,
-    status: "Invited",
-    lastActive: "Never",
-    twoStep: false,
-  }
-  team.push(member)
-  return delay(member)
+export async function getMembers() {
+  const res = await api.member.$get();
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function createMember(values: CreateMember) {
+  const res = await api.member.$post({ json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function updateMember(memberId: string, values: UpdateMember) {
+  const res = await api.member[":memberId"].$patch({
+    param: { memberId },
+    json: values,
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function deleteMember(memberId: string) {
+  const res = await api.member[":memberId"].$delete({ param: { memberId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
 }

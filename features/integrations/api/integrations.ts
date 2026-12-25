@@ -15,6 +15,7 @@ const integrations: Integration[] = [
   { id: "messenger", kind: "messaging", name: "Messenger", description: "Replies from your Facebook Page", category: "Messaging", icon: "/brands/messenger.svg", status: "Connected", simulated: true, settings: messaging },
   { id: "instagram", kind: "messaging", name: "Instagram", description: "Direct messages and story replies", category: "Messaging", icon: "/brands/instagram.svg", status: "Not connected", simulated: true, settings: messaging },
   { id: "whatsapp", kind: "messaging", name: "WhatsApp Business", description: "Chats and approved templates", category: "Messaging", icon: "/brands/whatsapp.svg", status: "Connected", simulated: true, settings: messaging },
+  { id: "tiktok", kind: "coming-soon", name: "TikTok", description: "Direct messages from your TikTok account", category: "Messaging", icon: "/brands/tiktok.svg", status: "Coming soon", simulated: false },
   { id: "email", kind: "email", name: "Email", description: "Send from your own address", category: "Email", icon: null, status: "Verified", simulated: false, settings: { fromName: "Himalayan Retreat", fromAddress: "stay@himalayanretreat.com.np", language: "English" } },
 ]
 

@@ -13,7 +13,7 @@ import {
 } from "@/lib/api/middleware";
 import { conflict, created, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
-import { organization } from "@/lib/db/schema";
+import { member, organization } from "@/lib/db/schema";
 
 export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
   .use(requireAuth)
@@ -29,16 +29,28 @@ export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const ownerId = c.get("session").user.id;
+      const { id: ownerId, name, email } = c.get("session").user;
       const existing = await db.query.organization.findFirst({
         where: { ownerId },
       });
       if (existing) return conflict(c, "You already have a business.");
 
-      const [row] = await db
-        .insert(organization)
-        .values({ ...c.req.valid("json"), ownerId })
-        .returning();
+      const values = c.req.valid("json");
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(organization)
+          .values({ ...values, ownerId })
+          .returning();
+        await tx.insert(member).values({
+          organizationId: inserted.id,
+          userId: ownerId,
+          name,
+          email: email.toLowerCase(),
+          role: "Owner",
+          status: "Active",
+        });
+        return inserted;
+      });
       return created(c, row);
     },
   )

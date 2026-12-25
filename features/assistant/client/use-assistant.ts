@@ -1,19 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getAssistant, getChatReply, saveAssistant } from "../api/assistant"
+import { getAssistant, getChatReply, saveAssistant } from "../api/assistant";
+import type { CreateAssistant } from "../schema";
 
-export function useAssistant() {
-  return useQuery({ queryKey: ["assistant"], queryFn: getAssistant })
+export function useAssistant(propertyId: string) {
+  return useQuery({
+    queryKey: ["assistant", propertyId],
+    queryFn: () => getAssistant(propertyId),
+  });
 }
 
-export function useSaveAssistant() {
-  const queryClient = useQueryClient()
+export function useSaveAssistant(propertyId: string) {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: saveAssistant,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["assistant"] }),
-  })
+    mutationFn: (values: CreateAssistant) => saveAssistant(propertyId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["assistant", propertyId] }),
+  });
 }
 
 export function useChatReply() {
-  return useMutation({ mutationFn: getChatReply })
+  return useMutation({ mutationFn: getChatReply });
 }

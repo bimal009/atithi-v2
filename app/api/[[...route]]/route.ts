@@ -4,10 +4,12 @@ import type { AuthVariables } from "@/lib/api/middleware";
 import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
 
+import { assistantRoutes } from "./assistant";
 import { authRoutes } from "./auth";
 import { floorRoutes } from "./floor";
 import { guestRoutes } from "./guest";
 import { imageRoutes } from "./image";
+import { memberRoutes } from "./member";
 import { organizationRoutes } from "./organization";
 import { priceRoutes } from "./price";
 import { propertyRoutes } from "./property";
@@ -36,7 +38,9 @@ const routes = app
   .route("/rate-plan", ratePlanRoutes)
   .route("/price", priceRoutes)
   .route("/reservation", reservationRoutes)
-  .route("/guest", guestRoutes);
+  .route("/guest", guestRoutes)
+  .route("/member", memberRoutes)
+  .route("/assistant", assistantRoutes);
 
 export type AppType = typeof routes;
 

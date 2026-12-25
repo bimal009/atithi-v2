@@ -16,7 +16,7 @@ export function IntegrationPage({ propertyId, integrationId }: { propertyId: str
   const { data: integration } = useIntegration(integrationId)
 
   if (integration === undefined) return <PageSkeleton />
-  if (integration === null) notFound()
+  if (integration === null || integration.kind === "coming-soon") notFound()
 
   return (
     <Page>

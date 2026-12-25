@@ -1,6 +1,5 @@
 "use client"
 
-import { ShieldCheckIcon, ShieldXIcon } from "lucide-react"
 import { parseAsString, useQueryStates } from "nuqs"
 
 import { Card } from "@/components/ui/card"
@@ -18,7 +17,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { UserAvatar } from "@/components/shared/user-avatar"
 
-import { useTeam } from "../client/use-member"
+import { useMembers } from "../client/use-member"
 import { InviteMemberDialog } from "../components/invite-member-dialog"
 import { teamRoles } from "../schema"
 
@@ -27,9 +26,11 @@ export function TeamPage() {
     q: parseAsString.withDefault(""),
     role: parseAsString.withDefault("All"),
   })
-  const { data: team } = useTeam()
+  const { data: members } = useMembers()
 
-  if (!team) return <PageSkeleton />
+  if (!members) return <PageSkeleton />
+
+  const team = members.map((member) => ({ ...member, access: member.property?.name ?? "All properties" }))
 
   const matches = team.filter(
     (person) =>
@@ -47,7 +48,7 @@ export function TeamPage() {
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput placeholder="Search by name" value={params.q} onChange={(q) => setParams({ q })} />
-        <FilterSelect label="Role" value={params.role} onChange={(role) => setParams({ role })} options={["All", "Owner", ...teamRoles]} />
+        <FilterSelect label="Role" value={params.role} onChange={(role) => setParams({ role })} options={["All", ...teamRoles]} />
       </div>
       <Card className="py-0">
         <Table>
@@ -56,14 +57,12 @@ export function TeamPage() {
               <TableHead>Name</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Access</TableHead>
-              <TableHead>Two-step login</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Last active</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {matches.map((person) => (
-              <TableRow key={person.name}>
+              <TableRow key={person.id}>
                 <TableCell>
                   <div className="flex items-center gap-2.5 font-medium">
                     <UserAvatar name={person.name} />
@@ -73,25 +72,11 @@ export function TeamPage() {
                 <TableCell>{person.role}</TableCell>
                 <TableCell>{person.access}</TableCell>
                 <TableCell>
-                  {person.twoStep ? (
-                    <span className="inline-flex items-center gap-1.5 text-success">
-                      <ShieldCheckIcon className="size-4" />
-                      On
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-warning">
-                      <ShieldXIcon className="size-4" />
-                      Off
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell>
                   <StatusBadge status={person.status} />
                 </TableCell>
-                <TableCell>{person.lastActive}</TableCell>
               </TableRow>
             ))}
-            {matches.length === 0 && <TableEmpty columns={6} title="Nobody matches" onClear={() => setParams(null)} />}
+            {matches.length === 0 && <TableEmpty columns={4} title="Nobody matches" onClear={() => setParams(null)} />}
           </TableBody>
         </Table>
       </Card>

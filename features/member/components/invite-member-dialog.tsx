@@ -27,21 +27,26 @@ import { InputField, SelectField } from "@/components/shared/form-fields"
 import { useProperties } from "@/features/properties/client/use-properties"
 
 import { useInviteMember } from "../client/use-member"
-import { inviteMemberSchema, teamRoles, type InviteMemberValues } from "../schema"
+import { assignableRoles, createMemberSchema, type CreateMember } from "../schema"
 
 export function InviteMemberDialog() {
   const [open, setOpen] = useState(false)
   const { data: properties = [] } = useProperties()
   const inviteMember = useInviteMember()
-  const form = useForm<InviteMemberValues>({
-    resolver: zodResolver(inviteMemberSchema),
-    defaultValues: { name: "", email: "", role: "Manager", access: "All properties" },
+  // An empty property id means every property.
+  const propertyNames = {
+    "": "All properties",
+    ...Object.fromEntries(properties.map((property) => [property.id, property.name])),
+  }
+  const form = useForm<CreateMember>({
+    resolver: zodResolver(createMemberSchema),
+    defaultValues: { name: "", email: "", role: "Manager", propertyId: "" },
   })
 
   const onSubmit = form.handleSubmit((values) =>
     inviteMember.mutate(values, {
       onSuccess: () => {
-        toast.add({ title: `${values.name} invited`, type: "success" })
+        toast.add({ title: `${values.name} added`, type: "success" })
         form.reset()
         setOpen(false)
       },
@@ -52,31 +57,32 @@ export function InviteMemberDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
         <UserPlusIcon />
-        Invite person
+        Add person
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>Invite person</DialogTitle>
+            <DialogTitle>Add person</DialogTitle>
             <DialogDescription>
-              For people who work across properties. Invite front desk staff inside each property.
+              For people who work across properties. No invitation email is sent yet.
             </DialogDescription>
           </DialogHeader>
           <InputField control={form.control} name="name" icon={<UserIcon />} placeholder="Sarita Poudel" label="Full name" />
           <InputField control={form.control} name="email" icon={<MailIcon />} placeholder="sarita@yourhotel.com" label="Email" type="email" />
-          <SelectField control={form.control} name="role" icon={<UserCogIcon />} placeholder="Choose a role" label="Role" options={teamRoles} />
+          <SelectField control={form.control} name="role" icon={<UserCogIcon />} placeholder="Choose a role" label="Role" options={assignableRoles} />
           <SelectField
             control={form.control}
-            name="access"
+            name="propertyId"
             icon={<Building2Icon />}
-            placeholder="Choose properties"
+            placeholder="All properties"
             label="Access"
-            options={["All properties", ...properties.map((property) => property.name)]}
+            options={Object.keys(propertyNames)}
+            labels={propertyNames}
           />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={inviteMember.isPending}>
-              Send invitation
+              Add person
             </Button>
           </DialogFooter>
         </form>

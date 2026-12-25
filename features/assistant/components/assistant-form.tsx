@@ -15,23 +15,29 @@ import { toast } from "@/components/ui/toast"
 import { InputField, SelectField, SwitchField, TextareaField } from "@/components/shared/form-fields"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
-import { useTeam } from "@/features/member/client/use-member"
+import { useMembers } from "@/features/member/client/use-member"
 
 import { useSaveAssistant } from "../client/use-assistant"
-import { assistantLanguages, createAssistantSchema, welcomeMessage, type CreateAssistant } from "../schema"
+import { assistantLanguages, countWords, createAssistantSchema, MAX_INSTRUCTION_WORDS, welcomeMessage, type CreateAssistant } from "../schema"
 import { WebsiteChatCard } from "./website-chat-card"
 
 export function AssistantForm({ propertyId, assistant }: { propertyId: string; assistant: CreateAssistant }) {
-  const save = useSaveAssistant()
-  const { data: team = [] } = useTeam()
-  // The owner has no member row, and invited people cannot reply yet.
-  const members = team.filter((person) => person.role !== "Owner" && person.status === "Active")
-  const memberNames = Object.fromEntries(members.map((person) => [person.id, person.name]))
+  const save = useSaveAssistant(propertyId)
+  const { data: members = [] } = useMembers()
+  // Invited people are listed too, because nobody can accept an invite yet.
+  const memberNames = Object.fromEntries(
+    members
+      .filter((member) => !member.propertyId || member.propertyId === propertyId)
+      .map((member) => [member.id, member.name])
+  )
   const form = useForm<CreateAssistant>({
     resolver: zodResolver(createAssistantSchema),
     defaultValues: assistant,
   })
-  const [name, handOverMemberId] = useWatch({ control: form.control, name: ["name", "handOverMemberId"] })
+  const [name, handOverMemberId, instructions] = useWatch({
+    control: form.control,
+    name: ["name", "handOverMemberId", "instructions"],
+  })
 
   const onSubmit = form.handleSubmit((values) =>
     save.mutate(values, {
@@ -67,7 +73,7 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
           </div>
         </FormSection>
         <FormSection title="Instructions" description="Added after the system instructions. Guests do not see them.">
-          <TextareaField control={form.control} name="instructions" icon={<ScrollTextIcon />} rows={5} label="Extra instructions" placeholder="Mention free airport pickup for stays of 3 nights or more." />
+          <TextareaField control={form.control} name="instructions" icon={<ScrollTextIcon />} rows={5} label="Extra instructions" description={`${countWords(instructions)} of ${MAX_INSTRUCTION_WORDS} words`} placeholder="Mention free airport pickup for stays of 3 nights or more." />
         </FormSection>
         <FormSection title="Website chatbot" description="The chat button guests see on your website.">
           <SwitchField control={form.control} name="websiteChat" label="Show the chatbot" />

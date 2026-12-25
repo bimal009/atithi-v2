@@ -1,15 +1,33 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getTeam, inviteMember } from "../api/member"
+import { createMember, deleteMember, getMembers, updateMember } from "../api/member";
+import type { UpdateMember } from "../schema";
 
-export function useTeam() {
-  return useQuery({ queryKey: ["team"], queryFn: getTeam })
+export function useMembers() {
+  return useQuery({ queryKey: ["members"], queryFn: getMembers });
 }
 
 export function useInviteMember() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: inviteMember,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
-  })
+    mutationFn: createMember,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members"] }),
+  });
+}
+
+export function useUpdateMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ memberId, values }: { memberId: string; values: UpdateMember }) =>
+      updateMember(memberId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members"] }),
+  });
+}
+
+export function useDeleteMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteMember,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members"] }),
+  });
 }

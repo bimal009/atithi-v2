@@ -26,13 +26,14 @@ type Base = {
   description: string
   category: (typeof integrationCategories)[number]
   icon: string | null
-  status: "Connected" | "Not connected" | "Verified" | "Active"
+  status: "Connected" | "Not connected" | "Verified" | "Active" | "Coming soon"
   simulated: boolean
 }
 
 export type Integration =
   | (Base & { kind: "messaging"; settings: MessagingValues })
   | (Base & { kind: "email"; settings: EmailValues })
+  | (Base & { kind: "coming-soon" })
 
 export const apiKeySchema = z.object({
   name: z.string().min(2, "Enter a name"),

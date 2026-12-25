@@ -24,27 +24,27 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Venues | List, add, edit, delete, up to 10 photos |
 | Rate plans | List, add, edit, delete, prices per room type |
 | Date prices | Set or clear a room type price for any dates, 14 day view |
+| Booking assistant settings | Load and save per property. Replies are not connected |
+| Team members | List and add people with a role and property access. No invite email or sign in yet |
 | Guests | List, search, add, profile with bookings and payments, VIP flag, staff notes |
 | Reservations | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking |
 
 ## UI only (dummy data)
 
 - Overview, dashboard (except the arrivals table), analytics, reports
-- Website chatbot (public page `/chat/[propertyId]`, sample replies, iframe embed code) and booking assistant settings
+- Website chatbot (public page `/chat/[propertyId]`, sample replies, iframe embed code)
 - Rooms to sell and closed dates
 - Payments, invoices, billing and plans
 - Housekeeping, maintenance, hall bookings
 - Inbox, automation rules, notifications, search
 - Website builder, integrations, settings
-- Staff, team members, activity log
+- Staff, activity log
 - Forgot and reset password
 
 The dashboard, availability and website screens still use sample rooms and room types.
 
 ## Database ready, screens not connected
 
-- `member`: people invited to an organization
-- `assistant`: booking assistant and chatbot settings, one row per property
 - `chat`, `chat_message`: website conversations
 
 Their migrations are applied.
@@ -70,6 +70,10 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Booking assistant extra instructions limited to 150 words, with a live count.
+- 2026-12-26: TikTok listed on Integrations as "Coming soon".
+- 2026-12-26: Booking assistant settings saved to the database (`/api/v1/assistant`). Website chat still uses sample replies.
+- 2026-12-26: Members API (`/api/v1/member`); Team screen and assistant "Hand over to" use real members.
 - 2026-12-26: Removed the "Front desk" option; "Hand over to" lists members only.
 - 2026-12-26: `member`, `assistant` and `chat_message` use Postgres enums for their fixed lists; older tables stay text.
 - 2026-12-26: Removed the `role` table; roles are a fixed list on `member`.

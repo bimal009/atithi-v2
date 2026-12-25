@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bf6dd854-9c65-42d0-b6d3-c82f66d1d199",
+  "prevIds": [
+    "4510d0cd-b81b-4dec-9613-83a348dfeb35"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "team_role"
+      ],
+      "writes": [
+        "s|enum|public.team_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"team_role\"]",
+      "set": {
+        "values": [
+          "Owner",
+          "Admin",
+          "Manager",
+          "Accountant"
+        ]
+      }
+    }
+  ]
+}

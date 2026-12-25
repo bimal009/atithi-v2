@@ -43,6 +43,7 @@ const STATUSES = {
   Connected: "success",
   "Not connected": "secondary",
   Verified: "success",
+  "Coming soon": "secondary",
   Mapped: "success",
   Unmapped: "destructive",
   Failed: "destructive",
