@@ -36,7 +36,12 @@ export type NavItem = {
   badge?: number
 }
 
-export type NavGroup = { label?: string; items: NavItem[] }
+export type NavGroup = {
+  label?: string
+  items: NavItem[]
+  /** Starts folded. It opens by itself while one of its pages is showing. */
+  folded?: boolean
+}
 
 export const ownerNav: NavGroup[] = [
   {
@@ -73,20 +78,22 @@ export function getPropertyNav(propertyId: string): NavGroup[] {
       ],
     },
     {
-      label: "Rooms",
+      label: "Rooms and halls",
       items: [
-        { title: "Floors", href: `${base}/floors`, icon: LayersIcon },
-        { title: "Room types", href: `${base}/room-types`, icon: BedDoubleIcon },
-        { title: "Rooms", href: `${base}/rooms`, icon: DoorOpenIcon },
-        { title: "Availability", href: `${base}/availability`, icon: TableIcon },
-        { title: "Rate plans", href: `${base}/rate-plans`, icon: TagIcon },
         { title: "Housekeeping", href: `${base}/housekeeping`, icon: BrushCleaningIcon },
         { title: "Maintenance", href: `${base}/maintenance`, icon: WrenchIcon },
+        { title: "Rooms", href: `${base}/rooms`, icon: DoorOpenIcon },
+        { title: "Room types", href: `${base}/room-types`, icon: BedDoubleIcon },
+        { title: "Floors", href: `${base}/floors`, icon: LayersIcon },
+        { title: "Venues", href: `${base}/venues`, icon: PartyPopperIcon },
       ],
     },
     {
-      label: "Events",
-      items: [{ title: "Venues", href: `${base}/venues`, icon: PartyPopperIcon }],
+      label: "Prices",
+      items: [
+        { title: "Availability", href: `${base}/availability`, icon: TableIcon },
+        { title: "Rate plans", href: `${base}/rate-plans`, icon: TagIcon },
+      ],
     },
     {
       label: "Guests and money",
@@ -99,6 +106,7 @@ export function getPropertyNav(propertyId: string): NavGroup[] {
     },
     {
       label: "Website and tools",
+      folded: true,
       items: [
         { title: "Website", href: `${base}/website`, icon: GlobeIcon },
         { title: "Automation", href: `${base}/automation`, icon: ZapIcon },
@@ -106,6 +114,8 @@ export function getPropertyNav(propertyId: string): NavGroup[] {
       ],
     },
     {
+      label: "Hotel setup",
+      folded: true,
       items: [
         { title: "Staff", href: `${base}/staff`, icon: UsersIcon },
         { title: "Settings", href: `${base}/settings`, icon: SettingsIcon },

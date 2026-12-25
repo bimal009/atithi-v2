@@ -30,7 +30,7 @@ export function AvailabilityTable({
             <span className="sr-only">Room type</span>
           </TableHead>
           {days.map((day) => (
-            <TableHead key={day.date} className="text-right">
+            <TableHead key={day.date} className="px-2 text-right">
               {formatDate(day.date, "EEE")}
               <span className="block font-semibold text-foreground">
                 {formatDate(day.date)}
@@ -62,7 +62,7 @@ export function AvailabilityTable({
               <TableRow className="border-0">
                 <TableCell className="text-muted-foreground">Price</TableCell>
                 {availability[type.id].map((day) => (
-                  <TableCell key={day.date} className="text-right">
+                  <TableCell key={day.date} className="px-2 text-right">
                     {formatNumber(day.price)}
                   </TableCell>
                 ))}
@@ -70,7 +70,7 @@ export function AvailabilityTable({
               <TableRow>
                 <TableCell className="text-muted-foreground">Minimum stay</TableCell>
                 {availability[type.id].map((day) => (
-                  <TableCell key={day.date} className="text-right">
+                  <TableCell key={day.date} className="px-2 text-right">
                     {day.minNights}
                   </TableCell>
                 ))}

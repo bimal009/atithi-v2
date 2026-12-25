@@ -19,7 +19,7 @@ export function PortfolioSection() {
             width={2000}
             height={1194}
             sizes="(min-width: 1024px) 900px, 95vw"
-            className="w-full shrink-0 rounded-3xl border shadow-2xl shadow-foreground/10 lg:w-[56rem]"
+            className="w-full shrink-0 rounded-3xl border border-white/70 shadow-2xl shadow-[rgb(30_45_70/0.25)] lg:w-[56rem]"
           />
         </div>
       </div>

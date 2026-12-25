@@ -26,7 +26,7 @@ export function ConversationThread({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex h-15 shrink-0 items-center gap-3 border-b bg-card px-4">
+      <div className="flex h-17 shrink-0 items-center gap-3 border-b px-4">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -76,10 +76,10 @@ export function ConversationThread({
                   <BubbleContent
                     className={
                       message.from === "guest"
-                        ? "bg-card!"
+                        ? "bg-white!"
                         : message.from === "note"
                           ? "bg-warning-muted!"
-                          : "bg-foreground! text-background!"
+                          : "bg-info! text-white!"
                     }
                   >
                     {message.from === "note" && (

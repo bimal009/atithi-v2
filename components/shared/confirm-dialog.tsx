@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 // The button that opens it takes any Button prop; `children` is its label.
 export function ConfirmDialog({
@@ -50,6 +51,10 @@ export function ConfirmDialog({
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
           <AlertDialogAction
             variant={confirmVariant}
+            className={cn(
+              confirmVariant === "destructive" &&
+                "border-transparent bg-destructive text-white hover:bg-destructive/90"
+            )}
             onClick={() => {
               setOpen(false)
               onConfirm()

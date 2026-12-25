@@ -62,15 +62,12 @@ export function InputField<T extends FieldValues>({
   prefix,
   suffix,
   icon,
-  hideLabel,
   type = "text",
   ...props
 }: FieldProps<T> & {
   prefix?: string
   suffix?: string
   icon?: React.ReactNode
-  // The label is read out only, and shows as the placeholder.
-  hideLabel?: boolean
 } & Omit<React.ComponentProps<"input">, "name" | "prefix">) {
   const [visible, setVisible] = useState(false)
 
@@ -80,10 +77,10 @@ export function InputField<T extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={name} className={hideLabel ? "sr-only" : undefined}>
+          <FieldLabel htmlFor={name}>
             {label}
           </FieldLabel>
-          <InputGroup className={hideLabel ? "h-11 rounded-xl bg-card" : "bg-card"}>
+          <InputGroup>
             {icon && <InputGroupAddon>{icon}</InputGroupAddon>}
             {prefix && (
               <InputGroupAddon>
@@ -91,7 +88,6 @@ export function InputField<T extends FieldValues>({
               </InputGroupAddon>
             )}
             <InputGroupInput
-              placeholder={hideLabel ? label : undefined}
               {...props}
               {...field}
               id={name}
@@ -125,9 +121,9 @@ export function InputField<T extends FieldValues>({
             )}
           </InputGroup>
           {description && !fieldState.error && (
-            <FieldDescription className="text-xs">{description}</FieldDescription>
+            <FieldDescription className="text-sm">{description}</FieldDescription>
           )}
-          <FieldError className="text-xs" errors={[fieldState.error]} />
+          <FieldError className="text-sm" errors={[fieldState.error]} />
         </Field>
       )}
     />
@@ -154,7 +150,7 @@ export function TextareaField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
-          <InputGroup className="bg-card">
+          <InputGroup>
             {icon && (
               <InputGroupAddon className="self-start pt-2.5">{icon}</InputGroupAddon>
             )}
@@ -167,9 +163,9 @@ export function TextareaField<T extends FieldValues>({
             />
           </InputGroup>
           {description && !fieldState.error && (
-            <FieldDescription className="text-xs">{description}</FieldDescription>
+            <FieldDescription className="text-sm">{description}</FieldDescription>
           )}
-          <FieldError className="text-xs" errors={[fieldState.error]} />
+          <FieldError className="text-sm" errors={[fieldState.error]} />
         </Field>
       )}
     />
@@ -215,9 +211,9 @@ export function SelectField<T extends FieldValues>({
             </SelectContent>
           </Select>
           {description && !fieldState.error && (
-            <FieldDescription className="text-xs">{description}</FieldDescription>
+            <FieldDescription className="text-sm">{description}</FieldDescription>
           )}
-          <FieldError className="text-xs" errors={[fieldState.error]} />
+          <FieldError className="text-sm" errors={[fieldState.error]} />
         </Field>
       )}
     />
@@ -245,9 +241,9 @@ export function CheckboxField<T extends FieldValues>({
           <FieldContent>
             <FieldLabel htmlFor={name}>{label}</FieldLabel>
             {description && (
-              <FieldDescription className="text-xs">{description}</FieldDescription>
+              <FieldDescription className="text-sm">{description}</FieldDescription>
             )}
-            <FieldError className="text-xs" errors={[fieldState.error]} />
+            <FieldError className="text-sm" errors={[fieldState.error]} />
           </FieldContent>
         </Field>
       )}
@@ -322,7 +318,7 @@ export function RadioField<T extends FieldValues>({
               </FieldLabel>
             ))}
           </RadioGroup>
-          <FieldError className="text-xs" errors={[fieldState.error]} />
+          <FieldError className="text-sm" errors={[fieldState.error]} />
         </Field>
       )}
     />
@@ -348,7 +344,7 @@ export function DateField<T extends FieldValues>({
                 <Button
                   id={name}
                   variant="outline"
-                  className="justify-start px-3 font-normal"
+                  className="justify-start rounded-xl px-3.5 font-normal"
                   aria-invalid={fieldState.invalid}
                 />
               }
@@ -369,9 +365,9 @@ export function DateField<T extends FieldValues>({
             </PopoverContent>
           </Popover>
           {description && !fieldState.error && (
-            <FieldDescription className="text-xs">{description}</FieldDescription>
+            <FieldDescription className="text-sm">{description}</FieldDescription>
           )}
-          <FieldError className="text-xs" errors={[fieldState.error]} />
+          <FieldError className="text-sm" errors={[fieldState.error]} />
         </Field>
       )}
     />

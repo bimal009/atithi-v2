@@ -23,9 +23,9 @@ export function InboxPage() {
     conversations.find((item) => item.state === tab)
 
   return (
-    <div className="flex h-[calc(100svh-3.5rem)] flex-col md:h-[calc(100svh-4.75rem)]">
+    <div className="flex h-[calc(100svh-5.75rem)] flex-col m-3 overflow-hidden panel">
       <h1 className="sr-only">Inbox</h1>
-      <div className="bg-card px-3">
+      <div className="border-b p-3">
         <InboxTabs />
       </div>
       <div className="flex min-h-0 flex-1">

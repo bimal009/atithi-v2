@@ -7,8 +7,8 @@ import { UserMenu } from "./user-menu"
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-card px-4 md:px-6">
-      <SidebarTrigger className="-ml-2" />
+    <header className="sticky top-3 z-20 mx-3 mt-3 flex h-14 shrink-0 items-center gap-2 rounded-full glass bg-white/75 pr-2.5 pl-4 md:gap-3">
+      <SidebarTrigger className="-ml-1.5" />
       <Breadcrumbs />
       <CommandMenu />
       <NotificationsPopover />

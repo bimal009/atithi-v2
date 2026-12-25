@@ -29,7 +29,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
         render={
           <SidebarMenuButton
             size="lg"
-            className="ring-1 ring-sidebar-border ring-inset"
+            className="gap-2 bg-white/70 px-2 ring-1 ring-sidebar-border ring-inset"
           />
         }
       >
@@ -39,15 +39,15 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
             alt=""
             width={64}
             height={64}
-            className="size-8 shrink-0 rounded-md object-cover"
+            className="size-9 shrink-0 rounded-lg object-cover"
           />
         ) : (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-accent">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent">
             <Building2Icon className="size-4 text-sidebar-primary" />
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">
+          <span className="block truncate text-sm font-semibold">
             {propertyId ? (current?.name ?? "Loading") : "All properties"}
           </span>
           {isPending ? (

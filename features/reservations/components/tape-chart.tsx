@@ -15,9 +15,9 @@ import type { Reservation } from "../schema"
 const DAYS = 14
 
 export const barStyles = {
-  "Checked in": "border-foreground bg-foreground text-background",
+  "Checked in": "border-transparent bg-info text-white",
   Confirmed: "border-primary/50 bg-accent text-accent-foreground",
-  Pending: "border-dashed border-warning/60 bg-card text-warning",
+  Pending: "border-dashed border-warning/60 bg-warning-muted text-warning",
   "Checked out": "border-border bg-muted text-muted-foreground",
   Cancelled: "",
   "Out of order": "border-dashed border-destructive/50 bg-destructive/10 text-destructive",
@@ -51,7 +51,7 @@ export function TapeChart({
   }
 
   return (
-    <ScrollArea className="bg-card">
+    <ScrollArea>
       <div>
         <div className="min-w-[1040px]">
           <div className="grid grid-cols-[112px_minmax(0,1fr)] border-b">
@@ -67,7 +67,7 @@ export function TapeChart({
                     className={cn(
                       "border-l py-1.5 text-center text-xs text-muted-foreground",
                       isSaturday(day) && "bg-muted",
-                      isToday && "bg-foreground text-background"
+                      isToday && "bg-primary text-primary-foreground"
                     )}
                   >
                     {format(day, "EEE")}
@@ -87,7 +87,7 @@ export function TapeChart({
 
           {roomTypes.map((type) => (
             <div key={type.id}>
-              <div className="flex h-8 items-center gap-2 border-b bg-background px-4 text-xs">
+              <div className="flex h-10 items-center gap-2 border-b bg-muted px-4 text-sm">
                 <span className="font-semibold">{type.name}</span>
                 <span className="text-muted-foreground tabular-nums">
                   {type.numbers.length} rooms
@@ -100,10 +100,10 @@ export function TapeChart({
                     key={room.number}
                     className="grid grid-cols-[112px_minmax(0,1fr)] border-b"
                   >
-                    <div className="flex h-11 items-center px-4 text-sm font-medium tabular-nums">
+                    <div className="flex h-12 items-center px-4 text-base font-semibold tabular-nums">
                       {room.number}
                     </div>
-                    <div className="relative grid h-11 grid-cols-14">
+                    <div className="relative grid h-12 grid-cols-14">
                       {days.map((day) => (
                         <div
                           key={day.toISOString()}
@@ -131,7 +131,7 @@ export function TapeChart({
                             title={`${item.guest}, ${formatDate(item.checkIn)} to ${formatDate(item.checkOut)}`}
                             {...position(item.checkIn, item.checkOut)}
                           >
-                            <span className="shrink-0 rounded-sm bg-card p-0.5">
+                            <span className="shrink-0 rounded-full bg-white p-0.5">
                               <ChannelIcon channel={item.channel} size={12} />
                             </span>
                             {item.guest}
@@ -173,7 +173,7 @@ function Bar({
       title={title}
       style={{ left, width }}
       className={cn(
-        "absolute top-1.5 flex h-8 items-center gap-1.5 overflow-hidden rounded-lg border px-2 text-xs font-medium whitespace-nowrap hover:opacity-85",
+        "absolute top-2 flex h-8 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-sm font-medium whitespace-nowrap hover:opacity-85",
         className
       )}
     >

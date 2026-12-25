@@ -78,7 +78,7 @@ export function StaffPage() {
                 </TableCell>
                 <TableCell>{person.role}</TableCell>
                 <TableCell className="tabular-nums">{person.phone ?? "Not added"}</TableCell>
-                <TableCell className="text-muted-foreground">{ROLE_ACCESS[person.role].can.join(", ")}</TableCell>
+                <TableCell className="min-w-56 whitespace-normal text-muted-foreground">{ROLE_ACCESS[person.role].can.join(", ")}</TableCell>
                 <TableCell>
                   <StatusBadge status={person.status} />
                 </TableCell>

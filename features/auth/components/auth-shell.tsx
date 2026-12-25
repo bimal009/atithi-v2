@@ -16,8 +16,8 @@ export function AuthShell({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-svh flex-col bg-muted px-4">
-      <nav className="flex items-center justify-between py-3 md:px-6 md:py-4">
+    <div className="flex min-h-svh flex-col bg-[url(/scene.webp)] bg-cover bg-center p-3 md:p-5">
+      <nav className="flex h-14 items-center justify-between rounded-full glass bg-white/75 pr-2 pl-5">
         <Link href="/">
           <Logo />
         </Link>
@@ -26,20 +26,18 @@ export function AuthShell({
           Back
         </Link>
       </nav>
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
-        <header className="flex flex-col items-center pt-2 pb-5 text-center sm:px-6 sm:pb-6">
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-2 max-w-xs text-balance text-muted-foreground">{description}</p>
-        </header>
-        <main className="sm:px-3">
-          <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:p-6">{children}</div>
+      <div className="flex flex-1 items-center justify-center py-5 lg:justify-start lg:pl-[8vw]">
+        <main className="w-full max-w-md rounded-3xl glass bg-white/85 p-6 sm:p-8 motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:slide-in-from-bottom-3">
+          <h1 className="text-3xl font-bold tracking-tight text-balance">{title}</h1>
+          <p className="mt-2 mb-6 text-base text-muted-foreground">{description}</p>
+          <div className="flex flex-col gap-4">{children}</div>
+          <p className="mt-6 border-t pt-5 text-center text-muted-foreground">
+            {action.text}{" "}
+            <Link href={action.href} className="font-semibold text-primary hover:underline">
+              {action.label}
+            </Link>
+          </p>
         </main>
-        <p className="py-5 text-center sm:px-6 text-muted-foreground">
-          {action.text}{" "}
-          <Link href={action.href} className="font-semibold text-foreground hover:underline">
-            {action.label}
-          </Link>
-        </p>
       </div>
     </div>
   )

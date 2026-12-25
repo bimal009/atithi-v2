@@ -52,7 +52,7 @@ export function PropertiesPage() {
         <ul
           role="status"
           aria-label="Loading properties"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         >
           {Array.from({ length: 4 }, (_, index) => (
             <PropertyCardSkeleton key={index} />
@@ -60,7 +60,7 @@ export function PropertiesPage() {
         </ul>
       )}
       {properties && properties.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {properties.map((property) => (
             <PropertyCard
               key={property.id}

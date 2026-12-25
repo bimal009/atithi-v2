@@ -18,11 +18,11 @@ import { NavMain } from "./nav-main"
 
 export function OwnerSidebar() {
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar variant="floating" collapsible="icon">
       {/* The phone menu opens outside the layout, so the dark theme is set here too */}
       <div
         data-workspace="owner"
-        className="flex min-h-0 flex-1 flex-col bg-sidebar text-sidebar-foreground"
+        className="flex min-h-0 flex-1 flex-col text-sidebar-foreground"
       >
         <SidebarHeader className="gap-4 p-3">
           <Link href="/overview" className="flex h-9 items-center px-1">

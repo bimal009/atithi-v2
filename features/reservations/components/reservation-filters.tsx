@@ -16,7 +16,7 @@ export function ReservationTabs({ counts }: { counts: Record<string, number> }) 
   const [{ tab }, setParams] = useQueryStates(reservationParams)
 
   return (
-    <ScrollArea className="border-b">
+    <ScrollArea>
       <Tabs
         value={tab}
         onValueChange={(value) => setParams({ tab: value, page: 1 })}
@@ -33,7 +33,7 @@ export function ReservationTabs({ counts }: { counts: Record<string, number> }) 
           ))}
         </TabsList>
       </Tabs>
-      <ScrollBar orientation="horizontal" />
+      <ScrollBar orientation="horizontal" className="max-md:hidden" />
     </ScrollArea>
   )
 }

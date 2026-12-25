@@ -94,11 +94,11 @@ export function AutomationForm({ automation }: { automation: Automation }) {
           />
         </FormSection>
       </FormCard>
-      <SectionCard title="Preview" description={`Sent by ${sendBy}`} className="xl:sticky xl:top-20">
+      <SectionCard title="Preview" description={`Sent by ${sendBy}`} className="xl:sticky xl:top-22">
         <div className="flex flex-col gap-4">
-          <div className="rounded-lg bg-background p-3">
+          <div className="rounded-2xl bg-muted p-4">
             <Bubble variant="outline" className="max-w-full">
-              <BubbleContent className="bg-card!">
+              <BubbleContent className="bg-white!">
                 {message
                   .replaceAll("{guest_name}", "Kabita")
                   .replaceAll("{room_type}", "Standard Garden")

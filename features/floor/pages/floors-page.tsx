@@ -68,15 +68,15 @@ export function FloorsPage() {
         </Empty>
       ) : (
         <Card>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-6">
             {/* Top floor first, like the building. */}
             {floors.toReversed().map((floor) => {
               const onFloor = rooms.filter((room) => room.floorId === floor.id);
               return (
                 <section key={floor.id}>
                   <div className="mb-1.5 flex items-center gap-1">
-                    <h2 className="truncate text-sm font-semibold">{floor.name}</h2>
-                    <span className="mr-auto ml-1 shrink-0 text-xs text-muted-foreground">
+                    <h2 className="truncate text-base font-semibold">{floor.name}</h2>
+                    <span className="mr-auto ml-1 shrink-0 text-sm text-muted-foreground">
                       {onFloor.length} {onFloor.length === 1 ? "room" : "rooms"}
                     </span>
                     <Button
@@ -101,20 +101,20 @@ export function FloorsPage() {
                     </ConfirmDialog>
                   </div>
                   {onFloor.length === 0 ? (
-                    <p className="flex h-16 items-center justify-center rounded-md border border-dashed text-xs text-muted-foreground">
+                    <p className="flex h-18 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                       No rooms on this floor yet.
                     </p>
                   ) : (
-                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5">
+                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2">
                       {onFloor.map((room) => (
                         <li
                           key={room.id}
                           className={cn(
-                            "flex h-16 min-w-0 flex-col justify-center rounded-md border px-2.5 text-xs tabular-nums",
+                            "flex h-18 min-w-0 flex-col justify-center rounded-xl border px-3.5 text-sm tabular-nums",
                             roomStatusStyles[room.status],
                           )}
                         >
-                          <span className="text-sm font-semibold">{room.number}</span>
+                          <span className="text-lg leading-6 font-semibold">{room.number}</span>
                           <span className="truncate">{room.status}</span>
                         </li>
                       ))}
@@ -123,10 +123,10 @@ export function FloorsPage() {
                 </section>
               );
             })}
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
               {roomStatuses.map((status) => (
                 <span key={status} className="inline-flex items-center gap-1.5">
-                  <span className={cn("size-3.5 rounded-sm border", roomStatusStyles[status])} />
+                  <span className={cn("size-4 rounded-md border", roomStatusStyles[status])} />
                   {status}
                   <span className="font-medium text-foreground tabular-nums">
                     {rooms.filter((room) => room.status === status).length}

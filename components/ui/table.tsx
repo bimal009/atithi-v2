@@ -22,7 +22,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("bg-muted/60 [&_tr]:border-b [&_tr]:hover:bg-transparent", className)}
       {...props}
     />
   )
@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b bg-card transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b transition-colors hover:bg-white/60 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 max-md:first:sticky max-md:first:left-0 max-md:first:z-10 max-md:first:bg-inherit text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground first:pl-5 last:pr-5 [&:has([role=checkbox])]:pr-0",
+        "h-11 px-3 max-md:first:sticky max-md:first:left-0 max-md:first:z-10 max-md:first:bg-[oklch(0.985_0.004_235)] text-left align-middle text-xs font-semibold whitespace-nowrap text-muted-foreground first:pl-5 last:pr-5 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-2.5 max-md:first:sticky max-md:first:left-0 max-md:first:z-10 max-md:first:bg-inherit align-middle first:pl-5 last:pr-5 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-3 py-3.5 max-md:first:sticky max-md:first:left-0 max-md:first:z-10 max-md:first:bg-[oklch(0.985_0.004_235)] align-middle first:pl-5 last:pr-5 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

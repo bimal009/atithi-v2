@@ -25,7 +25,7 @@ export function SearchInput({
   placeholder: string
 }) {
   return (
-    <InputGroup className="w-full bg-card sm:w-64">
+    <InputGroup className="w-full sm:w-72">
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>

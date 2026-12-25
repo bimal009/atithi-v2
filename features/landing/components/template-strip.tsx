@@ -18,7 +18,7 @@ export function TemplateStrip() {
         >
           {websiteTemplates.map((template) => (
             <li key={template.id} className="w-[86vw] shrink-0 snap-start sm:w-140">
-              <div className="overflow-hidden rounded-3xl border">
+              <div className="overflow-hidden rounded-3xl border border-white/70 bg-white">
                 <TemplateThumbnail templateId={template.id} />
               </div>
               <p className="mt-4 font-semibold">{template.name}</p>

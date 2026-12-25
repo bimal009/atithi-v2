@@ -51,11 +51,11 @@ export function CommandMenu() {
         variant="outline"
         size="sm"
         aria-label="Search"
-        className="bg-background px-2.5 font-normal text-muted-foreground md:w-64 md:justify-start"
+        className="px-3 font-normal text-muted-foreground md:w-72 md:justify-start"
         onClick={() => setOpen(true)}
       >
         <SearchIcon />
-        <span className="hidden flex-1 text-left md:inline">Search</span>
+        <span className="hidden flex-1 text-left md:inline">Find a guest or booking</span>
         <Kbd className="hidden md:inline-flex">Ctrl K</Kbd>
       </Button>
       <CommandDialog

@@ -13,7 +13,7 @@ export function BookingTour() {
 
   return (
     <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 md:px-6 lg:pt-24">
-      <div className="rounded-3xl bg-card p-5 md:p-10">
+      <div className="panel rounded-4xl p-5 md:p-10">
         <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-balance md:text-5xl">
           A guest books on your website. Then what?
         </h2>
@@ -32,10 +32,10 @@ export function BookingTour() {
               <TabsTrigger
                 key={item.id}
                 value={item.id}
-                className="h-auto flex-none flex-col items-start gap-1.5 rounded-2xl px-4 py-3 text-left lg:py-4 whitespace-normal after:hidden bg-background group-data-[variant=line]/tabs-list:data-active:bg-primary data-active:text-primary-foreground data-active:hover:text-primary-foreground"
+                className="h-auto flex-none flex-col items-start gap-1.5 rounded-2xl px-4 py-3 text-left lg:py-4 whitespace-normal bg-white/70 data-active:*:text-white"
               >
                 <span className="text-base font-semibold">{item.title}</span>
-                <span className={cn("font-normal", step === item.id ? "text-primary-foreground" : "text-muted-foreground max-lg:hidden")}>
+                <span className={cn("font-normal", step !== item.id && "text-muted-foreground max-lg:hidden")}>
                   {item.text}
                 </span>
               </TabsTrigger>

@@ -1,6 +1,5 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon } from "lucide-react"
 
-import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 type StatProps = {
@@ -14,12 +13,12 @@ type StatProps = {
 export function Stat({ label, value, change, down, note }: StatProps) {
   return (
     <div className="min-w-0">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
+      <p className="text-sm font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1.5 text-2xl font-bold 2xl:text-3xl tracking-tight whitespace-nowrap tabular-nums">
         {value}
       </p>
       {(change || note) && (
-        <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
           {change && (
             <span
               className={cn(
@@ -44,12 +43,12 @@ export function Stat({ label, value, change, down, note }: StatProps) {
 
 export function StatsCard({ items }: { items: StatProps[] }) {
   return (
-    <Card className="grid gap-0 divide-y py-0 sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-y-0">
+    <div className="grid grid-cols-2 gap-3 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none sm:gap-4">
       {items.map((item) => (
-        <div key={item.label} className="p-5">
+        <div key={item.label} className="min-w-0 panel p-4 max-sm:odd:last:col-span-2 md:p-5">
           <Stat {...item} />
         </div>
       ))}
-    </Card>
+    </div>
   )
 }

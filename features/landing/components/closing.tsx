@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 export function Closing() {
   return (
     <section className="mx-auto max-w-7xl px-4 pb-16 md:px-6">
-      <div className="rounded-3xl bg-primary px-4 py-16 text-center text-primary-foreground lg:py-20">
+      <div className="rounded-4xl bg-primary px-4 py-16 text-center text-primary-foreground lg:py-20">
         <h2 className="mx-auto max-w-xl text-3xl font-bold tracking-tight text-balance md:text-5xl">
           Start with your rooms and a few photos
         </h2>

@@ -69,7 +69,7 @@ export function BarList({
         >
           <span className="truncate">{item.label}</span>
           <span
-            className="h-5 rounded-md bg-chart-1"
+            className="h-3 rounded-full bg-chart-1"
             style={{ width: `${(item.value / max) * 100}%` }}
           />
           <span className="text-right font-medium tabular-nums">{item.text}</span>

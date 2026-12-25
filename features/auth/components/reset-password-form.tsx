@@ -35,13 +35,13 @@ export function ResetPasswordForm() {
         control={form.control}
         name="password"
         label="New password"
-        icon={<LockIcon />} hideLabel
+        icon={<LockIcon />}
         description="Use 10 characters or more, with a number."
         type="password"
         autoComplete="new-password"
       />
-      <InputField control={form.control} name="repeat" label="Repeat new password" icon={<LockIcon />} hideLabel type="password" autoComplete="new-password" />
-      <Button type="submit" size="lg" className="h-11" disabled={resetPassword.isPending}>
+      <InputField control={form.control} name="repeat" label="Repeat new password" icon={<LockIcon />} type="password" autoComplete="new-password" />
+      <Button type="submit" size="lg" disabled={resetPassword.isPending}>
         Save new password
       </Button>
     </form>

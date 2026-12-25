@@ -66,13 +66,13 @@ export function HousekeepingPage() {
             <section key={status} aria-label={status} className="flex flex-col gap-2.5">
               <div className="flex h-8 items-center justify-between">
                 <StatusBadge status={status} />
-                <span className="text-xs text-muted-foreground tabular-nums">{column.length}</span>
+                <span className="text-sm font-semibold tabular-nums">{column.length}</span>
               </div>
               {column.map((task) => (
                 <CleaningCard key={task.room} task={task} />
               ))}
               {column.length === 0 && (
-                <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
+                <p className="rounded-2xl border border-dashed border-input p-5 text-center text-sm text-muted-foreground">
                   No rooms here
                 </p>
               )}

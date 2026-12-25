@@ -60,11 +60,11 @@ export function RoomTypesPage() {
         <ul
           role="status"
           aria-label="Loading room types"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         >
           {Array.from({ length: 4 }, (_, index) => (
-            <li key={index} className="rounded-xl border bg-card p-2.5">
-              <Skeleton className="aspect-16/9 w-full rounded-lg" />
+            <li key={index} className="panel p-2.5">
+              <Skeleton className="aspect-16/9 w-full rounded-xl" />
               <div className="flex flex-col gap-2 px-1.5 py-3">
                 <Skeleton className="h-5 w-2/3" />
                 <Skeleton className="h-4 w-1/3" />
@@ -79,11 +79,11 @@ export function RoomTypesPage() {
         </ul>
       )}
       {roomTypes && roomTypes.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {roomTypes.map((type) => (
             <li
               key={type.id}
-              className="flex flex-col rounded-xl border bg-card p-2.5 shadow-sm"
+              className="flex flex-col panel p-2.5"
             >
               <div className="relative">
                 <Image
@@ -91,19 +91,19 @@ export function RoomTypesPage() {
                   alt=""
                   width={640}
                   height={360}
-                  className="aspect-16/9 w-full rounded-lg object-cover"
+                  className="aspect-16/9 w-full rounded-xl object-cover"
                 />
-                <span className="absolute top-2.5 right-2.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
+                <span className="absolute top-2.5 right-2.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-foreground">
                   {type.code}
                 </span>
               </div>
               <div className="flex flex-1 flex-col gap-3 px-1.5 py-3">
                 <div>
-                  <h2 className="truncate text-base font-semibold">
+                  <h2 className="truncate text-lg font-semibold tracking-tight">
                     {type.name}
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground tabular-nums">
+                    <span className="text-base font-bold text-foreground tabular-nums">
                       {formatNpr(type.rate)}
                     </span>{" "}
                     per night
@@ -136,8 +136,9 @@ export function RoomTypesPage() {
                 </Button>
                 <Separator orientation="vertical" className="h-4 self-center!" />
                 <ConfirmDialog
-                  variant="destructive"
+                  variant="ghost"
                   size="sm"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   aria-label={`Delete ${type.name}`}
                   disabled={deleteRoomType.isPending}
                   title={`Delete ${type.name}?`}

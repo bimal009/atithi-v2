@@ -18,7 +18,7 @@ export function GuestPanel({ conversation }: { conversation: Conversation }) {
   const { data: reservation } = useReservation(conversation.reservationId ?? "")
 
   return (
-    <aside className="hidden w-72 shrink-0 flex-col border-l bg-card xl:flex">
+    <aside className="hidden w-72 shrink-0 flex-col border-l xl:flex">
       <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0">
         <div className="flex flex-col divide-y">
           <div className="flex flex-col gap-4 p-4">

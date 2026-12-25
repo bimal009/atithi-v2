@@ -21,7 +21,7 @@ export function PropertySidebar() {
   const { propertyId } = useParams<{ propertyId: string }>()
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar variant="floating" collapsible="icon">
       <SidebarHeader className="gap-4 p-3">
         <Link href="/overview" className="flex h-9 items-center px-1">
           <span className="group-data-[collapsible=icon]:hidden">

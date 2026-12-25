@@ -38,7 +38,7 @@ export function PlanTable({ renderAction }: { renderAction: (plan: Plan) => Reac
             key={plan.id}
             aria-label={plan.name}
             className={cn(
-              "flex flex-col rounded-2xl border bg-card p-6 @5xl:p-8",
+              "flex flex-col panel p-6 @5xl:p-8",
               plan.recommended && "border-primary ring-1 ring-primary"
             )}
           >

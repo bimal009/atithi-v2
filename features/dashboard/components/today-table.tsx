@@ -50,7 +50,7 @@ export function TodayTable({
   return (
     <Card className="gap-0 py-0">
       <ScrollArea className="border-b">
-        <Tabs value={tab} onValueChange={(value) => setTab(value)} className="px-4 py-1">
+        <Tabs value={tab} onValueChange={(value) => setTab(value)} className="p-3">
           <TabsList variant="line">
             {tabNames.map((name) => (
               <TabsTrigger key={name} value={name}>
@@ -62,7 +62,7 @@ export function TodayTable({
             ))}
           </TabsList>
         </Tabs>
-        <ScrollBar orientation="horizontal" />
+        <ScrollBar orientation="horizontal" className="max-md:hidden" />
       </ScrollArea>
       <Table>
         <TableHeader>

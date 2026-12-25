@@ -17,7 +17,7 @@ const VALUE = "rounded-r-lg px-3 text-right tabular-nums"
 export function CreditRates() {
   return (
     <div className="mt-4 grid gap-4 @3xl:grid-cols-2">
-      <section className="rounded-2xl border bg-card px-3 pt-5 pb-3">
+      <section className="panel px-3 pt-5 pb-3">
         <h3 className="px-3 text-base font-semibold">What a credit buys</h3>
         <p className="mt-1 mb-3 px-3 text-sm text-muted-foreground">Plan credits reset every month.</p>
         <Table>
@@ -37,7 +37,7 @@ export function CreditRates() {
           </TableBody>
         </Table>
       </section>
-      <section className="rounded-2xl border bg-card px-3 pt-5 pb-3">
+      <section className="panel px-3 pt-5 pb-3">
         <h3 className="px-3 text-base font-semibold">Need more?</h3>
         <p className="mt-1 mb-3 px-3 text-sm text-muted-foreground">Top-up credits last 12 months. Prices are plus VAT.</p>
         <Table>

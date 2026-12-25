@@ -39,14 +39,14 @@ export function MessagingForm({ id, settings }: { id: string; settings: Messagin
         </div>
       </SectionCard>
       <SectionCard title="How guests see it" description="First message, outside desk hours">
-        <div className="flex flex-col gap-2 rounded-lg bg-background p-3">
+        <div className="flex flex-col gap-2 rounded-2xl bg-muted p-4">
           <Bubble variant="outline">
-            <BubbleContent className="bg-card!">
+            <BubbleContent className="bg-white!">
               Namaste, do you have a room for 24 December?
             </BubbleContent>
           </Bubble>
           <Bubble align="end">
-            <BubbleContent className="bg-foreground! text-background!">
+            <BubbleContent className="bg-info! text-white!">
               Namaste! Our desk opens at 7:00. Tell us your dates and number of guests, and we will
               reply with prices first thing.
             </BubbleContent>

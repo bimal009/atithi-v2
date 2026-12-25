@@ -41,14 +41,14 @@ export function ForgotPasswordForm() {
         control={form.control}
         name="email"
         label="Email address"
-        icon={<MailIcon />} hideLabel
+        icon={<MailIcon />}
         type="email"
         autoComplete="email"
       />
       <Button
         type="submit"
         size="lg"
-        className="h-11"
+        
         disabled={forgotPassword.isPending}
       >
         {forgotPassword.isPending ? "Sending" : "Send reset link"}

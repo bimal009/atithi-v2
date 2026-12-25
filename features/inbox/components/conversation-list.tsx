@@ -27,8 +27,8 @@ export function ConversationList({
   )
 
   return (
-    <div className={cn("flex w-full shrink-0 flex-col border-r bg-card md:w-80", className)}>
-      <div className="flex flex-col gap-2 border-b p-3 pb-1">
+    <div className={cn("flex w-full shrink-0 flex-col border-r md:w-88", className)}>
+      <div className="flex flex-col gap-2 border-b p-3">
         <div className="*:w-full!">
           <SearchInput placeholder="Search guests" value={q} onChange={(value) => setParams({ q: value })} />
         </div>
@@ -53,22 +53,22 @@ export function ConversationList({
                 type="button"
                 aria-current={item.id === activeId}
                 onClick={() => setParams({ chat: item.id })}
-                className="flex w-full gap-3 px-4 py-3 text-left hover:bg-muted aria-current:bg-accent"
+                className="flex w-full gap-3 px-4 py-3.5 text-left hover:bg-muted aria-current:bg-accent"
               >
                 <span className="relative self-start">
                   <UserAvatar name={item.guest} className="size-9" />
-                  <span className="absolute -right-1 -bottom-1 rounded-full bg-card p-0.5">
+                  <span className="absolute -right-1 -bottom-1 rounded-full bg-white p-0.5">
                     <ChannelIcon channel={item.channel} size={13} />
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{item.guest}</span>
+                    <span className="truncate text-base font-semibold">{item.guest}</span>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {item.time}
                     </span>
                   </span>
-                  <span className="mt-0.5 block truncate text-xs">
+                  <span className="mt-0.5 block truncate text-sm">
                     {item.messages.findLast((message) => message.from !== "note")!.text}
                   </span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">{item.tag}</span>

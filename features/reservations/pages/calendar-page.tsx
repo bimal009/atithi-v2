@@ -31,9 +31,9 @@ export function CalendarPage() {
     setParams({ from: format(addDays(parseISO(from), days), "yyyy-MM-dd") })
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col bg-card">
+    <div className="m-3 flex min-w-0 flex-1 flex-col overflow-hidden panel">
       <div className="flex flex-wrap items-center gap-2 border-b p-4 md:px-6">
-        <h1 className="mr-2 text-xl font-semibold tracking-tight">Calendar</h1>
+        <h1 className="mr-2 text-2xl font-bold tracking-tight">Calendar</h1>
         <Button variant="outline" size="icon-sm" aria-label="Earlier" onClick={() => move(-7)}>
           <ChevronLeftIcon />
         </Button>
@@ -43,7 +43,7 @@ export function CalendarPage() {
         <Button variant="outline" size="icon-sm" aria-label="Later" onClick={() => move(7)}>
           <ChevronRightIcon />
         </Button>
-        <span className="text-sm font-medium tabular-nums">
+        <span className="text-base font-semibold tabular-nums">
           {format(parseISO(from), "d MMM")} to{" "}
           {format(addDays(parseISO(from), 13), "d MMM")}
         </span>
@@ -67,10 +67,10 @@ export function CalendarPage() {
         reservations={reservations.filter((item) => item.status !== "Cancelled")}
         roomTypes={roomTypes.filter((item) => type === "All" || item.name === type)}
       />
-      <div className="flex flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-xs text-muted-foreground md:px-6">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 px-4 py-3.5 text-sm text-muted-foreground md:px-6">
         {legend.map((status) => (
           <span key={status} className="inline-flex items-center gap-1.5">
-            <span className={`h-3.5 w-5 rounded-sm border ${barStyles[status]}`} />
+            <span className={`h-4 w-6 rounded-md border ${barStyles[status]}`} />
             {status}
           </span>
         ))}

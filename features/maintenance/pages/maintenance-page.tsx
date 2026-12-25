@@ -46,7 +46,7 @@ export function MaintenancePage() {
       <PageHeader title="Maintenance" description={`${open.length} open issues.`}>
         <ReportIssueDialog />
       </PageHeader>
-      <Tabs value={tab} onValueChange={(value) => setParams({ tab: value, issue: null })} className="border-b pb-1">
+      <Tabs value={tab} onValueChange={(value) => setParams({ tab: value, issue: null })}>
         <TabsList variant="line">
           <TabsTrigger value="open">Open {open.length}</TabsTrigger>
           <TabsTrigger value="resolved">Resolved {resolved.length}</TabsTrigger>

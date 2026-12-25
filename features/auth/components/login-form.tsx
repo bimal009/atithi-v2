@@ -34,7 +34,7 @@ export function LoginForm() {
         control={form.control}
         name="email"
         label="Email address"
-        icon={<MailIcon />} hideLabel
+        icon={<MailIcon />}
         type="email"
         autoComplete="email"
       />
@@ -42,7 +42,7 @@ export function LoginForm() {
         control={form.control}
         name="password"
         label="Password"
-        icon={<LockIcon />} hideLabel
+        icon={<LockIcon />}
         type="password"
         autoComplete="current-password"
       />
@@ -62,7 +62,7 @@ export function LoginForm() {
       <Button
         type="submit"
         size="lg"
-        className="h-11"
+        
         disabled={login.isPending}
       >
         {login.isPending ? "Logging in" : "Log in"}

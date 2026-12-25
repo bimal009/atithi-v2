@@ -61,21 +61,21 @@ export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
         </FormSection>
       </FormCard>
       <SectionCard title="Example chat" description="Guests always see that they are talking to an assistant">
-        <div className="flex flex-col gap-3 rounded-lg bg-background p-3">
+        <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
           <Bubble variant="outline">
-            <BubbleContent className="bg-card!">Kotha chha? 2 jana, 27 December</BubbleContent>
+            <BubbleContent className="bg-white!">Kotha chha? 2 jana, 27 December</BubbleContent>
           </Bubble>
           <Bubble align="end">
-            <BubbleContent className="bg-foreground! text-background!">
+            <BubbleContent className="bg-info! text-white!">
               Namaste! For 2 people on 27 December I have Standard Garden at NPR 6,400 before tax.
               Would you like me to hold it?
             </BubbleContent>
           </Bubble>
           <Bubble variant="outline">
-            <BubbleContent className="bg-card!">Can I bring my dog?</BubbleContent>
+            <BubbleContent className="bg-white!">Can I bring my dog?</BubbleContent>
           </Bubble>
           <Bubble align="end">
-            <BubbleContent className="bg-foreground! text-background!">
+            <BubbleContent className="bg-info! text-white!">
               I am not sure about that. I will ask the {handOverTo === "Front desk" ? "front desk" : handOverTo} and
               they will reply here soon.
             </BubbleContent>

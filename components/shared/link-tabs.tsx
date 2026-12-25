@@ -11,7 +11,7 @@ export function LinkTabs({ items }: { items: { label: string; href: string }[] }
   const pathname = usePathname()
 
   return (
-    <ScrollArea className="border-b">
+    <ScrollArea>
       <Tabs value={pathname} className="pb-1">
         <TabsList variant="line">
           {items.map((item) => (
@@ -26,7 +26,7 @@ export function LinkTabs({ items }: { items: { label: string; href: string }[] }
           ))}
         </TabsList>
       </Tabs>
-      <ScrollBar orientation="horizontal" />
+      <ScrollBar orientation="horizontal" className="max-md:hidden" />
     </ScrollArea>
   )
 }

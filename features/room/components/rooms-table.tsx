@@ -76,8 +76,9 @@ export function RoomsTable({
                   Edit
                 </Button>
                 <ConfirmDialog
-                  variant="destructive"
+                  variant="ghost"
                   size="sm"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   aria-label={`Delete room ${room.number}`}
                   disabled={deleteRoom.isPending}
                   title={`Delete room ${room.number}?`}

@@ -218,7 +218,7 @@ export function ReservationForm({
         </Card>
       </div>
 
-      <Card className="xl:sticky xl:top-20">
+      <Card className="xl:sticky xl:top-22">
         <CardHeader>
           <CardTitle>Summary</CardTitle>
           <CardDescription>

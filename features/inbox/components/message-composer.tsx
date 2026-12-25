@@ -43,7 +43,7 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
   )
 
   return (
-    <form onSubmit={onSubmit} className="border-t bg-card p-3">
+    <form onSubmit={onSubmit} className="border-t p-3">
       <Controller
         control={form.control}
         name="text"

@@ -7,14 +7,14 @@ import { NAV_LINKS } from "../api/content"
 
 export function LandingHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background/95">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-4 md:px-6">
+    <header className="sticky top-3 z-40 px-3">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 rounded-full glass bg-white/75 pr-2.5 pl-6">
         <Link href="/">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="mx-auto hidden gap-1 rounded-full bg-card p-1 text-sm md:flex">
+        <nav aria-label="Main" className="mx-auto hidden gap-1 text-sm font-medium md:flex">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="rounded-full px-4 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
+            <a key={link.href} href={link.href} className="rounded-full px-4 py-2 hover:bg-white">
               {link.label}
             </a>
           ))}

@@ -58,14 +58,14 @@ function BoxField({
         <div>
           <label
             className={cn(
-              "flex cursor-text items-center gap-3 rounded-2xl border px-4 py-2.5 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25",
+              "flex cursor-text items-center gap-3 rounded-2xl border border-input bg-white/80 px-4 py-2.5 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25",
               fieldState.invalid && "border-destructive",
             )}
           >
             <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
-              <span className="block text-xs text-muted-foreground">{label}</span>
-              <span className="flex gap-1.5 text-sm">
+              <span className="block truncate text-xs font-medium text-muted-foreground">{label}</span>
+              <span className="flex gap-1.5 text-base">
                 {prefix && (
                   <span className="text-muted-foreground">{prefix}</span>
                 )}
@@ -113,12 +113,12 @@ export function OrganizationStepForm() {
   const preview = useWatch({ control: form.control });
 
   return (
-    <div className="flex min-h-svh flex-col gap-8 bg-muted p-4 md:p-10">
-      <header>
+    <div className="flex min-h-svh flex-col gap-6 bg-[url(/scene.webp)] bg-cover bg-center p-4 md:p-8">
+      <header className="self-start rounded-full glass bg-white/75 px-5 py-3">
         <Logo />
       </header>
 
-      <main className="m-auto grid w-full max-w-md overflow-hidden rounded-3xl bg-card lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <main className="m-auto grid w-full max-w-md overflow-hidden rounded-3xl glass bg-white/85 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <form
           noValidate
           onSubmit={form.handleSubmit((values) => {
@@ -136,10 +136,10 @@ export function OrganizationStepForm() {
           className="flex flex-col gap-3 p-6 md:p-10"
         >
           <div className="mb-3">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-3xl font-bold tracking-tight">
               Tell us about your business
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               These details go on your invoices and are shared by all your
               properties.
             </p>
@@ -186,7 +186,7 @@ export function OrganizationStepForm() {
             name="size"
             render={({ field }) => (
               <div className="mt-2">
-                <p className="mb-2 text-sm text-muted-foreground">
+                <p className="mb-2 text-sm font-medium">
                   How many properties do you run?
                 </p>
                 <RadioGroup
@@ -198,7 +198,7 @@ export function OrganizationStepForm() {
                   {sizes.map((size) => (
                     <label
                       key={size}
-                      className="flex h-11 cursor-pointer items-center justify-center rounded-full border text-sm has-data-checked:border-primary has-data-checked:bg-accent has-data-checked:text-accent-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                      className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-input bg-white/70 text-sm font-medium has-data-checked:border-primary has-data-checked:bg-accent has-data-checked:text-accent-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
                     >
                       <span className="sr-only">
                         <RadioGroupItem value={size} />
@@ -235,7 +235,7 @@ export function OrganizationStepForm() {
             </div>
             <div className="flex-1 rounded-tl-2xl bg-primary/5 p-6">
               <div className="h-3 w-24 rounded-full bg-primary/15" />
-              <div className="mt-6 rounded-2xl bg-card p-7">
+              <div className="mt-6 panel p-7">
                 <span className="flex size-14 items-center justify-center rounded-full bg-primary text-xl font-semibold text-primary-foreground">
                   {preview.name?.trim().charAt(0).toUpperCase() || "H"}
                 </span>
@@ -255,7 +255,7 @@ export function OrganizationStepForm() {
         </div>
       </main>
 
-      <footer className="flex items-end justify-between gap-4 text-sm">
+      <footer className="flex items-center justify-between gap-4 rounded-full glass bg-white/75 py-2 pr-2 pl-6 text-sm">
         <div className="min-w-0">
           <p className="text-muted-foreground">Logged in as:</p>
           <p className="truncate font-medium">{session?.user.email}</p>

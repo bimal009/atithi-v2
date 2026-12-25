@@ -20,8 +20,8 @@ import { useDeleteProperty } from "../client/use-properties"
 
 export function PropertyCardSkeleton() {
   return (
-    <li className="rounded-xl border bg-card p-2.5">
-      <Skeleton className="aspect-16/9 w-full rounded-lg" />
+    <li className="panel p-2.5">
+      <Skeleton className="aspect-16/9 w-full rounded-xl" />
       <div className="flex flex-col gap-2 px-1.5 py-3">
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-4 w-1/3" />
@@ -55,7 +55,7 @@ export function PropertyCard({
   }
 
   return (
-    <li className="flex flex-col rounded-xl border bg-card p-2.5 shadow-sm">
+    <li className="flex flex-col panel p-2.5">
       <div className="relative">
         <Link href={href} tabIndex={-1} aria-hidden>
           <Image
@@ -63,10 +63,10 @@ export function PropertyCard({
             alt=""
             width={640}
             height={360}
-            className="aspect-16/9 w-full rounded-lg object-cover"
+            className="aspect-16/9 w-full rounded-xl object-cover"
           />
         </Link>
-        <span className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
+        <span className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-foreground">
           <span
             className={cn(
               "size-1.5 rounded-full",
@@ -78,7 +78,7 @@ export function PropertyCard({
       </div>
       <div className="flex flex-1 flex-col gap-3 px-1.5 py-3">
         <div>
-          <h2 className="truncate text-base font-semibold">
+          <h2 className="truncate text-lg font-semibold tracking-tight">
             <Link href={href} className="hover:underline">
               {property.name}
             </Link>
@@ -110,8 +110,9 @@ export function PropertyCard({
         </Button>
         <Separator orientation="vertical" className="h-4 self-center!" />
         <ConfirmDialog
-          variant="destructive"
+          variant="ghost"
           size="sm"
+          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           aria-label={`Delete ${property.name}`}
           disabled={deleteProperty.isPending}
           title={`Delete ${property.name}?`}

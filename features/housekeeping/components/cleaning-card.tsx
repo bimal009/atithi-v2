@@ -22,12 +22,12 @@ export function CleaningCard({ task }: { task: CleaningTask }) {
   const next = NEXT_STEP[task.status]
 
   return (
-    <Card size="sm" className={task.urgent ? "ring-primary" : undefined}>
+    <Card className={task.urgent ? "border-primary ring-1 ring-primary" : undefined}>
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg leading-5 font-semibold tabular-nums">{task.room}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">{task.roomType}</p>
+            <h3 className="text-2xl leading-7 font-bold tabular-nums">{task.room}</h3>
+            <p className="text-sm text-muted-foreground">{task.roomType}</p>
           </div>
           {task.urgent && (
             <Badge variant="accent">
@@ -38,10 +38,10 @@ export function CleaningCard({ task }: { task: CleaningTask }) {
         </div>
         <div>
           <p className="font-medium">{task.note}</p>
-          <p className="text-xs text-muted-foreground">{task.guest ?? "No guest"}</p>
+          <p className="text-sm text-muted-foreground">{task.guest ?? "No guest"}</p>
         </div>
         <div className="flex items-center justify-between gap-2 border-t pt-2.5">
-          <span className="flex min-w-0 items-center gap-1.5 text-xs">
+          <span className="flex min-w-0 items-center gap-2 text-sm">
             {task.cleaner ? (
               <UserAvatar name={task.cleaner} className="size-6" />
             ) : (
@@ -50,7 +50,7 @@ export function CleaningCard({ task }: { task: CleaningTask }) {
             <span className="truncate">{task.cleaner ?? "Not assigned"}</span>
           </span>
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             disabled={updateStatus.isPending}
             onClick={() => updateStatus.mutate({ room: task.room, status: next.status })}

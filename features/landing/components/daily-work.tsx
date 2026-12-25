@@ -7,7 +7,7 @@ const ITEMS = [
     image: "/landing/inbox.webp",
     width: 1744,
     height: 1100,
-    className: "bg-card lg:col-span-7",
+    className: "lg:col-span-7",
   },
   {
     title: "Housekeeping",
@@ -15,7 +15,7 @@ const ITEMS = [
     image: "/landing/housekeeping.webp",
     width: 1160,
     height: 1000,
-    className: "bg-card lg:col-span-5",
+    className: "lg:col-span-5",
   },
 ]
 
@@ -30,7 +30,7 @@ export function DailyWork() {
       </p>
       <div className="mt-12 grid gap-6 lg:grid-cols-12">
         {ITEMS.map((item) => (
-          <article key={item.title} className={`flex min-w-0 flex-col overflow-hidden rounded-3xl pt-6 pl-6 md:pt-8 md:pl-8 ${item.className}`}>
+          <article key={item.title} className={`flex min-w-0 flex-col overflow-hidden panel rounded-3xl pt-6 pl-6 md:pt-8 md:pl-8 ${item.className}`}>
             <h3 className="text-2xl font-bold tracking-tight">{item.title}</h3>
             <p className="mt-2 max-w-md pr-6 text-muted-foreground">{item.text}</p>
             <Image
