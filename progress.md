@@ -43,10 +43,11 @@ The dashboard, availability and website screens still use sample rooms and room 
 
 ## Database ready, screens not connected
 
+- `member`: people invited to an organization
 - `assistant`: booking assistant and chatbot settings, one row per property
 - `chat`, `chat_message`: website conversations
 
-Run `pnpm db:generate` and `pnpm db:migrate` for these.
+Their migrations are applied.
 
 ## Also done
 
@@ -69,6 +70,13 @@ Run `pnpm db:generate` and `pnpm db:migrate` for these.
 
 ## Change log
 
+- 2026-12-26: Removed the "Front desk" option; "Hand over to" lists members only.
+- 2026-12-26: `member`, `assistant` and `chat_message` use Postgres enums for their fixed lists; older tables stay text.
+- 2026-12-26: Removed the `role` table; roles are a fixed list on `member`.
+- 2026-12-26: Assistant, member and role zod schemas follow the record, create and update pattern of the other features.
+- 2026-12-26: Roles moved to their own `role` table per organization; `member` points to it.
+- 2026-12-26: Booking assistant "Hand over to" lists the front desk and active organization members (sample data).
+- 2026-12-26: Database table `member` for organization team members. Team screen not connected yet.
 - 2026-12-26: Booking assistant has its own page at /properties/[propertyId]/assistant, a sidebar link and its own `features/assistant` folder.
 - 2026-12-26: Booking assistant greeting replaced with extra instructions; the chat welcome message is now fixed.
 - 2026-12-26: Booking assistant has one default language (Nepali, English or Hindi) instead of a language list.

@@ -1,20 +1,23 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 import {
   assistantLanguages,
   chatSenders,
-  handOverOptions,
 } from "@/features/assistant/schema";
 
+import { member } from "./member";
 import { property } from "./property";
+
+export const assistantLanguage = pgEnum("assistant_language", assistantLanguages);
+export const chatSender = pgEnum("chat_sender", chatSenders);
 
 export const assistant = pgTable("assistant", {
   propertyId: text("property_id")
     .primaryKey()
     .references(() => property.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
-  language: text("language", { enum: assistantLanguages }).notNull(),
-  handOverTo: text("hand_over_to", { enum: handOverOptions }).notNull(),
+  language: assistantLanguage("language").notNull(),
+  handOverMemberId: text("hand_over_member_id").references(() => member.id, { onDelete: "set null" }),
   answerQuestions: boolean("answer_questions").notNull().default(true),
   checkRooms: boolean("check_rooms").notNull().default(true),
   holdRooms: boolean("hold_rooms").notNull().default(false),
@@ -52,7 +55,7 @@ export const chatMessage = pgTable(
     chatId: text("chat_id")
       .notNull()
       .references(() => chat.id, { onDelete: "cascade" }),
-    from: text("from", { enum: chatSenders }).notNull(),
+    from: chatSender("from").notNull(),
     text: text("text").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

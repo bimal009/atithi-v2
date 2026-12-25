@@ -3,6 +3,7 @@ export * from "./auth";
 export * from "./file";
 export * from "./floor";
 export * from "./guest";
+export * from "./member";
 export * from "./organization";
 export * from "./property";
 export * from "./room-type";

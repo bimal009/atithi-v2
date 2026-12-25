@@ -15,18 +15,23 @@ import { toast } from "@/components/ui/toast"
 import { InputField, SelectField, SwitchField, TextareaField } from "@/components/shared/form-fields"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
+import { useTeam } from "@/features/member/client/use-member"
 
 import { useSaveAssistant } from "../client/use-assistant"
-import { assistantLanguages, assistantSchema, handOverOptions, welcomeMessage, type AssistantValues } from "../schema"
+import { assistantLanguages, createAssistantSchema, welcomeMessage, type CreateAssistant } from "../schema"
 import { WebsiteChatCard } from "./website-chat-card"
 
-export function AssistantForm({ propertyId, assistant }: { propertyId: string; assistant: AssistantValues }) {
+export function AssistantForm({ propertyId, assistant }: { propertyId: string; assistant: CreateAssistant }) {
   const save = useSaveAssistant()
-  const form = useForm<AssistantValues>({
-    resolver: zodResolver(assistantSchema),
+  const { data: team = [] } = useTeam()
+  // The owner has no member row, and invited people cannot reply yet.
+  const members = team.filter((person) => person.role !== "Owner" && person.status === "Active")
+  const memberNames = Object.fromEntries(members.map((person) => [person.id, person.name]))
+  const form = useForm<CreateAssistant>({
+    resolver: zodResolver(createAssistantSchema),
     defaultValues: assistant,
   })
-  const [name, handOverTo] = useWatch({ control: form.control, name: ["name", "handOverTo"] })
+  const [name, handOverMemberId] = useWatch({ control: form.control, name: ["name", "handOverMemberId"] })
 
   const onSubmit = form.handleSubmit((values) =>
     save.mutate(values, {
@@ -58,7 +63,7 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
           <div className="grid gap-4 sm:grid-cols-3">
             <InputField control={form.control} name="name" icon={<BotIcon />} placeholder="Lakeside Assistant" label="Name shown" />
             <SelectField control={form.control} name="language" icon={<LanguagesIcon />} placeholder="Choose a language" label="Default language" options={assistantLanguages} />
-            <SelectField control={form.control} name="handOverTo" icon={<UserRoundIcon />} placeholder="Choose who takes over" label="Hand over to" options={handOverOptions} />
+            <SelectField control={form.control} name="handOverMemberId" icon={<UserRoundIcon />} placeholder="Choose a member" label="Hand over to" options={Object.keys(memberNames)} labels={memberNames} />
           </div>
         </FormSection>
         <FormSection title="Instructions" description="Added after the system instructions. Guests do not see them.">
@@ -88,7 +93,7 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
           </Bubble>
           <Bubble align="end">
             <BubbleContent className="bg-info! text-white!">
-              I am not sure about that. I will ask the {handOverTo === "Front desk" ? "front desk" : handOverTo} and
+              I am not sure about that. I will ask {memberNames[handOverMemberId ?? ""] ?? "our team"} and
               they will reply here soon.
             </BubbleContent>
           </Bubble>

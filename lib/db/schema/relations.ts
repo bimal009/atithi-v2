@@ -32,6 +32,22 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     properties: r.many.property(),
     files: r.many.file(),
+    members: r.many.member(),
+  },
+  member: {
+    organization: r.one.organization({
+      from: r.member.organizationId,
+      to: r.organization.id,
+      optional: false,
+    }),
+    user: r.one.user({
+      from: r.member.userId,
+      to: r.user.id,
+    }),
+    property: r.one.property({
+      from: r.member.propertyId,
+      to: r.property.id,
+    }),
   },
   property: {
     organization: r.one.organization({
@@ -196,6 +212,10 @@ export const relations = defineRelations(schema, (r) => ({
     }),
   },
   assistant: {
+    handOverMember: r.one.member({
+      from: r.assistant.handOverMemberId,
+      to: r.member.id,
+    }),
     property: r.one.property({
       from: r.assistant.propertyId,
       to: r.property.id,

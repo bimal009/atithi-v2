@@ -18,15 +18,15 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 
 import { useChatReply } from "../client/use-assistant"
-import { chatMessageSchema, welcomeMessage, type ChatMessage, type ChatMessageValues } from "../schema"
+import { createChatMessageSchema, welcomeMessage, type ChatMessage, type CreateChatMessage } from "../schema"
 
 const suggestions = ["Do you have a room?", "What is the price?", "When is check-in?"]
 
 export function ChatWindow({ name }: { name: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const reply = useChatReply()
-  const form = useForm<ChatMessageValues>({
-    resolver: zodResolver(chatMessageSchema),
+  const form = useForm<CreateChatMessage>({
+    resolver: zodResolver(createChatMessageSchema),
     defaultValues: { text: "" },
   })
 

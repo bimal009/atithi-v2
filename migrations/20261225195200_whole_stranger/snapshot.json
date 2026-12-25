@@ -1,0 +1,370 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4510d0cd-b81b-4dec-9613-83a348dfeb35",
+  "prevIds": [
+    "25b18c5e-e9ad-46ae-b9b3-215b3971b74f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "assistant_language"
+      ],
+      "writes": [
+        "s|enum|public.assistant_language",
+        "n|enum|public.assistant_language",
+        "e|enum|public.assistant_language",
+        "n|type|public.assistant_language"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "chat_sender"
+      ],
+      "writes": [
+        "s|enum|public.chat_sender",
+        "n|enum|public.chat_sender",
+        "e|enum|public.chat_sender",
+        "n|type|public.chat_sender"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "member_status"
+      ],
+      "writes": [
+        "s|enum|public.member_status",
+        "n|enum|public.member_status",
+        "e|enum|public.member_status",
+        "n|type|public.member_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "team_role"
+      ],
+      "writes": [
+        "s|enum|public.team_role",
+        "n|enum|public.team_role",
+        "e|enum|public.team_role",
+        "n|type|public.team_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member"
+      ],
+      "writes": [
+        "s|fk|public.member.member_role_id_role_id_fkey",
+        "n|fk|public.member.member_role_id_role_id_fkey",
+        "e|fk|public.member.member_role_id_role_id_fkey",
+        "n|con|public.member.member_role_id_role_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public",
+        "e|col|public.member.role_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "role"
+      ],
+      "writes": [
+        "s|tbl|public.role",
+        "n|tbl|public.role",
+        "e|tbl|public.role",
+        "n|rel|public.role",
+        "n|type|public.role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member",
+        "member_roleId_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_roleId_idx",
+        "n|idx|public.member_roleId_idx",
+        "e|idx|public.member_roleId_idx",
+        "n|rel|public.member_roleId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.member",
+        "n|sch|public",
+        "e|col|public.member.role_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member",
+        "role"
+      ],
+      "writes": [
+        "s|col|public.member.role",
+        "n|col|public.member.role",
+        "e|col|public.member.role"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|enum|public.team_role"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member",
+        "role_id"
+      ],
+      "writes": [
+        "s|col|public.member.role_id",
+        "n|col|public.member.role_id",
+        "e|col|public.member.role_id"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assistant",
+        "language"
+      ],
+      "writes": [
+        "s|colprop|public.assistant.language.type",
+        "s|colprop|public.assistant.language.default"
+      ],
+      "reads": [
+        "n|tbl|public.assistant",
+        "n|sch|public",
+        "n|col|public.assistant.language",
+        "n|enum|public.assistant_language"
+      ],
+      "sqlHash": "48a07f8416e3567b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_message",
+        "from"
+      ],
+      "writes": [
+        "s|colprop|public.chat_message.from.type",
+        "s|colprop|public.chat_message.from.default"
+      ],
+      "reads": [
+        "n|tbl|public.chat_message",
+        "n|sch|public",
+        "n|col|public.chat_message.from",
+        "n|enum|public.chat_sender"
+      ],
+      "sqlHash": "18a9f384b427174b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.member.status.type",
+        "s|colprop|public.member.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.member.status",
+        "n|enum|public.member_status"
+      ],
+      "sqlHash": "4b85ac02601c0804"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "assistant_language",
+        "values": [
+          "Nepali",
+          "English",
+          "Hindi"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_sender",
+        "values": [
+          "guest",
+          "assistant"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_status",
+        "values": [
+          "Invited",
+          "Active"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "team_role",
+        "values": [
+          "Admin",
+          "Manager",
+          "Accountant"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member",
+        "name": "role",
+        "type": "team_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"role\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"member\",\"role_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"role\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"role\",\"organization_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"role\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"role\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"member_roleId_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"role_organizationId_name_uidx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"member\",\"member_role_id_role_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"role\",\"role_organization_id_organization_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"role\",\"role_pkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"assistant\",\"language\"]",
+      "set": {
+        "type": "assistant_language",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"chat_message\",\"from\"]",
+      "set": {
+        "type": "chat_sender",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"member\",\"status\"]",
+      "set": {
+        "type": "member_status",
+        "typeSchema": "public"
+      }
+    }
+  ]
+}

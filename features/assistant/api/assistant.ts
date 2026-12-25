@@ -1,11 +1,11 @@
 import { delay } from "@/lib/delay"
 
-import type { AssistantValues } from "../schema"
+import { type CreateAssistant } from "../schema"
 
-let assistant: AssistantValues = {
+let assistant: CreateAssistant = {
   name: "Himalayan Retreat assistant",
   language: "Nepali",
-  handOverTo: "Front desk",
+  handOverMemberId: null,
   answerQuestions: true,
   checkRooms: true,
   holdRooms: true,
@@ -17,7 +17,7 @@ let assistant: AssistantValues = {
 
 export const getAssistant = () => delay(assistant)
 
-export function saveAssistant(values: AssistantValues) {
+export function saveAssistant(values: CreateAssistant) {
   assistant = values
   return delay(assistant)
 }
@@ -31,5 +31,5 @@ export function getChatReply(text: string) {
     return delay("Yes, we have rooms free. How many people, and from which date?")
   if (/check.?in|check.?out|time/.test(question))
     return delay("Check-in starts at 14:00 and check-out is by 12:00.")
-  return delay("I am not sure about that. I will ask the front desk and they will reply soon.")
+  return delay("I am not sure about that. I will ask our team and they will reply soon.")
 }
