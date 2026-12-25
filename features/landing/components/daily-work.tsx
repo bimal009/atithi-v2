@@ -4,7 +4,7 @@ const ITEMS = [
   {
     title: "One inbox for every message",
     text: "WhatsApp, Messenger and Instagram in one list, with the guest's booking beside the chat.",
-    image: "/landing/inbox.webp",
+    image: "/landing/app-inbox.webp",
     width: 1744,
     height: 1100,
     className: "lg:col-span-7",
@@ -12,7 +12,7 @@ const ITEMS = [
   {
     title: "Housekeeping",
     text: "Cleaners see which room to do first and mark it done on their phone.",
-    image: "/landing/housekeeping.webp",
+    image: "/landing/app-housekeeping.webp",
     width: 1160,
     height: 1000,
     className: "lg:col-span-5",

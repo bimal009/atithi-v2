@@ -4,7 +4,7 @@ import { websiteTemplates } from "@/features/website/api/website"
 
 export function TemplateStrip() {
   return (
-    <section className="py-16 lg:py-24">
+    <section className="pt-16 pb-8 lg:pt-24 lg:pb-10">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <h2 className="text-3xl font-bold tracking-tight md:text-5xl">Pick a design, add your photos</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">

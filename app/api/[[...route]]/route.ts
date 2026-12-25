@@ -11,6 +11,7 @@ import { organizationRoutes } from "./organization";
 import { propertyRoutes } from "./property";
 import { roomRoutes } from "./room";
 import { roomTypeRoutes } from "./room-type";
+import { venueRoutes } from "./venue";
 
 export type AppEnv = { Variables: AuthVariables };
 
@@ -26,7 +27,8 @@ const routes = app
   .route("/property", propertyRoutes)
   .route("/room-type", roomTypeRoutes)
   .route("/room", roomRoutes)
-  .route("/floor", floorRoutes);
+  .route("/floor", floorRoutes)
+  .route("/venue", venueRoutes);
 
 export type AppType = typeof routes;
 

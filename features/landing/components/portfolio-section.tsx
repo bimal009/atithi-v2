@@ -3,7 +3,7 @@ import Image from "next/image"
 export function PortfolioSection() {
   return (
     <section className="overflow-hidden">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-14 lg:py-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-14 lg:py-14">
         <div className="lg:order-last">
           <h2 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
             Two hotels or ten, one login
@@ -14,7 +14,7 @@ export function PortfolioSection() {
         </div>
         <div className="flex min-w-0 lg:justify-end">
           <Image
-            src="/landing/portfolio.webp"
+            src="/landing/app-owner.webp"
             alt="Owner view with occupancy and revenue for six properties"
             width={2000}
             height={1194}

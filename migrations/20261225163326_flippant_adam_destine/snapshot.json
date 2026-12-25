@@ -1,0 +1,554 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "17967389-f978-46ff-bcf0-9d13a4944493",
+  "prevIds": [
+    "d3638126-c72f-469f-b3ba-38debb97f70f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue"
+      ],
+      "writes": [
+        "s|tbl|public.venue",
+        "n|tbl|public.venue",
+        "e|tbl|public.venue",
+        "n|rel|public.venue",
+        "n|type|public.venue",
+        "n|rel|public.venue_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue_image"
+      ],
+      "writes": [
+        "s|tbl|public.venue_image",
+        "n|tbl|public.venue_image",
+        "e|tbl|public.venue_image",
+        "n|rel|public.venue_image",
+        "n|type|public.venue_image",
+        "n|rel|public.venue_image_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "venue",
+        "venue_propertyId_idx"
+      ],
+      "writes": [
+        "s|idx|public.venue_propertyId_idx",
+        "n|idx|public.venue_propertyId_idx",
+        "e|idx|public.venue_propertyId_idx",
+        "n|rel|public.venue_propertyId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.venue",
+        "n|sch|public",
+        "n|col|public.venue.property_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "venue",
+        "venue_propertyId_name_uidx"
+      ],
+      "writes": [
+        "s|idx|public.venue_propertyId_name_uidx",
+        "n|idx|public.venue_propertyId_name_uidx",
+        "e|idx|public.venue_propertyId_name_uidx",
+        "n|rel|public.venue_propertyId_name_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.venue",
+        "n|sch|public",
+        "n|col|public.venue.property_id",
+        "n|col|public.venue.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "venue_image",
+        "venueImage_fileId_idx"
+      ],
+      "writes": [
+        "s|idx|public.venueImage_fileId_idx",
+        "n|idx|public.venueImage_fileId_idx",
+        "e|idx|public.venueImage_fileId_idx",
+        "n|rel|public.venueImage_fileId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.venue_image",
+        "n|sch|public",
+        "n|col|public.venue_image.file_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue"
+      ],
+      "writes": [
+        "s|fk|public.venue.venue_property_id_property_id_fkey",
+        "n|fk|public.venue.venue_property_id_property_id_fkey",
+        "e|fk|public.venue.venue_property_id_property_id_fkey",
+        "n|con|public.venue.venue_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.venue",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.venue.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue_image"
+      ],
+      "writes": [
+        "s|fk|public.venue_image.venue_image_venue_id_venue_id_fkey",
+        "n|fk|public.venue_image.venue_image_venue_id_venue_id_fkey",
+        "e|fk|public.venue_image.venue_image_venue_id_venue_id_fkey",
+        "n|con|public.venue_image.venue_image_venue_id_venue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.venue_image",
+        "n|sch|public",
+        "n|tbl|public.venue",
+        "n|sch|public",
+        "n|col|public.venue_image.venue_id",
+        "n|col|public.venue.id",
+        "e|uniqueness|public.venue.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue_image"
+      ],
+      "writes": [
+        "s|fk|public.venue_image.venue_image_file_id_file_id_fkey",
+        "n|fk|public.venue_image.venue_image_file_id_file_id_fkey",
+        "e|fk|public.venue_image.venue_image_file_id_file_id_fkey",
+        "n|con|public.venue_image.venue_image_file_id_file_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.venue_image",
+        "n|sch|public",
+        "n|tbl|public.file",
+        "n|sch|public",
+        "n|col|public.venue_image.file_id",
+        "n|col|public.file.id",
+        "e|uniqueness|public.file.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "venue",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "venue_image",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "capacity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "price_unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "venue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "venue_propertyId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "venue_propertyId_name_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "venueImage_fileId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "file_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "venue_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "venue_image_venue_id_venue_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "venue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "venue",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "venue_image_file_id_file_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "file_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "file",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_image",
+        "name": "venue_image_pkey",
+        "columns": [
+          "venue_id",
+          "file_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue",
+        "name": "venue_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

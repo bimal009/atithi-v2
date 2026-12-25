@@ -21,13 +21,14 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Floors | List, add, edit, delete, floor plan view |
 | Room types | List, add, edit, delete, up to 10 photos, amenities |
 | Rooms | List, add, edit, delete, filters, floor plan view |
+| Venues | List, add, edit, delete, up to 10 photos |
 
 ## UI only (dummy data)
 
 - Overview, dashboard, analytics, reports
 - Reservations, calendar, availability, rate plans
 - Guests, payments, invoices, billing and plans
-- Housekeeping, maintenance, venues
+- Housekeeping, maintenance, hall bookings
 - Inbox, automation, notifications, search
 - Website builder, integrations, settings
 - Staff, team members, activity log
@@ -55,5 +56,7 @@ The dashboard, calendar, reservations, availability, rates and website screens s
 
 ## Change log
 
-- 2026-12-25: Redesigned the whole UI in a glass style. No change to API, data or routes. Side menu regrouped, larger text, status colours defined, landing screenshots retaken.
+- 2026-12-25: Added a photo uploader to the venue form (sample data, not uploaded).
+- 2026-12-25: Venues moved to the database: schema, photo list, API and client.
+- 2026-12-25: Redesigned the whole UI in a glass style. No change to API, data or routes. Side menu regrouped, larger text, status colours defined, landing screenshots retaken as `public/landing/app-*.webp`.
 - 2026-12-25: Added rooms API and page, floor schema, API and page, room type cards.

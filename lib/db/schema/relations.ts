@@ -45,7 +45,28 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     roomTypes: r.many.roomType(),
     floors: r.many.floor(),
+    venues: r.many.venue(),
     rooms: r.many.room(),
+  },
+  venue: {
+    property: r.one.property({
+      from: r.venue.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+    images: r.many.venueImage(),
+  },
+  venueImage: {
+    venue: r.one.venue({
+      from: r.venueImage.venueId,
+      to: r.venue.id,
+      optional: false,
+    }),
+    file: r.one.file({
+      from: r.venueImage.fileId,
+      to: r.file.id,
+      optional: false,
+    }),
   },
   floor: {
     property: r.one.property({

@@ -22,3 +22,4 @@ export const AUTH_BASE_PATH = `${API_BASE_PATH}/auth`;
 
 export const MAX_IMAGE_MB = 5;
 export const MAX_ROOM_IMAGES = 10;
+export const MAX_VENUE_IMAGES = 10;

@@ -26,13 +26,13 @@ import { toast } from "@/components/ui/toast"
 import { DateField, InputField, SelectField } from "@/components/shared/form-fields"
 import { TODAY } from "@/lib/constants"
 
+import type { Venue } from "../api/venues"
 import { useCreateBooking } from "../client/use-venues"
 import {
   bookingFormSchema,
   occasions,
   slots,
   type BookingFormValues,
-  type Venue,
 } from "../schema"
 
 export function BookingFormDialog({ venues, onClose }: { venues: Venue[]; onClose: () => void }) {
@@ -43,7 +43,7 @@ export function BookingFormDialog({ venues, onClose }: { venues: Venue[]; onClos
   })
 
   const submit = (values: BookingFormValues) =>
-    create.mutate(values, {
+    create.mutate({ venue: venues.find((venue) => venue.id === values.venueId)!, values }, {
       onSuccess: () => {
         toast.add({ title: `Hall booked for ${values.customer}`, type: "success" })
         onClose()

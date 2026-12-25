@@ -9,7 +9,8 @@ export async function removeUnusedImage(image: typeof file.$inferSelect) {
     (await db.query.property.findFirst({
       where: { coverFileId: image.id },
     })) ??
-    (await db.query.roomTypeImage.findFirst({ where: { fileId: image.id } }));
+    (await db.query.roomTypeImage.findFirst({ where: { fileId: image.id } })) ??
+    (await db.query.venueImage.findFirst({ where: { fileId: image.id } }));
   if (used) return;
   try {
     await imagekit.files.delete(image.fileId);

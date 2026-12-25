@@ -1,20 +1,36 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { createBooking, getBookings, getVenues, saveVenue } from "../api/venues"
+import {
+  createBooking,
+  createVenue,
+  deleteVenue,
+  getBookings,
+  getVenues,
+  updateVenue,
+} from "../api/venues"
 import type { VenueFormValues } from "../schema"
 
-export function useVenues() {
-  return useQuery({ queryKey: ["venues"], queryFn: getVenues })
+export function useVenues(propertyId: string) {
+  return useQuery({ queryKey: ["venues", propertyId], queryFn: () => getVenues(propertyId) })
 }
 
 export function useVenueBookings() {
   return useQuery({ queryKey: ["venue-bookings"], queryFn: getBookings })
 }
 
-export function useSaveVenue(venueId?: string) {
+export function useSaveVenue(propertyId: string, venueId?: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (values: VenueFormValues) => saveVenue(venueId, values),
+    mutationFn: (values: VenueFormValues) =>
+      venueId ? updateVenue(venueId, values) : createVenue(propertyId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["venues"] }),
+  })
+}
+
+export function useDeleteVenue() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteVenue,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["venues"] }),
   })
 }

@@ -1,24 +1,49 @@
+import type { InferResponseType } from "hono/client"
+
+import { api } from "@/lib/api/client"
 import { delay } from "@/lib/delay"
 
-import type { BookingFormValues, VenueFormValues } from "../schema"
-import { bookings, venues } from "./data"
+import type { BookingFormValues, VenueBooking, VenueFormValues } from "../schema"
 
-export const getVenues = () => delay([...venues])
+export type Venue = Extract<
+  InferResponseType<typeof api.venue.$get>,
+  { success: true }
+>["data"][number]
+
+export async function getVenues(propertyId: string) {
+  const res = await api.venue.$get({ query: { propertyId } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function createVenue(propertyId: string, values: VenueFormValues) {
+  const res = await api.venue.$post({ query: { propertyId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function updateVenue(venueId: string, values: VenueFormValues) {
+  const res = await api.venue[":venueId"].$patch({ param: { venueId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function deleteVenue(venueId: string) {
+  const res = await api.venue[":venueId"].$delete({ param: { venueId } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+const bookings: VenueBooking[] = []
 
 export const getBookings = () =>
   delay([...bookings].sort((a, b) => a.date.localeCompare(b.date)))
 
-export function saveVenue(venueId: string | undefined, values: VenueFormValues) {
-  const existing = venues.find((venue) => venue.id === venueId)
-  if (existing) return delay(Object.assign(existing, values))
-
-  const created = { ...values, id: crypto.randomUUID(), image: "/no-photo.svg" }
-  venues.push(created)
-  return delay(created)
-}
-
-export async function createBooking(values: BookingFormValues) {
-  const venue = venues.find((item) => item.id === values.venueId)!
+export async function createBooking({ venue, values }: { venue: Venue; values: BookingFormValues }) {
   if (values.guests > venue.capacity) {
     throw new Error(`${venue.name} holds ${venue.capacity} guests`)
   }
