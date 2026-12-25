@@ -28,16 +28,3 @@ export type Automation = AutomationFormValues & {
   result: string
   status: "Active" | "Paused" | "Draft"
 }
-
-export const assistantSchema = z.object({
-  name: z.string().min(2, "Enter a name"),
-  languages: z.enum(["Nepali and English", "Nepali, English and Hindi"]),
-  handOverTo: z.enum(["Front desk", "Sarita Poudel"]),
-  answerQuestions: z.boolean(),
-  checkRooms: z.boolean(),
-  holdRooms: z.boolean(),
-  confirmBookings: z.boolean(),
-  offerDiscounts: z.boolean(),
-})
-
-export type AssistantValues = z.infer<typeof assistantSchema>

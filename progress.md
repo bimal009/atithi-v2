@@ -30,15 +30,23 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 ## UI only (dummy data)
 
 - Overview, dashboard (except the arrivals table), analytics, reports
+- Website chatbot (public page `/chat/[propertyId]`, sample replies, iframe embed code) and booking assistant settings
 - Rooms to sell and closed dates
 - Payments, invoices, billing and plans
 - Housekeeping, maintenance, hall bookings
-- Inbox, automation, notifications, search
+- Inbox, automation rules, notifications, search
 - Website builder, integrations, settings
 - Staff, team members, activity log
 - Forgot and reset password
 
 The dashboard, availability and website screens still use sample rooms and room types.
+
+## Database ready, screens not connected
+
+- `assistant`: booking assistant and chatbot settings, one row per property
+- `chat`, `chat_message`: website conversations
+
+Run `pnpm db:generate` and `pnpm db:migrate` for these.
 
 ## Also done
 
@@ -54,13 +62,22 @@ The dashboard, availability and website screens still use sample rooms and room 
 
 ## Next (suggested)
 
-1. Availability: closed dates and rooms to sell
-2. Automation: booking confirmation and thank-you SMS (later)
+1. API for assistant settings, website chat
+2. Connect the chatbot to OpenAI
+3. Availability: closed dates and rooms to sell
+4. Booking confirmation and thank-you SMS (later)
 
 ## Change log
 
+- 2026-12-26: Booking assistant has its own page at /properties/[propertyId]/assistant, a sidebar link and its own `features/assistant` folder.
+- 2026-12-26: Booking assistant greeting replaced with extra instructions; the chat welcome message is now fixed.
+- 2026-12-26: Booking assistant has one default language (Nepali, English or Hindi) instead of a language list.
+- 2026-12-26: Removed the `automation` table; automation screens are reports and stay on sample data.
+- 2026-12-26: Fixed automation schema: unique rule names, shared status, sender and hand-over lists, `updatedAt`, property relations.
 - 2026-12-26: Guests moved to the database: list, add, profile, VIP flag and notes. Import is still a demo button.
 - 2026-12-26: Reservations moved to the database: guest, reservation and payment tables, API and screens. Search no longer lists sample bookings.
+- 2026-12-26: Website chatbot UI (sample replies): settings on Booking assistant, public chat page at /chat/[propertyId], iframe embed code.
+- 2026-12-26: Database tables for assistant settings and website chat. Screens not connected yet.
 - 2026-12-26: Failed saves always show a message; bad dates in the URL no longer crash Prices and Calendar; booking forms default to today; date math uses date-fns.
 - 2026-12-26: Property pages read route params on the server inside Suspense and pass ids as props; removed `usePropertyPath`.
 - 2026-12-26: Date fields use the shadcn calendar picker; past dates are blocked from the real current day.

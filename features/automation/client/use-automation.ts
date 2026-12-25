@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
-  getAssistant,
   getAutomation,
   getAutomations,
-  saveAssistant,
   saveAutomation,
   setAutomationStatus,
 } from "../api/automation"
@@ -34,17 +32,5 @@ export function useSetAutomationStatus(automationId: string) {
   return useMutation({
     mutationFn: (status: Automation["status"]) => setAutomationStatus(automationId, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["automations"] }),
-  })
-}
-
-export function useAssistant() {
-  return useQuery({ queryKey: ["assistant"], queryFn: getAssistant })
-}
-
-export function useSaveAssistant() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: saveAssistant,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["assistant"] }),
   })
 }

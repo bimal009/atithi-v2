@@ -1,9 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { BotIcon } from "lucide-react"
 
-import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
   Table,
@@ -26,15 +24,7 @@ export function AutomationsPage({ propertyId }: { propertyId: string }) {
 
   return (
     <Page>
-      <PageHeader title="Automation" description="Messages and tasks that run on their own.">
-        <Link
-          href={`${base}/automation/assistant`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          <BotIcon />
-          Booking assistant
-        </Link>
-      </PageHeader>
+      <PageHeader title="Automation" description="Messages and tasks that run on their own." />
       <Card className="py-0">
         <Table>
           <TableHeader>

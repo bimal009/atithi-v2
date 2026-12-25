@@ -1,6 +1,6 @@
 import { delay } from "@/lib/delay"
 
-import type { AssistantValues, Automation, AutomationFormValues } from "../schema"
+import type { Automation, AutomationFormValues } from "../schema"
 
 const automations: Automation[] = [
   { id: "booking-confirmation", name: "Booking confirmation", trigger: "A reservation is confirmed", waitHours: 0, sendBy: "WhatsApp", fallback: "Send by email", message: "Namaste {guest_name}, your {room_type} is confirmed from {check_in} to {check_out}.", createTask: false, runs: 184, result: "98% delivered", status: "Active" },
@@ -9,17 +9,6 @@ const automations: Automation[] = [
   { id: "review-request", name: "Review request", trigger: "1 day after check-out", waitHours: 0, sendBy: "WhatsApp", fallback: "Send by email", message: "Thank you for staying with us, {guest_name}. A short review helps us a lot: {review_link}", createTask: false, runs: 97, result: "34 reviews", status: "Active" },
   { id: "birthday-greeting", name: "Birthday greeting", trigger: "On the guest birthday", waitHours: 0, sendBy: "Email", fallback: "Do nothing", message: "Happy birthday {guest_name}, from everyone at {property}.", createTask: false, runs: 8, result: "100% delivered", status: "Paused" },
 ]
-
-let assistant: AssistantValues = {
-  name: "Himalayan Retreat assistant",
-  languages: "Nepali and English",
-  handOverTo: "Front desk",
-  answerQuestions: true,
-  checkRooms: true,
-  holdRooms: true,
-  confirmBookings: false,
-  offerDiscounts: false,
-}
 
 export const getAutomations = () => delay(automations.map((item) => ({ ...item })))
 
@@ -49,11 +38,4 @@ export function setAutomationStatus(automationId: string, status: Automation["st
   const automation = automations.find((item) => item.id === automationId)!
   automation.status = status
   return delay({ ...automation })
-}
-
-export const getAssistant = () => delay(assistant)
-
-export function saveAssistant(values: AssistantValues) {
-  assistant = values
-  return delay(assistant)
 }

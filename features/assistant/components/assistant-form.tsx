@@ -3,6 +3,7 @@
 import {
   BotIcon,
   LanguagesIcon,
+  ScrollTextIcon,
   UserRoundIcon,
 } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,14 +12,15 @@ import { useForm, useWatch } from "react-hook-form"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
-import { InputField, SelectField, SwitchField } from "@/components/shared/form-fields"
+import { InputField, SelectField, SwitchField, TextareaField } from "@/components/shared/form-fields"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
 
-import { useSaveAssistant } from "../client/use-automation"
-import { assistantSchema, type AssistantValues } from "../schema"
+import { useSaveAssistant } from "../client/use-assistant"
+import { assistantLanguages, assistantSchema, handOverOptions, welcomeMessage, type AssistantValues } from "../schema"
+import { WebsiteChatCard } from "./website-chat-card"
 
-export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
+export function AssistantForm({ propertyId, assistant }: { propertyId: string; assistant: AssistantValues }) {
   const save = useSaveAssistant()
   const form = useForm<AssistantValues>({
     resolver: zodResolver(assistantSchema),
@@ -55,13 +57,23 @@ export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
         <FormSection title="How it talks">
           <div className="grid gap-4 sm:grid-cols-3">
             <InputField control={form.control} name="name" icon={<BotIcon />} placeholder="Lakeside Assistant" label="Name shown" />
-            <SelectField control={form.control} name="languages" icon={<LanguagesIcon />} placeholder="Choose languages" label="Languages" options={["Nepali and English", "Nepali, English and Hindi"]} />
-            <SelectField control={form.control} name="handOverTo" icon={<UserRoundIcon />} placeholder="Choose who takes over" label="Hand over to" options={["Front desk", "Sarita Poudel"]} />
+            <SelectField control={form.control} name="language" icon={<LanguagesIcon />} placeholder="Choose a language" label="Default language" options={assistantLanguages} />
+            <SelectField control={form.control} name="handOverTo" icon={<UserRoundIcon />} placeholder="Choose who takes over" label="Hand over to" options={handOverOptions} />
           </div>
         </FormSection>
+        <FormSection title="Instructions" description="Added after the system instructions. Guests do not see them.">
+          <TextareaField control={form.control} name="instructions" icon={<ScrollTextIcon />} rows={5} label="Extra instructions" placeholder="Mention free airport pickup for stays of 3 nights or more." />
+        </FormSection>
+        <FormSection title="Website chatbot" description="The chat button guests see on your website.">
+          <SwitchField control={form.control} name="websiteChat" label="Show the chatbot" />
+        </FormSection>
       </FormCard>
+      <div className="flex min-w-0 flex-col gap-5">
       <SectionCard title="Example chat" description="Guests always see that they are talking to an assistant">
         <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
+          <Bubble align="end">
+            <BubbleContent className="bg-info! text-white!">{welcomeMessage}</BubbleContent>
+          </Bubble>
           <Bubble variant="outline">
             <BubbleContent className="bg-white!">Kotha chha? 2 jana, 27 December</BubbleContent>
           </Bubble>
@@ -83,6 +95,8 @@ export function AssistantForm({ assistant }: { assistant: AssistantValues }) {
           <p className="text-center text-xs text-muted-foreground">{name}</p>
         </div>
       </SectionCard>
+      <WebsiteChatCard propertyId={propertyId} />
+      </div>
     </form>
   )
 }

@@ -2,6 +2,7 @@ import {
   ActivityIcon,
   BanknoteIcon,
   BedDoubleIcon,
+  BotIcon,
   Building2Icon,
   CalendarDaysIcon,
   CalendarHeartIcon,
@@ -111,6 +112,7 @@ export function getPropertyNav(propertyId: string): NavGroup[] {
       folded: true,
       items: [
         { title: "Website", href: `${base}/website`, icon: GlobeIcon },
+        { title: "Booking assistant", href: `${base}/assistant`, icon: BotIcon },
         { title: "Automation", href: `${base}/automation`, icon: ZapIcon },
         { title: "Integrations", href: `${base}/integrations`, icon: PuzzleIcon },
       ],
