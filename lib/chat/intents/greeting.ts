@@ -1,5 +1,5 @@
 import type { ConversationRecord } from "@/features/conversation/schema";
-import { createMessage } from "../message";
+import { createMessage } from "../db/message";
 import { chatWithGreetingModel } from "../ai/greeting";
 import { AssistantRecord } from "@/features/assistant/schema";
 import { PastMessage } from "../type";

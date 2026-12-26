@@ -7,8 +7,8 @@ import {
   ConversationRecord,
   UpdateConversation,
 } from "@/features/conversation/schema";
-import { db } from "../db/db";
-import { conversation } from "../db/schema";
+import { db } from "../../db/db";
+import { conversation } from "../../db/schema";
 
 export const createConversation = async (
   data: CreateConversation,

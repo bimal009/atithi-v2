@@ -51,6 +51,9 @@ export const room = pgTable(
     index("room_propertyId_idx").on(table.propertyId),
     index("room_roomTypeId_idx").on(table.roomTypeId),
     index("room_floorId_idx").on(table.floorId),
-    uniqueIndex("room_propertyId_number_uidx").on(table.propertyId, table.number),
+    uniqueIndex("room_propertyId_number_uidx").on(
+      table.propertyId,
+      table.number,
+    ),
   ],
 );

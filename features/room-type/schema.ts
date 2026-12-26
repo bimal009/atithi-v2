@@ -39,8 +39,6 @@ export const roomTypeSchema = z.object({
   name: z.string().min(2, "Enter a name"),
   code: z.string().min(2, "2 to 4 letters").max(4, "2 to 4 letters"),
   description: z.string().max(300, "Keep it under 300 characters").nullable(),
-  // File ids in display order, the first one is the cover.
-  imageIds: z.array(z.string()).max(MAX_ROOM_IMAGES),
   bed: bedTypeSchema,
   size: z.number("Enter the size").int().positive("Enter the size"),
   adults: z.number("Enter a number").int().min(1, "At least 1"),
@@ -50,23 +48,42 @@ export const roomTypeSchema = z.object({
   extraAdult: z.number("Enter a price").int().min(0),
   child: z.number("Enter a price").int().min(0),
   amenities: z.array(z.enum(amenities)),
-  // Plans this room is sold on. A price replaces the plan's extra and discount.
-  ratePlans: z.array(
-    z.object({
-      ratePlanId: z.string(),
-      price: z.number().int().positive("Enter a price above 0").nullable(),
-    }),
-  ),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
 
 export type RoomTypeRecord = z.infer<typeof roomTypeSchema>;
 
+export const roomTypeImageSchema = z.object({
+  roomTypeId: z.string(),
+  fileId: z.string(),
+  position: z.number().int().min(0),
+});
+export type RoomTypeImageRecord = z.infer<typeof roomTypeImageSchema>;
+
+export const roomTypePriceSchema = z.object({
+  roomTypeId: z.string(),
+  date: z.iso.date(),
+  price: z.number().int().positive(),
+});
+export type RoomTypePriceRecord = z.infer<typeof roomTypePriceSchema>;
+
+export const ratePlanRoomTypeSchema = z.object({
+  ratePlanId: z.string(),
+  roomTypeId: z.string(),
+  price: z.number().int().positive("Enter a price above 0").nullable(),
+});
+export type RatePlanRoomTypeRecord = z.infer<typeof ratePlanRoomTypeSchema>;
+
+export const roomTypeRatePlanSchema = ratePlanRoomTypeSchema.pick({
+  ratePlanId: true,
+  price: true,
+});
+export type RoomTypeRatePlan = z.infer<typeof roomTypeRatePlanSchema>;
+
 const guestsFit = {
   path: ["maxGuests"],
   message: "Cannot be lower than adults",
-  // Runs even while other fields are still empty.
   when: () => true,
 };
 
@@ -76,44 +93,35 @@ const childrenFit = {
   when: () => true,
 };
 
-export const createRoomTypeSchema = roomTypeSchema
-  .pick({
-    name: true,
-    code: true,
-    description: true,
-    imageIds: true,
-    bed: true,
-    size: true,
-    adults: true,
-    maxGuests: true,
-    maxChildren: true,
-    rate: true,
-    extraAdult: true,
-    child: true,
-    amenities: true,
-    ratePlans: true,
+const roomTypeWriteSchema = roomTypeSchema.pick({
+  name: true,
+  code: true,
+  description: true,
+  bed: true,
+  size: true,
+  adults: true,
+  maxGuests: true,
+  maxChildren: true,
+  rate: true,
+  extraAdult: true,
+  child: true,
+  amenities: true,
+});
+
+export const createRoomTypeSchema = roomTypeWriteSchema
+  .extend({
+    imageIds: z.array(z.string()).max(MAX_ROOM_IMAGES),
+    ratePlans: z.array(roomTypeRatePlanSchema),
   })
   .refine((values) => values.maxGuests >= values.adults, guestsFit)
   .refine((values) => values.maxChildren < values.maxGuests, childrenFit);
 
 export type CreateRoomType = z.infer<typeof createRoomTypeSchema>;
 
-export const updateRoomTypeSchema = roomTypeSchema
-  .pick({
-    name: true,
-    code: true,
-    description: true,
-    imageIds: true,
-    bed: true,
-    size: true,
-    adults: true,
-    maxGuests: true,
-    maxChildren: true,
-    rate: true,
-    extraAdult: true,
-    child: true,
-    amenities: true,
-    ratePlans: true,
+export const updateRoomTypeSchema = roomTypeWriteSchema
+  .extend({
+    imageIds: z.array(z.string()).max(MAX_ROOM_IMAGES),
+    ratePlans: z.array(roomTypeRatePlanSchema),
   })
   .partial()
   .refine(
@@ -136,7 +144,6 @@ export type UpdateRoomType = z.infer<typeof updateRoomTypeSchema>;
 export const roomTypeFormSchema = createRoomTypeSchema;
 export type RoomTypeFormValues = CreateRoomType;
 
-// Shape used by the screens that still run on sample data.
 export type SampleRoomType = Omit<
   RoomTypeFormValues,
   "imageIds" | "maxChildren" | "ratePlans"

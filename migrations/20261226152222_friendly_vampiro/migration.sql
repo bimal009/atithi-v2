@@ -1,0 +1,1 @@
+ALTER TYPE "chat_intent" ADD VALUE 'room_info' BEFORE 'talk_to_human';

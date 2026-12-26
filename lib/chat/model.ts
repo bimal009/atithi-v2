@@ -5,6 +5,6 @@ export const chatModel = new ChatOpenAI({
   temperature: 0,
   apiKey: process.env.MUSE_API_KEY,
   configuration: { baseURL: "https://api.meta.ai/v1" },
-  timeout: 10_000,
+  timeout: 30_000,
   maxRetries: 1,
 });

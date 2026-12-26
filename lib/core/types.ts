@@ -25,8 +25,10 @@ export const CHAT_INTENT = z.enum([
   "cancel_booking",
   "venue_booking",
   "hotel_info",
+  "room_info",
   "talk_to_human",
   "greeting",
+  "unclear",
   "unknown",
 ]);
 
@@ -35,6 +37,8 @@ export type ChatIntent = z.infer<typeof CHAT_INTENT>;
 export const intentResultSchema = z.object({
   intent: CHAT_INTENT,
   type: CHAT_TYPE,
+  // The question to ask back when the intent is unclear, otherwise null.
+  clarification: z.string().nullable(),
 });
 
 export type IntentResult = z.infer<typeof intentResultSchema>;

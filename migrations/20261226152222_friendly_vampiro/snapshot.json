@@ -1,0 +1,46 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "52fb146e-a85b-4bb8-984f-9d0bc799d994",
+  "prevIds": [
+    "de4ee74c-6d3a-4c76-878b-beb3a5159608"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "chat_intent"
+      ],
+      "writes": [
+        "s|enum|public.chat_intent"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"chat_intent\"]",
+      "set": {
+        "values": [
+          "check_availability",
+          "check_price",
+          "book_room",
+          "view_booking",
+          "cancel_booking",
+          "venue_booking",
+          "hotel_info",
+          "room_info",
+          "talk_to_human",
+          "greeting",
+          "unknown"
+        ]
+      }
+    }
+  ]
+}

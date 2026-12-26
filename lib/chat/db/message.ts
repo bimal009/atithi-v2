@@ -8,8 +8,8 @@ import {
   UpdateMessage,
 } from "@/features/message/schema";
 import type { MessageRole, MessageStatus } from "@/lib/core/types";
-import { db } from "../db/db";
-import { conversation, message } from "../db/schema";
+import { db } from "../../db/db";
+import { conversation, message } from "../../db/schema";
 import { getConversation } from "./conversation";
 
 export const createMessage = async (
@@ -120,7 +120,7 @@ export const deleteMessage = async (
 export const getPastMessages = async (
   conversationId: string,
   excludeIds: string[],
-  limit: number = 10,
+  limit: number = 5,
 ): Promise<MessageRecord[]> => {
   const history = await db.query.message.findMany({
     where: {

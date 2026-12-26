@@ -20,7 +20,7 @@ export const chatWithGreetingModel = async (
   pastMessages: PastMessage[],
 ): Promise<GreetingChatResponse> => {
   try {
-    const context = parsePastMessages(pastMessages.slice(-6));
+    const context = parsePastMessages(pastMessages);
     const result = await greetingModel.invoke(
       [
         [

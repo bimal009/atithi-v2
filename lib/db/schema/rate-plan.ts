@@ -59,7 +59,10 @@ export const ratePlan = pgTable(
   },
   (table) => [
     index("ratePlan_propertyId_idx").on(table.propertyId),
-    uniqueIndex("ratePlan_propertyId_name_uidx").on(table.propertyId, table.name),
+    uniqueIndex("ratePlan_propertyId_name_uidx").on(
+      table.propertyId,
+      table.name,
+    ),
   ],
 );
 
@@ -72,7 +75,6 @@ export const ratePlanRoomType = pgTable(
     roomTypeId: text("room_type_id")
       .notNull()
       .references(() => roomType.id, { onDelete: "cascade" }),
-    // A fixed price that replaces the extra and discount.
     price: integer("price"),
   },
   (table) => [

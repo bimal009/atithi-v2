@@ -23,3 +23,12 @@ export const hotelInfoChatResponseSchema = z.object({
   message: z.string(),
 });
 export type HotelInfoChatResponse = z.infer<typeof hotelInfoChatResponseSchema>;
+
+export const roomsInfoChatResponseSchema = z.object({
+  message: z.string().describe("Reply to the guest. No image links or IDs"),
+  roomTypeIds: z
+    .array(z.string())
+    .describe("IDs of the room types mentioned, copied from the tool result"),
+});
+
+export type RoomsInfoChatResponse = z.infer<typeof roomsInfoChatResponseSchema>;

@@ -18,8 +18,8 @@ import { PageQuerySchema } from "@/lib/types/schema/responses";
 import {
   createConversation,
   updateConversation,
-} from "@/lib/chat/conversation";
-import { createMessage } from "@/lib/chat/message";
+} from "@/lib/chat/db/conversation";
+import { createMessage } from "@/lib/chat/db/message";
 import { db } from "@/lib/db/db";
 import { message } from "@/lib/db/schema";
 import { CONVERSATION_STATUS } from "@/lib/core/types";

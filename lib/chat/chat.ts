@@ -1,8 +1,8 @@
 import { after } from "next/server";
 import { CHAT_TYPE_SCORE, IntentResult, MessageRole } from "../core/types";
 import { redisClient } from "../redis";
-import { getConversation } from "./conversation";
-import { createMessage, getPastMessages } from "./message";
+import { getConversation } from "./db/conversation";
+import { createMessage, getPastMessages } from "./db/message";
 import { and, eq, inArray } from "drizzle-orm";
 import { getIntent } from "./ai/intent";
 import { db } from "../db/db";
@@ -16,8 +16,10 @@ import { cancelBooking } from "./intents/cancel-booking";
 import { viewBooking } from "./intents/view-booking";
 import { venueBooking } from "./intents/venue-booking";
 import { hotelInfo } from "./intents/hotel-info";
+import { roomInfo } from "./intents/room-info";
 import { talkToHuman } from "./intents/talk-to-human";
 import { greeting } from "./intents/greeting";
+import { unclearIntent } from "./intents/unclear";
 import { unknownIntent } from "./intents/unknown";
 import { PastMessage } from "./type";
 import { PropertyRecord } from "@/features/properties/schema";
@@ -39,12 +41,12 @@ export const chat = async (
             `chat:${conversation.id}`,
             "1",
             "EX",
-            5,
+            10,
             "NX",
           );
           if (!isFirst) return;
 
-          await new Promise((r) => setTimeout(r, 5000));
+          await new Promise((r) => setTimeout(r, 10000));
           const current = await getConversation(conversation.id, property.id);
           await processChat(current, assistant, property);
         } catch (error) {
@@ -88,7 +90,7 @@ export const processChat = async (
       .join("\n");
 
     const pastMessages = await getPastMessages(conversation.id, ids);
-    const intentResult = await getIntent(text, pastMessages.slice(-6));
+    const intentResult = await getIntent(text, pastMessages);
 
     if (
       CHAT_TYPE_SCORE[intentResult.type] >
@@ -156,11 +158,17 @@ export const processIntent = async (
     case "hotel_info":
       await hotelInfo(conversation, property, assistant, message, pastMessages);
       break;
+    case "room_info":
+      await roomInfo(conversation, property, assistant, message, pastMessages);
+      break;
     case "talk_to_human":
       await talkToHuman(conversation);
       break;
     case "greeting":
       await greeting(message, assistant, conversation, pastMessages);
+      break;
+    case "unclear":
+      await unclearIntent(conversation, intent.clarification);
       break;
     case "unknown":
       await unknownIntent(conversation);

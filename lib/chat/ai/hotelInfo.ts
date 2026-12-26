@@ -23,7 +23,7 @@ export const chatWithHotelInfoModel = async (
   pastMessages: PastMessage[],
 ): Promise<HotelInfoChatResponse> => {
   try {
-    const context = parsePastMessages(pastMessages.slice(-6));
+    const context = parsePastMessages(pastMessages);
     const result = await hotelInfoModel.invoke(
       [
         [

@@ -27,10 +27,14 @@ intent (what the guest wants):
 - view_booking: asks about their existing booking
 - cancel_booking: wants to cancel an existing booking
 - venue_booking: hall or venue for a wedding, party or meeting
-- hotel_info: facilities, location, parking, food, wifi, check-in time, policies or photos
+- hotel_info: facilities, location, parking, food, wifi, check-in time, policies or photos of the property
+- room_info: room types, beds, how many a room sleeps, what is in a room, or room photos
 - talk_to_human: wants staff or a call, or has a complaint or urgent problem
 - greeting: greetings, thanks, goodbyes, small talk, or questions about who the assistant is
-- unknown: none of the above, or unclear
+- unclear: about a stay or the hotel, but you cannot tell which of the above they want
+- unknown: nothing to do with the hotel, or gibberish
+
+clarification: only when the intent is unclear, one short question that asks which they want, in the guest's language and script, such as "Do you want to check availability or make a booking?". Otherwise null.
 
 type (how staff should treat it):
 - important: complaint, urgent or payment problem, or wants a human
@@ -74,6 +78,6 @@ Rules:
     return result;
   } catch (error) {
     console.error("getIntent failed", error);
-    return { intent: "unknown", type: "general" };
+    return { intent: "unknown", type: "general", clarification: null };
   }
 };

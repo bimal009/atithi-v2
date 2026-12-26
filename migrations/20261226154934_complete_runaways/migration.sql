@@ -1,0 +1,1 @@
+ALTER TYPE "chat_intent" ADD VALUE 'unclear' BEFORE 'unknown';

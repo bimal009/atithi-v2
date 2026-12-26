@@ -71,6 +71,16 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Rooms info calls the room tool with the default tool choice and reads the final reply.
+- 2026-12-26: Rooms info uses tool structured output so tool calls are not parsed as JSON replies.
+- 2026-12-26: Chat model timeout raised to 30 seconds so intent classification can finish.
+- 2026-12-26: Room type tool filters are required and nullable so the rooms info model can call them.
+- 2026-12-26: Chat history loads the last 5 messages from the database.
+- 2026-12-26: Room type schemas match the database tables; create and update extend them with photos and rate plans.
+- 2026-12-26: Moved the room type rate plan fields into their own schema.
+- 2026-12-26: Added the unclear intent: the assistant asks the guest what they meant.
+- 2026-12-26: Room type chat lookup applies typed Drizzle filters and returns image ids and rate plans.
+- 2026-12-26: Added the room_info chat intent (it only logs for now).
 - 2026-12-26: Chat models import `chatModel` from `lib/chat/model.ts`.
 - 2026-12-26: Chat POST passes the loaded conversation, its property and that property's assistant.
 - 2026-12-26: Chat POST uses the saved assistant only; a missing assistant returns not found.
