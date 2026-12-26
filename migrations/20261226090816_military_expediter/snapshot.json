@@ -1,0 +1,106 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "520ece08-ac08-492f-a92e-3b352abc598f",
+  "prevIds": [
+    "28785269-ea26-43dc-84cd-6479347eeaae"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "chat_intent"
+      ],
+      "writes": [
+        "s|enum|public.chat_intent",
+        "n|enum|public.chat_intent",
+        "e|enum|public.chat_intent",
+        "n|type|public.chat_intent"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ai_calls",
+        "intent"
+      ],
+      "writes": [
+        "s|colprop|public.ai_calls.intent.type",
+        "s|colprop|public.ai_calls.intent.default"
+      ],
+      "reads": [
+        "n|tbl|public.ai_calls",
+        "n|sch|public",
+        "n|col|public.ai_calls.intent",
+        "n|enum|public.chat_intent"
+      ],
+      "sqlHash": "c2458ee06ab80a2c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "messages",
+        "intent"
+      ],
+      "writes": [
+        "s|colprop|public.messages.intent.type",
+        "s|colprop|public.messages.intent.default"
+      ],
+      "reads": [
+        "n|tbl|public.messages",
+        "n|sch|public",
+        "n|col|public.messages.intent",
+        "n|enum|public.chat_intent"
+      ],
+      "sqlHash": "805a9ce44bdf8a9d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_intent",
+        "values": [
+          "check_availability",
+          "check_price",
+          "book_room",
+          "view_booking",
+          "cancel_booking",
+          "venue_booking",
+          "hotel_info",
+          "talk_to_human",
+          "greeting",
+          "unknown"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"intent\"]",
+      "set": {
+        "type": "chat_intent",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"messages\",\"intent\"]",
+      "set": {
+        "type": "chat_intent",
+        "typeSchema": "public"
+      }
+    }
+  ]
+}

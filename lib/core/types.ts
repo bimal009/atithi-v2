@@ -51,3 +51,6 @@ export type HandledBy = z.infer<typeof HANDLED_BY>;
 
 export const MESSAGE_ROLE = z.enum(["guest", "bot", "staff"]);
 export type MessageRole = z.infer<typeof MESSAGE_ROLE>;
+
+export const MESSAGE_TYPE = z.enum(["text", "image", "voice", "video", "file", "link"]);
+export type MessageType = z.infer<typeof MESSAGE_TYPE>;

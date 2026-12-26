@@ -72,6 +72,10 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Messages record their type (text, image, voice, video, file, link) and the message they reply to; the Meta webhook fills both.
+- 2026-12-26: `intent` on `messages` and `ai_calls` is a database enum (`chat_intent`).
+- 2026-12-26: Chat test page moved to `/properties/:propertyId/chat`, inside the dashboard.
+- 2026-12-26: `/chat` test page with sample guest messages; replies are still samples.
 - 2026-12-26: Facebook callback only saves the Page; subscribing happens from the Connect button.
 - 2026-12-26: The connected Facebook Page has a Connect / Reconnect button for the message subscription.
 - 2026-12-26: One Facebook Page per property, checked by the API; the connect button hides once a Page is connected.

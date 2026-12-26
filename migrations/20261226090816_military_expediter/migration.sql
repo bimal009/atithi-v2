@@ -1,0 +1,3 @@
+CREATE TYPE "chat_intent" AS ENUM('check_availability', 'check_price', 'book_room', 'view_booking', 'cancel_booking', 'venue_booking', 'hotel_info', 'talk_to_human', 'greeting', 'unknown');--> statement-breakpoint
+ALTER TABLE "ai_calls" ALTER COLUMN "intent" SET DATA TYPE "chat_intent" USING "intent"::"chat_intent";--> statement-breakpoint
+ALTER TABLE "messages" ALTER COLUMN "intent" SET DATA TYPE "chat_intent" USING "intent"::"chat_intent";

@@ -60,6 +60,16 @@ export const metaWebhookSchema = z.object({
                 mid: z.string(),
                 text: z.string().optional(),
                 is_echo: z.boolean().optional(),
+                reply_to: z.object({ mid: z.string().optional() }).optional(),
+                attachments: z
+                  .array(
+                    z.object({
+                      type: z.string(),
+                      url: z.string().nullish(),
+                      payload: z.object({ url: z.string().nullish() }).nullish(),
+                    })
+                  )
+                  .optional(),
               })
               .optional(),
           })

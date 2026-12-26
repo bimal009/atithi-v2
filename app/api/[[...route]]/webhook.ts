@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 
 import { metaWebhookSchema } from "@/features/integrations/schema";
+import type { MessageType } from "@/lib/core/types";
 import { db } from "@/lib/db/db";
 import { conversation, message } from "@/lib/db/schema";
 
@@ -14,6 +15,15 @@ function signedByMeta(body: string, header: string | undefined) {
     timingSafeEqual(Buffer.from(header), Buffer.from(expected))
   );
 }
+
+// Meta's attachment names. Anything else, such as a location, is kept as a file.
+const attachmentTypes: Record<string, MessageType> = {
+  image: "image",
+  audio: "voice",
+  video: "video",
+  file: "file",
+  fallback: "link",
+};
 
 export const metaWebhookRoutes = new Hono()
   // Meta calls this once, when the webhook address is saved in the app settings.
@@ -63,13 +73,31 @@ export const metaWebhookRoutes = new Hono()
           })
           .returning({ id: conversation.id });
 
+        const { mid, text, attachments, reply_to } = event.message;
+        // One row for each Meta message, so only its first attachment is kept.
+        const attachment = attachments?.[0];
+        let type: MessageType = "text";
+        if (attachment) type = attachmentTypes[attachment.type] ?? "file";
+        else if (text && /^https?:\/\/\S+$/.test(text)) type = "link";
+        const url = attachment?.payload?.url ?? attachment?.url;
+        // A shared link comes with the words around it, which are worth keeping.
+        const content = type === "text" || type === "link" ? (text ?? url) : (url ?? text);
+
+        const original = reply_to?.mid
+          ? await db.query.message.findFirst({
+              where: { conversationId: thread.id, externalMessageId: reply_to.mid },
+            })
+          : undefined;
+
         await db
           .insert(message)
           .values({
             conversationId: thread.id,
             role: "guest",
-            content: event.message.text ?? "[attachment]",
-            externalMessageId: event.message.mid,
+            type,
+            content: content ?? "[attachment]",
+            replyToId: original?.id,
+            externalMessageId: mid,
           })
           .onConflictDoNothing();
       }

@@ -1,14 +1,35 @@
-import { index, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  type AnyPgColumn,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
-import { CHAT_TYPE, CONVERSATION_CHANNEL, HANDLED_BY, MESSAGE_ROLE } from "@/lib/core/types";
+import {
+  CHAT_INTENT,
+  CHAT_TYPE,
+  CONVERSATION_CHANNEL,
+  HANDLED_BY,
+  MESSAGE_ROLE,
+  MESSAGE_TYPE,
+} from "@/lib/core/types";
 
 import { integration } from "./integration";
 import { property } from "./property";
 
-export const conversationChannel = pgEnum("conversation_channel", CONVERSATION_CHANNEL.enum);
+export const conversationChannel = pgEnum(
+  "conversation_channel",
+  CONVERSATION_CHANNEL.enum,
+);
+export const chatIntent = pgEnum("chat_intent", CHAT_INTENT.enum);
 export const chatType = pgEnum("chat_type", CHAT_TYPE.enum);
 export const handledBy = pgEnum("handled_by", HANDLED_BY.enum);
 export const messageRole = pgEnum("message_role", MESSAGE_ROLE.enum);
+export const messageType = pgEnum("message_type", MESSAGE_TYPE.enum);
 
 export const conversation = pgTable(
   "conversations",
@@ -18,12 +39,18 @@ export const conversation = pgTable(
       .notNull()
       .references(() => property.id, { onDelete: "cascade" }),
     channel: conversationChannel("channel").notNull().default("website"),
-    integrationId: uuid("integration_id").references(() => integration.id, { onDelete: "set null" }),
+    integrationId: uuid("integration_id").references(() => integration.id, {
+      onDelete: "set null",
+    }),
     externalContactId: text("external_contact_id").notNull(),
     chatType: chatType("chat_type").notNull().default("general"),
     handledBy: handledBy("handled_by").notNull().default("bot"),
-    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).defaultNow().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     unique("conversations_property_contact_uq").on(
@@ -31,7 +58,10 @@ export const conversation = pgTable(
       table.channel,
       table.externalContactId,
     ),
-    index("conversations_inbox_idx").on(table.propertyId, table.lastMessageAt.desc()),
+    index("conversations_inbox_idx").on(
+      table.propertyId,
+      table.lastMessageAt.desc(),
+    ),
   ],
 );
 
@@ -43,13 +73,25 @@ export const message = pgTable(
       .notNull()
       .references(() => conversation.id, { onDelete: "cascade" }),
     role: messageRole("role").notNull(),
+    type: messageType("type").notNull().default("text"),
     content: text("content").notNull(),
-    intent: text("intent"),
+    replyToId: uuid("reply_to_id").references((): AnyPgColumn => message.id, {
+      onDelete: "set null",
+    }),
+    intent: chatIntent("intent"),
     externalMessageId: text("external_message_id"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
-    unique("messages_conversation_external_uq").on(table.conversationId, table.externalMessageId),
-    index("messages_conversation_idx").on(table.conversationId, table.createdAt),
+    unique("messages_conversation_external_uq").on(
+      table.conversationId,
+      table.externalMessageId,
+    ),
+    index("messages_conversation_idx").on(
+      table.conversationId,
+      table.createdAt,
+    ),
   ],
 );

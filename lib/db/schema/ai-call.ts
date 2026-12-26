@@ -2,7 +2,7 @@ import { bigserial, index, integer, pgEnum, pgTable, text, timestamp, uuid } fro
 
 import { AI_CALL_KIND, AI_CALL_STATUS } from "@/lib/core/types";
 
-import { message } from "./conversation";
+import { chatIntent, message } from "./conversation";
 import { property } from "./property";
 
 export const aiCallKind = pgEnum("ai_call_kind", AI_CALL_KIND.enum);
@@ -23,7 +23,7 @@ export const aiCall = pgTable(
     latencyMs: integer("latency_ms"),
     status: aiCallStatus("status").notNull(),
     error: text("error"),
-    intent: text("intent"),
+    intent: chatIntent("intent"),
     chatType: text("chat_type"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },

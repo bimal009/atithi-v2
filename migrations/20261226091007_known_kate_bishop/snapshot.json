@@ -1,0 +1,158 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ad47493d-fee4-492d-8381-e1dcdf5b204d",
+  "prevIds": [
+    "520ece08-ac08-492f-a92e-3b352abc598f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "message_type"
+      ],
+      "writes": [
+        "s|enum|public.message_type",
+        "n|enum|public.message_type",
+        "e|enum|public.message_type",
+        "n|type|public.message_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "messages",
+        "type"
+      ],
+      "writes": [
+        "s|col|public.messages.type",
+        "n|col|public.messages.type",
+        "e|col|public.messages.type"
+      ],
+      "reads": [
+        "n|tbl|public.messages",
+        "n|sch|public",
+        "n|enum|public.message_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "messages",
+        "reply_to_id"
+      ],
+      "writes": [
+        "s|col|public.messages.reply_to_id",
+        "n|col|public.messages.reply_to_id",
+        "e|col|public.messages.reply_to_id"
+      ],
+      "reads": [
+        "n|tbl|public.messages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "messages"
+      ],
+      "writes": [
+        "s|fk|public.messages.messages_reply_to_id_messages_id_fkey",
+        "n|fk|public.messages.messages_reply_to_id_messages_id_fkey",
+        "e|fk|public.messages.messages_reply_to_id_messages_id_fkey",
+        "n|con|public.messages.messages_reply_to_id_messages_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.messages",
+        "n|sch|public",
+        "n|tbl|public.messages",
+        "n|sch|public",
+        "n|col|public.messages.reply_to_id",
+        "n|col|public.messages.id",
+        "e|uniqueness|public.messages.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "message_type",
+        "values": [
+          "text",
+          "image",
+          "voice",
+          "video",
+          "file",
+          "link"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messages",
+        "name": "type",
+        "type": "message_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'text'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messages",
+        "name": "reply_to_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messages",
+        "name": "messages_reply_to_id_messages_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reply_to_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "messages",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}
