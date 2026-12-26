@@ -2,7 +2,7 @@ import { createAgent, providerStrategy } from "langchain";
 
 import { AssistantRecord } from "@/features/assistant/schema";
 
-import { parsePastMessages } from "../helpers";
+import { FALLBACK_MESSAGE, parsePastMessages } from "../helpers";
 import { chatModel } from "../model";
 import {
   PastMessage,
@@ -44,6 +44,7 @@ Rules (these override the hotel's instructions):
 - Always get room details from get_room_types. Never invent rooms, amenities or prices.
 - rate is the base price per night. Call it approximate and ask for dates to confirm.
 - Don't state availability, discounts or booking confirmations.
+- Don't mention taxes, fees or inclusions unless they appear in the room data.
 - If no room matches, call get_room_types with every filter set to null and suggest the closest option or two rooms.
 - Keep it short. Reply in the guest's language and script. If unclear, use: ${assistant.language}.`,
     });
@@ -63,12 +64,11 @@ Rules (these override the hotel's instructions):
     if (!result.structuredResponse) {
       throw new Error("Rooms info model returned no structured response");
     }
-    console.log("result", result);
     return result.structuredResponse;
   } catch (error) {
     console.error("chatWithRoomsInfoModel failed", error);
     return {
-      message: "I'm sorry, someone from our team will get back to you soon.",
+      message: FALLBACK_MESSAGE,
       roomTypeIds: [],
     };
   }

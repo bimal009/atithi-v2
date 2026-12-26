@@ -71,7 +71,7 @@ Their migrations are applied.
 
 ## Change log
 
-- 2026-12-26: Rooms info calls the room tool with the default tool choice and reads the final reply.
+- 2026-12-26: Rooms info binds get_room_types with tool choice auto and runs the tool calls itself.
 - 2026-12-26: Rooms info uses tool structured output so tool calls are not parsed as JSON replies.
 - 2026-12-26: Chat model timeout raised to 30 seconds so intent classification can finish.
 - 2026-12-26: Room type tool filters are required and nullable so the rooms info model can call them.

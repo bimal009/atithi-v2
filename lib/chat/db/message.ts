@@ -11,6 +11,7 @@ import type { MessageRole, MessageStatus } from "@/lib/core/types";
 import { db } from "../../db/db";
 import { conversation, message } from "../../db/schema";
 import { getConversation } from "./conversation";
+import { FALLBACK_MESSAGE } from "../helpers";
 
 export const createMessage = async (
   data: CreateMessage,
@@ -126,6 +127,7 @@ export const getPastMessages = async (
     where: {
       conversationId,
       id: { notIn: excludeIds },
+      content: { ne: FALLBACK_MESSAGE },
       OR: [{ role: { ne: "guest" } }, { status: { ne: "pending" } }],
     },
     orderBy: { createdAt: "desc" },

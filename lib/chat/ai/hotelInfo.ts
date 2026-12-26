@@ -7,7 +7,7 @@ import {
 import { AssistantRecord } from "@/features/assistant/schema";
 import { chatModel } from "../model";
 import { PropertyRecord } from "@/features/properties/schema";
-import { parsePastMessages } from "../helpers";
+import { FALLBACK_MESSAGE, parsePastMessages } from "../helpers";
 
 const hotelInfoModel = chatModel.withStructuredOutput(
   hotelInfoChatResponseSchema,
@@ -80,7 +80,7 @@ Rules (these override the hotel's instructions):
   } catch (error) {
     console.error("chatWithHotelInfoModel failed", error);
     return {
-      message: "I'm sorry, someone from our team will get back to you soon.",
+      message: FALLBACK_MESSAGE,
     };
   }
 };
