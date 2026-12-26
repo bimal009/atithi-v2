@@ -5,7 +5,7 @@ export function OrganizationFormSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="flex min-h-svh flex-col gap-6 bg-[url(/scene.webp)] bg-cover bg-center p-4 md:p-8"
+      className="flex min-h-svh flex-col gap-6 bg-background p-4 md:p-8"
     >
       <header className="self-start rounded-full glass bg-white/75 px-5 py-3">
         <Logo />

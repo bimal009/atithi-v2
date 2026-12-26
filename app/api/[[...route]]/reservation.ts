@@ -54,35 +54,37 @@ async function findFreeRooms(
 
 export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
+  .get("/", async (c) => {
+    const rows = await db.query.reservation.findMany({
+      where: { property: { organizationId: c.get("organization").id } },
+      with: { property: true, guest: true, roomType: true, room: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return ok(c, rows);
+  })
+  .get("/property/:propertyId", async (c) => {
+    const rows = await db.query.reservation.findMany({
+      where: {
+        propertyId: c.req.param("propertyId"),
+        property: { organizationId: c.get("organization").id },
+      },
+      with: { property: true, guest: true, roomType: true, room: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return ok(c, rows);
+  })
   .get(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string().optional() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
-    async (c) => {
-      const { propertyId } = c.req.valid("query");
-      const rows = await db.query.reservation.findMany({
-        where: {
-          propertyId,
-          property: { organizationId: c.get("organization").id },
-        },
-        with: { property: true, guest: true, roomType: true, room: true },
-        orderBy: { createdAt: "desc" },
-      });
-      return ok(c, rows);
-    },
-  )
-  .get(
-    "/free-rooms",
+    "/free-rooms/:propertyId",
     zValidator(
       "query",
-      z.object({ propertyId: z.string(), checkIn: z.iso.date(), checkOut: z.iso.date() }),
+      z.object({ checkIn: z.iso.date(), checkOut: z.iso.date() }),
       (result) => {
         if (!result.success) throw result.error;
       },
     ),
     async (c) => {
-      const { propertyId, checkIn, checkOut } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
+      const { checkIn, checkOut } = c.req.valid("query");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
       });
@@ -109,15 +111,12 @@ export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>(
     return ok(c, found);
   })
   .post(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     zValidator("json", reservationFormSchema, (result) => {
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const values = c.req.valid("json");
       const { checkIn, checkOut } = values;
       const today = todayDate();

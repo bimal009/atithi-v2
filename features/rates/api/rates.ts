@@ -7,19 +7,19 @@ import type { PriceFormValues, RatePlanFormValues } from "../schema"
 import { availability } from "./data"
 
 export type RatePlan = Extract<
-  InferResponseType<(typeof api)["rate-plan"]["$get"]>,
+  InferResponseType<(typeof api)["rate-plan"][":propertyId"]["$get"]>,
   { success: true }
 >["data"][number]
 
 export async function getRatePlans(propertyId: string) {
-  const res = await api["rate-plan"].$get({ query: { propertyId } })
+  const res = await api["rate-plan"][":propertyId"].$get({ param: { propertyId } })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
 }
 
 export async function createRatePlan(propertyId: string, values: RatePlanFormValues) {
-  const res = await api["rate-plan"].$post({ query: { propertyId }, json: values })
+  const res = await api["rate-plan"][":propertyId"].$post({ param: { propertyId }, json: values })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
@@ -40,7 +40,7 @@ export async function deleteRatePlan(ratePlanId: string) {
 }
 
 export async function getRoomPrices(propertyId: string, from: string, to: string) {
-  const res = await api.price.$get({ query: { propertyId, from, to } })
+  const res = await api.price[":propertyId"].$get({ param: { propertyId }, query: { from, to } })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data

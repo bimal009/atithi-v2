@@ -1,9 +1,9 @@
 import Image from "next/image"
 import { MailIcon, MessageSquareIcon } from "lucide-react"
 
-import type { Integration } from "../schema"
+import type { integrationApps } from "../schema"
 
-export function IntegrationIcon({ integration }: { integration: Integration }) {
+export function IntegrationIcon({ integration }: { integration: (typeof integrationApps)[number] }) {
   return (
     <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card">
       {integration.icon ? (

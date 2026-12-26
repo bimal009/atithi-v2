@@ -25,6 +25,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Rate plans | List, add, edit, delete, prices per room type |
 | Date prices | Set or clear a room type price for any dates, 14 day view |
 | Booking assistant settings | Load and save per property. Replies are not connected |
+| Facebook Messenger | Connect and disconnect Pages, incoming messages are saved. No replies or inbox screen yet. Needs the Meta webhook setup |
 | Team members | List and add people with a role and property access. No invite email or sign in yet |
 | Guests | List, search, add, profile with bookings and payments, VIP flag, staff notes |
 | Reservations | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking |
@@ -37,7 +38,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 - Payments, invoices, billing and plans
 - Housekeeping, maintenance, hall bookings
 - Inbox, automation rules, notifications, search
-- Website builder, integrations, settings
+- Website builder, developer API keys and webhooks, settings
 - Staff, activity log
 - Forgot and reset password
 
@@ -45,7 +46,7 @@ The dashboard, availability and website screens still use sample rooms and room 
 
 ## Database ready, screens not connected
 
-- `conversations`, `messages`, `integrations`, `knowledge_chunks` (pgvector), `ai_calls`: chat and AI data
+- `knowledge_chunks` (pgvector), `ai_calls`: chat and AI data
 - `chat`, `chat_message`: website conversations
 
 Their migrations are applied.
@@ -71,6 +72,23 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Facebook callback only saves the Page; subscribing happens from the Connect button.
+- 2026-12-26: The connected Facebook Page has a Connect / Reconnect button for the message subscription.
+- 2026-12-26: One Facebook Page per property, checked by the API; the connect button hides once a Page is connected.
+- 2026-12-26: All API routes take `propertyId` in the path instead of the query; Facebook connect accepts one Page at a time.
+- 2026-12-26: Connections are listed at `/api/v1/integrations/:propertyId`.
+- 2026-12-26: Removed the mountain picture from the landing, auth and onboarding pages. Auth pages are now a form beside a brand panel with the dashboard picture. `public/scene.webp` deleted.
+- 2026-12-26: Integrations shows real connection status; sample entries and the fake messaging and email forms are removed.
+- 2026-12-26: Facebook subscribe requests are written in the two routes that use them.
+- 2026-12-26: `integrations.connected` flag and a route to subscribe a Facebook Page again.
+- 2026-12-26: Facebook Messenger: connect route mounted and fixed, disconnect, signed webhook (`/api/v1/webhook/meta`), Page list on the integration screen.
+- 2026-12-26: Facebook connect is `/:propertyId/connect`.
+- 2026-12-26: Member middleware loads the active team member, and `requireRole` checks their role.
+- 2026-12-26: Facebook property access is checked in the connect and callback handlers.
+- 2026-12-26: Facebook connect remembers the property in a cookie, allows only an owner or admin, and reports a Page already used by another property.
+- 2026-12-26: Facebook token requests send the Meta app id and secret directly.
+- 2026-12-26: `requireProperty` stores the property on the request context.
+- 2026-12-26: Facebook Page connect saves the Messenger integration with Drizzle instead of raw SQL.
 - 2026-12-26: Database tables for conversations, messages, integrations, knowledge chunks and AI calls; pgvector enabled.
 - 2026-12-26: The organization owner is saved as a member with the Owner role, on creation and for existing organizations.
 - 2026-12-26: Booking assistant extra instructions limited to 150 words, with a live count.

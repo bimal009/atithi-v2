@@ -1,7 +1,6 @@
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { z } from "zod";
 
 import { ratePlanSchema } from "@/features/rates/schema";
 import {
@@ -16,12 +15,9 @@ import { ratePlan } from "@/lib/db/schema";
 export const ratePlanRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
       });
@@ -36,15 +32,12 @@ export const ratePlanRoutes = new Hono<{ Variables: OrganizationVariables }>()
     },
   )
   .post(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     zValidator("json", ratePlanSchema, (result) => {
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const { validFrom, validTo, ...values } = c.req.valid("json");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },

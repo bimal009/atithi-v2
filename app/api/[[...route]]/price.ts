@@ -17,16 +17,17 @@ import { roomTypePrice } from "@/lib/db/schema";
 export const priceRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
-    "/",
+    "/:propertyId",
     zValidator(
       "query",
-      z.object({ propertyId: z.string(), from: z.iso.date(), to: z.iso.date() }),
+      z.object({ from: z.iso.date(), to: z.iso.date() }),
       (result) => {
         if (!result.success) throw result.error;
       },
     ),
     async (c) => {
-      const { propertyId, from, to } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
+      const { from, to } = c.req.valid("query");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
       });

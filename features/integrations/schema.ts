@@ -1,39 +1,25 @@
 import { z } from "zod"
 
-export const messagingSchema = z.object({
-  sendTo: z.enum(["Front desk", "Sarita Poudel", "Anyone"]),
-  greeting: z.boolean(),
-  awayReply: z.boolean(),
-})
+export const integrationCategories = ["Messaging", "Email"] as const
 
-export const emailSchema = z.object({
-  fromName: z.string().min(2, "Enter a name"),
-  fromAddress: z.email("Enter a valid email"),
-  language: z.enum(["English", "Nepali"]),
-})
-
-export type MessagingValues = z.infer<typeof messagingSchema>
-export type EmailValues = z.infer<typeof emailSchema>
-
-export const integrationCategories = [
-  "Messaging",
-  "Email",
-] as const
-
-type Base = {
-  id: string
+type IntegrationApp = {
+  id: "messenger" | "instagram" | "whatsapp" | "tiktok" | "email"
   name: string
   description: string
   category: (typeof integrationCategories)[number]
   icon: string | null
-  status: "Connected" | "Not connected" | "Verified" | "Active" | "Coming soon"
-  simulated: boolean
+  // False until it can really be connected.
+  available: boolean
 }
 
-export type Integration =
-  | (Base & { kind: "messaging"; settings: MessagingValues })
-  | (Base & { kind: "email"; settings: EmailValues })
-  | (Base & { kind: "coming-soon" })
+// The apps on offer. Whether one is connected comes from the database.
+export const integrationApps: IntegrationApp[] = [
+  { id: "messenger", name: "Messenger", description: "Messages from your Facebook Page", category: "Messaging", icon: "/brands/messenger.svg", available: true },
+  { id: "instagram", name: "Instagram", description: "Direct messages and story replies", category: "Messaging", icon: "/brands/instagram.svg", available: false },
+  { id: "whatsapp", name: "WhatsApp Business", description: "Chats and approved templates", category: "Messaging", icon: "/brands/whatsapp.svg", available: false },
+  { id: "tiktok", name: "TikTok", description: "Direct messages from your TikTok account", category: "Messaging", icon: "/brands/tiktok.svg", available: false },
+  { id: "email", name: "Email", description: "Send from your own address", category: "Email", icon: null, available: false },
+]
 
 export const apiKeySchema = z.object({
   name: z.string().min(2, "Enter a name"),
@@ -58,3 +44,27 @@ export type Webhook = WebhookValues & {
   recent: string
   status: "Active" | "Retrying"
 }
+
+// Only the parts of a Meta webhook call that are read.
+export const metaWebhookSchema = z.object({
+  object: z.string(),
+  entry: z.array(
+    z.object({
+      id: z.string(),
+      messaging: z
+        .array(
+          z.object({
+            sender: z.object({ id: z.string() }),
+            message: z
+              .object({
+                mid: z.string(),
+                text: z.string().optional(),
+                is_echo: z.boolean().optional(),
+              })
+              .optional(),
+          })
+        )
+        .optional(),
+    })
+  ),
+})

@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 
 export function Hero() {
   return (
-    <section className="-mt-19 bg-[linear-gradient(rgb(255_255_255/0.62),rgb(255_255_255/0.5)_30%,transparent_60%),url(/scene.webp)] mask-b-from-70% bg-cover bg-top px-4 pt-19 pb-24 md:px-6">
+    <section className="px-4 pb-6 md:px-6">
       <div className="mx-auto flex max-w-3xl flex-col items-center pt-12 text-center md:pt-14 motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-bottom-4">
         <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance md:text-6xl">
           Your hotel website, with bookings built in

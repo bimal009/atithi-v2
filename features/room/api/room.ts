@@ -5,19 +5,19 @@ import { api } from "@/lib/api/client";
 import type { CreateRoom } from "../schema";
 
 export type Room = Extract<
-  InferResponseType<typeof api.room.$get>,
+  InferResponseType<(typeof api.room)[":propertyId"]["$get"]>,
   { success: true }
 >["data"][number];
 
 export async function getRooms(propertyId: string) {
-  const res = await api.room.$get({ query: { propertyId } });
+  const res = await api.room[":propertyId"].$get({ param: { propertyId } });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
   return body.data;
 }
 
 export async function createRoom(propertyId: string, values: CreateRoom) {
-  const res = await api.room.$post({ query: { propertyId }, json: values });
+  const res = await api.room[":propertyId"].$post({ param: { propertyId }, json: values });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
   return body.data;

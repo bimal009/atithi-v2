@@ -1,7 +1,6 @@
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { z } from "zod";
 
 import { createRoomSchema, updateRoomSchema } from "@/features/room/schema";
 import {
@@ -16,12 +15,9 @@ import { room } from "@/lib/db/schema";
 export const roomRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
       });
@@ -36,15 +32,12 @@ export const roomRoutes = new Hono<{ Variables: OrganizationVariables }>()
     },
   )
   .post(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     zValidator("json", createRoomSchema, (result) => {
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const values = c.req.valid("json");
       const type = await db.query.roomType.findFirst({
         where: {

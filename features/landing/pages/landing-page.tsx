@@ -11,7 +11,7 @@ import { TemplateStrip } from "../components/template-strip"
 
 export function LandingPage() {
   return (
-    <>
+    <div className="bg-background">
       <LandingHeader />
       <main>
         <Hero />
@@ -24,6 +24,6 @@ export function LandingPage() {
         <Closing />
       </main>
       <LandingFooter />
-    </>
+    </div>
   )
 }

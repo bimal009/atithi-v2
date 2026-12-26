@@ -38,7 +38,9 @@ const paymentOf = (item: ReservationRow) =>
 
 // Without a property it returns the bookings of every property.
 export async function getAllReservations(propertyId: string | null) {
-  const res = await api.reservation.$get({ query: { propertyId: propertyId ?? undefined } })
+  const res = propertyId
+    ? await api.reservation.property[":propertyId"].$get({ param: { propertyId } })
+    : await api.reservation.$get()
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
@@ -79,8 +81,9 @@ export async function getReservation(reservationId: string) {
 }
 
 export async function getFreeRooms(propertyId: string, checkIn: string, checkOut: string) {
-  const res = await api.reservation["free-rooms"].$get({
-    query: { propertyId, checkIn, checkOut },
+  const res = await api.reservation["free-rooms"][":propertyId"].$get({
+    param: { propertyId },
+    query: { checkIn, checkOut },
   })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
@@ -88,7 +91,7 @@ export async function getFreeRooms(propertyId: string, checkIn: string, checkOut
 }
 
 export async function createReservation(propertyId: string, values: ReservationFormValues) {
-  const res = await api.reservation.$post({ query: { propertyId }, json: values })
+  const res = await api.reservation[":propertyId"].$post({ param: { propertyId }, json: values })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data

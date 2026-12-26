@@ -7,7 +7,7 @@ import type { ReservationStatus } from "@/features/reservations/schema"
 import type { GuestFormValues, NoteFormValues } from "../schema"
 
 export type GuestRow = Extract<
-  InferResponseType<typeof api.guest.$get>,
+  InferResponseType<(typeof api.guest.property)[":propertyId"]["$get"]>,
   { success: true }
 >["data"][number]
 
@@ -31,7 +31,7 @@ export function guestSummary(guest: {
 }
 
 export async function getGuests(propertyId: string) {
-  const res = await api.guest.$get({ query: { propertyId } })
+  const res = await api.guest.property[":propertyId"].$get({ param: { propertyId } })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
@@ -46,7 +46,7 @@ export async function getGuest(guestId: string) {
 }
 
 export async function createGuest(propertyId: string, values: GuestFormValues) {
-  const res = await api.guest.$post({ query: { propertyId }, json: values })
+  const res = await api.guest.property[":propertyId"].$post({ param: { propertyId }, json: values })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data

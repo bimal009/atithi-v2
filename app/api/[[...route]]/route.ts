@@ -9,6 +9,9 @@ import { authRoutes } from "./auth";
 import { floorRoutes } from "./floor";
 import { guestRoutes } from "./guest";
 import { imageRoutes } from "./image";
+import { integrationsRoutes } from "./integrations";
+import { facebookRoutes } from "./integrations/facebook";
+import { metaWebhookRoutes } from "./webhook";
 import { memberRoutes } from "./member";
 import { organizationRoutes } from "./organization";
 import { priceRoutes } from "./price";
@@ -40,7 +43,10 @@ const routes = app
   .route("/reservation", reservationRoutes)
   .route("/guest", guestRoutes)
   .route("/member", memberRoutes)
-  .route("/assistant", assistantRoutes);
+  .route("/assistant", assistantRoutes)
+  .route("/integrations/facebook", facebookRoutes)
+  .route("/integrations", integrationsRoutes)
+  .route("/webhook/meta", metaWebhookRoutes);
 
 export type AppType = typeof routes;
 

@@ -2,42 +2,37 @@
 
 import { notFound } from "next/navigation"
 
-import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { SimulatedNote } from "@/components/shared/simulated-note"
+import { Page, PageHeader } from "@/components/layout/page"
 import { StatusBadge } from "@/components/shared/status-badge"
 
-import { useIntegration } from "../client/use-integrations"
-import { EmailForm } from "../components/email-form"
+import { useConnections } from "../client/use-integrations"
 import { IntegrationIcon } from "../components/integration-icon"
-import { MessagingForm } from "../components/messaging-form"
+import { MessengerPanel } from "../components/messenger-panel"
+import { integrationApps } from "../schema"
 
 export function IntegrationPage({ propertyId, integrationId }: { propertyId: string; integrationId: string }) {
-  const base = `/properties/${propertyId}`
-  const { data: integration } = useIntegration(integrationId)
+  const { data: connections = [] } = useConnections(propertyId)
+  const app = integrationApps.find((item) => item.id === integrationId)
 
-  if (integration === undefined) return <PageSkeleton />
-  if (integration === null || integration.kind === "coming-soon") notFound()
+  // Only Messenger can be set up so far.
+  if (!app?.available) notFound()
+
+  const connected = connections.some((row) => row.provider === app.id && row.connected)
 
   return (
     <Page>
       <PageHeader
-        back={{ href: `${base}/integrations`, label: "Integrations" }}
+        back={{ href: `/properties/${propertyId}/integrations`, label: "Integrations" }}
         title={
           <>
-            <IntegrationIcon integration={integration} />
-            {integration.name}
-            <StatusBadge status={integration.status} />
+            <IntegrationIcon integration={app} />
+            {app.name}
+            <StatusBadge status={connected ? "Connected" : "Not connected"} />
           </>
         }
-        description={`${integration.description}.`}
+        description={`${app.description}.`}
       />
-      {integration.simulated && <SimulatedNote name={integration.name} />}
-      {integration.kind === "messaging" && (
-        <MessagingForm id={integration.id} settings={integration.settings} />
-      )}
-      {integration.kind === "email" && (
-        <EmailForm id={integration.id} settings={integration.settings} />
-      )}
+      <MessengerPanel propertyId={propertyId} />
     </Page>
   )
 }

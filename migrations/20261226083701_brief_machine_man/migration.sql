@@ -1,0 +1,1 @@
+ALTER TABLE "integrations" ADD COLUMN "connected" boolean DEFAULT false NOT NULL;

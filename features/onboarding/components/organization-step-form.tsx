@@ -113,7 +113,7 @@ export function OrganizationStepForm() {
   const preview = useWatch({ control: form.control });
 
   return (
-    <div className="flex min-h-svh flex-col gap-6 bg-[url(/scene.webp)] bg-cover bg-center p-4 md:p-8">
+    <div className="flex min-h-svh flex-col gap-6 bg-background p-4 md:p-8">
       <header className="self-start rounded-full glass bg-white/75 px-5 py-3">
         <Logo />
       </header>

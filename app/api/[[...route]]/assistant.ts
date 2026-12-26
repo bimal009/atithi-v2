@@ -1,6 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { z } from "zod";
 
 import { createAssistantSchema, defaultAssistant } from "@/features/assistant/schema";
 import {
@@ -15,12 +14,9 @@ import { assistant } from "@/lib/db/schema";
 export const assistantRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
         with: { assistant: true },
@@ -30,15 +26,12 @@ export const assistantRoutes = new Hono<{ Variables: OrganizationVariables }>()
     },
   )
   .put(
-    "/",
-    zValidator("query", z.object({ propertyId: z.string() }), (result) => {
-      if (!result.success) throw result.error;
-    }),
+    "/:propertyId",
     zValidator("json", createAssistantSchema, (result) => {
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const { propertyId } = c.req.valid("query");
+      const propertyId = c.req.param("propertyId");
       const values = c.req.valid("json");
       const organizationId = c.get("organization").id;
       const found = await db.query.property.findFirst({

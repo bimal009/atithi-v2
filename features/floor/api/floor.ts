@@ -5,19 +5,19 @@ import { api } from "@/lib/api/client";
 import type { CreateFloor } from "../schema";
 
 export type Floor = Extract<
-  InferResponseType<typeof api.floor.$get>,
+  InferResponseType<(typeof api.floor)[":propertyId"]["$get"]>,
   { success: true }
 >["data"][number];
 
 export async function getFloors(propertyId: string) {
-  const res = await api.floor.$get({ query: { propertyId } });
+  const res = await api.floor[":propertyId"].$get({ param: { propertyId } });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
   return body.data;
 }
 
 export async function createFloor(propertyId: string, values: CreateFloor) {
-  const res = await api.floor.$post({ query: { propertyId }, json: values });
+  const res = await api.floor[":propertyId"].$post({ param: { propertyId }, json: values });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
   return body.data;

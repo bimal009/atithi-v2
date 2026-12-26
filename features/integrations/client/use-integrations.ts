@@ -6,31 +6,35 @@ import {
   createApiKey,
   createWebhook,
   deleteApiKey,
+  disconnectIntegration,
   getApiKeys,
-  getIntegration,
-  getIntegrations,
+  getConnections,
   getWebhooks,
-  saveIntegration,
+  subscribeFacebookPage,
 } from "../api/integrations"
 
-export function useIntegrations() {
-  return useQuery({ queryKey: ["integrations"], queryFn: getIntegrations })
-}
-
-export function useIntegration(integrationId: string) {
+export function useConnections(propertyId: string) {
   return useQuery({
-    queryKey: ["integrations", integrationId],
-    queryFn: () => getIntegration(integrationId),
+    queryKey: ["integrations", propertyId, "connections"],
+    queryFn: () => getConnections(propertyId),
   })
 }
 
-export function useSaveIntegration(integrationId: string) {
+export function useDisconnect() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (settings: object) => saveIntegration(integrationId, settings),
+    mutationFn: disconnectIntegration,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["integrations"] }),
+  })
+}
+
+export function useSubscribePage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: subscribeFacebookPage,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["integrations"] })
-      toast.add({ title: "Settings saved", type: "success" })
+      toast.add({ title: "Page subscribed to messages", type: "success" })
     },
   })
 }

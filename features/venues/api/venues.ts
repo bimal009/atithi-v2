@@ -6,19 +6,19 @@ import { delay } from "@/lib/delay"
 import type { BookingFormValues, VenueBooking, VenueFormValues } from "../schema"
 
 export type Venue = Extract<
-  InferResponseType<typeof api.venue.$get>,
+  InferResponseType<(typeof api.venue)[":propertyId"]["$get"]>,
   { success: true }
 >["data"][number]
 
 export async function getVenues(propertyId: string) {
-  const res = await api.venue.$get({ query: { propertyId } })
+  const res = await api.venue[":propertyId"].$get({ param: { propertyId } })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
 }
 
 export async function createVenue(propertyId: string, values: VenueFormValues) {
-  const res = await api.venue.$post({ query: { propertyId }, json: values })
+  const res = await api.venue[":propertyId"].$post({ param: { propertyId }, json: values })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
