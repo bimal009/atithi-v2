@@ -45,7 +45,7 @@ export function AuthShell({
           Every room, booking and guest on one screen
         </p>
         <Image
-          src="/landing/app-hotel.webp"
+          src="/landing/screen-hotel.webp"
           alt="Hi Atithi dashboard with today's arrivals and the state of every room"
           width={2000}
           height={1250}

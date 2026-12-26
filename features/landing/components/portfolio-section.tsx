@@ -14,7 +14,7 @@ export function PortfolioSection() {
         </div>
         <div className="flex min-w-0 lg:justify-end">
           <Image
-            src="/landing/app-owner.webp"
+            src="/landing/screen-owner.webp"
             alt="Owner view with occupancy and revenue for six properties"
             width={2000}
             height={1194}

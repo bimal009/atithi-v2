@@ -8,6 +8,13 @@ export const CHAT_TYPE = z.enum([
   "spam",
 ]);
 
+export const CHAT_TYPE_SCORE: Record<ChatType, number> = {
+  important: 100,
+  customer: 80,
+  lead: 60,
+  general: 40,
+  spam: 20,
+};
 export type ChatType = z.infer<typeof CHAT_TYPE>;
 
 export const CHAT_INTENT = z.enum([
@@ -25,12 +32,12 @@ export const CHAT_INTENT = z.enum([
 
 export type ChatIntent = z.infer<typeof CHAT_INTENT>;
 
-export const resultSchema = z.object({
+export const intentResultSchema = z.object({
   intent: CHAT_INTENT,
   type: CHAT_TYPE,
 });
 
-export type ResultSchema = z.infer<typeof resultSchema>;
+export type IntentResult = z.infer<typeof intentResultSchema>;
 export const AI_CALL_KIND = z.enum(["classify", "embed", "chat"]);
 export type AiCallKind = z.infer<typeof AI_CALL_KIND>;
 
@@ -81,7 +88,13 @@ export const MESSAGE_TYPE = z.enum([
 ]);
 export type MessageType = z.infer<typeof MESSAGE_TYPE>;
 
-export const MESSAGE_STATUS = z.enum(["pending", "processing", "processed", "completed", "failed"]);
+export const MESSAGE_STATUS = z.enum([
+  "pending",
+  "processing",
+  "processed",
+  "completed",
+  "failed",
+]);
 export type MessageStatus = z.infer<typeof MESSAGE_STATUS>;
 
 export const CONVERSATION_STATUS = z.enum(["waiting", "open", "closed"]);

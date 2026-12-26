@@ -12,23 +12,23 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 
 ## Working with real data
 
-| Area | What works |
-| --- | --- |
-| Auth | Email and password, Google sign in, change password, sessions |
-| Organization | Onboarding, profile create and update |
-| Images | Upload and delete through ImageKit, max 5 MB |
-| Properties | List, add, edit, delete, cover photo, amenities |
-| Floors | List, add, edit, delete, floor plan view |
-| Room types | List, add, edit, delete, up to 10 photos, amenities |
-| Rooms | List, add, edit, delete, filters, floor plan view |
-| Venues | List, add, edit, delete, up to 10 photos |
-| Rate plans | List, add, edit, delete, prices per room type |
-| Date prices | Set or clear a room type price for any dates, 14 day view |
-| Booking assistant settings | Load and save per property. Replies are not connected |
+| Area                         | What works                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Auth                         | Email and password, Google sign in, change password, sessions                                                          |
+| Organization                 | Onboarding, profile create and update                                                                                  |
+| Images                       | Upload and delete through ImageKit, max 5 MB                                                                           |
+| Properties                   | List, add, edit, delete, cover photo, amenities                                                                        |
+| Floors                       | List, add, edit, delete, floor plan view                                                                               |
+| Room types                   | List, add, edit, delete, up to 10 photos, amenities                                                                    |
+| Rooms                        | List, add, edit, delete, filters, floor plan view                                                                      |
+| Venues                       | List, add, edit, delete, up to 10 photos                                                                               |
+| Rate plans                   | List, add, edit, delete, prices per room type                                                                          |
+| Date prices                  | Set or clear a room type price for any dates, 14 day view                                                              |
+| Booking assistant settings   | Load and save per property. Replies are not connected                                                                  |
 | Facebook Messenger and Inbox | Connect a Page, incoming messages, replies and conversation status. No automatic replies. Needs the Meta webhook setup |
-| Team members | List and add people with a role and property access. No invite email or sign in yet |
-| Guests | List, search, add, profile with bookings and payments, VIP flag, staff notes |
-| Reservations | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking |
+| Team members                 | List and add people with a role and property access. No invite email or sign in yet                                    |
+| Guests                       | List, search, add, profile with bookings and payments, VIP flag, staff notes                                           |
+| Reservations                 | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking     |
 
 ## UI only (dummy data)
 
@@ -72,6 +72,16 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Past Redis messages pick id, content, role, createdAt and replyToId from the message record.
+- 2026-12-26: Greeting replies are saved with `createMessage`.
+- 2026-12-26: Renamed the cheap chat model to the generic model.
+- 2026-12-26: Added one file per chat intent in lib/chat/intents (they only log for now).
+- 2026-12-26: Fixed the type errors in processChat; a chat's type is now updated from the guest's intent.
+- 2026-12-26: Removed the blurred picture behind the app; pages use the plain background colour and loading blocks are light grey. Landing screenshots retaken as `public/landing/screen-*.webp`. `public/scene-soft.webp` and `public/landing/app-*.webp` deleted.
+- 2026-12-26: The test chat box no longer greys out while a message is sending.
+- 2026-12-26: Intent classification logs the model name from the AI message metadata.
+- 2026-12-26: Added a test chat at /properties/:propertyId/chat that sends as the guest through the chat API, with a New conversation button. The website chat still shows sample replies.
+- 2026-12-26: Added POST /chat (saves a message through the chat function) and GET /chat/:conversationId.
 - 2026-12-26: Added the failed message status; a refused reply stays in the chat.
 - 2026-12-26: Added the processed message status.
 - 2026-12-26: Chat processing joins pending message text into one string.

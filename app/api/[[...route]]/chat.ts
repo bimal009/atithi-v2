@@ -1,4 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { sendChatSchema } from "@/features/message/schema";
@@ -7,36 +8,78 @@ import {
   requireAuth,
   requireMember,
 } from "@/lib/api/middleware";
+import { created, notFound, paginated } from "@/lib/api/response";
 import { chat } from "@/lib/chat/chat";
 import { db } from "@/lib/db/db";
+import { message as messageTable } from "@/lib/db/schema";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 
 export const chatRoutes = new Hono<{
   Variables: MemberVariables;
 }>()
   .use(requireAuth, requireMember)
-  .get("/", async (c) => {
-    const messages = await db.query.message.findMany({
-      where: { conversationId: c.req.param("conversationId") },
-    });
-    return c.json(messages);
-  })
+  .get(
+    "/:conversationId",
+    zValidator("query", PageQuerySchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { page, limit } = c.req.valid("query");
+      const person = c.get("member");
+      const found = await db.query.conversation.findFirst({
+        where: {
+          id: c.req.param("conversationId"),
+          property: { organizationId: person.organizationId },
+        },
+      });
+      if (
+        !found ||
+        (person.propertyId && found.propertyId !== person.propertyId)
+      ) {
+        return notFound(c, "Conversation not found.");
+      }
+      const rows = await db.query.message.findMany({
+        where: { conversationId: found.id },
+        orderBy: { createdAt: "desc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
+      });
+      const total = await db.$count(
+        messageTable,
+        eq(messageTable.conversationId, found.id),
+      );
+      return paginated(c, rows, { page, limit }, total);
+    },
+  )
   .post(
     "/",
     zValidator("json", sendChatSchema, (result) => {
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const propertyId = c.get("member").propertyId;
+      const person = c.get("member");
       const { conversationId, message, role, replyToId, type } =
         c.req.valid("json");
+      const found = await db.query.conversation.findFirst({
+        where: {
+          id: conversationId,
+          property: { organizationId: person.organizationId },
+        },
+      });
+      if (
+        !found ||
+        (person.propertyId && found.propertyId !== person.propertyId)
+      ) {
+        return notFound(c, "Conversation not found.");
+      }
       const newMessage = await chat(
         conversationId,
-        propertyId ?? "",
+        found.propertyId,
         message,
         role,
         replyToId ?? undefined,
         type,
       );
-      return c.json(newMessage);
+      return created(c, newMessage);
     },
   );

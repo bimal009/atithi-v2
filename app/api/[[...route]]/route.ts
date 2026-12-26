@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "@/lib/errors";
 
 import { assistantRoutes } from "./assistant";
 import { authRoutes } from "./auth";
+import { chatRoutes } from "./chat";
 import { floorRoutes } from "./floor";
 import { guestRoutes } from "./guest";
 import { imageRoutes } from "./image";
@@ -48,7 +49,8 @@ const routes = app
   .route("/integrations/facebook", facebookRoutes)
   .route("/integrations", integrationsRoutes)
   .route("/webhook/meta", metaWebhookRoutes)
-  .route("/inbox", inboxRoutes);
+  .route("/inbox", inboxRoutes)
+  .route("/chat", chatRoutes);
 
 export type AppType = typeof routes;
 

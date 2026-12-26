@@ -33,7 +33,13 @@ export const createMessage = async (
     return await db.transaction(async (tx) => {
       const [newMessage] = await tx
         .insert(message)
-        .values({ ...data, conversationId, role, status, isRead: role !== "guest" })
+        .values({
+          ...data,
+          conversationId,
+          role,
+          status,
+          isRead: role !== "guest",
+        })
         .returning();
       await tx
         .update(conversation)
@@ -111,4 +117,21 @@ export const deleteMessage = async (
     console.error(error);
     throw new Error("Failed to delete message");
   }
+};
+
+export const getPastMessages = async (
+  conversationId: string,
+  excludeIds: string[],
+  limit: number = 10,
+): Promise<MessageRecord[]> => {
+  const history = await db.query.message.findMany({
+    where: {
+      conversationId,
+      id: { notIn: excludeIds },
+      OR: [{ role: { ne: "guest" } }, { status: { ne: "pending" } }],
+    },
+    orderBy: { createdAt: "desc" },
+    limit,
+  });
+  return history.reverse();
 };

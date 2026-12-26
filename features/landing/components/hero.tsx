@@ -24,7 +24,7 @@ export function Hero() {
       </div>
       <div className="mx-auto mt-10 max-w-6xl rounded-4xl glass bg-white/45 p-2 md:p-3">
         <Image
-          src="/landing/app-hotel.webp"
+          src="/landing/screen-hotel.webp"
           alt="Hi Atithi dashboard with tonight's rooms, the next seven nights and arrivals"
           width={2000}
           height={1250}

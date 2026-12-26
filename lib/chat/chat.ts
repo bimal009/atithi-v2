@@ -1,15 +1,34 @@
 import { after } from "next/server";
-import { MessageRole, MessageType } from "../core/types";
+import {
+  CHAT_TYPE_SCORE,
+  IntentResult,
+  MessageRole,
+  MessageType,
+} from "../core/types";
 import { redisClient } from "../redis";
 import { getConversation } from "./conversation";
-import { createMessage } from "./message";
+import { createMessage, getPastMessages } from "./message";
 import { and, eq, inArray } from "drizzle-orm";
 import { getIntent } from "../core/intent";
 import { db } from "../db/db";
-import { message } from "../db/schema";
+import { conversation as conversationTable, message } from "../db/schema";
+import { ConversationRecord } from "@/features/conversation/schema";
+import { bookRoom } from "./intents/book-room";
+import { checkAvailability } from "./intents/check-availability";
+import { checkPrice } from "./intents/check-price";
+import { cancelBooking } from "./intents/cancel-booking";
+import { viewBooking } from "./intents/view-booking";
+import { venueBooking } from "./intents/venue-booking";
+import { hotelInfo } from "./intents/hotel-info";
+import { talkToHuman } from "./intents/talk-to-human";
+import { greeting } from "./intents/greeting";
+import { unknownIntent } from "./intents/unknown";
+import { PastMessage } from "./type";
+import { PropertyRecord } from "@/features/properties/schema";
+
 export const chat = async (
   conversationId: string,
-  propertyId: string,
+  property: PropertyRecord,
   message: string,
   role: MessageRole,
   replyToId?: string,
@@ -19,7 +38,7 @@ export const chat = async (
     if (!conversationId) {
       throw new Error("Conversation ID is required");
     }
-    const conversation = await getConversation(conversationId, propertyId);
+    const conversation = await getConversation(conversationId, property.id);
     if (!conversation) {
       throw new Error("Conversation not found");
     }
@@ -27,10 +46,9 @@ export const chat = async (
     const newMessage = await createMessage(
       { type, content: message, replyToId: replyToId ?? null },
       conversationId,
-      propertyId,
+      property.id,
       role,
     );
-
     if (role === "guest") {
       after(async () => {
         try {
@@ -44,7 +62,7 @@ export const chat = async (
           if (!isFirst) return;
 
           await new Promise((r) => setTimeout(r, 5000));
-          await processChat(conversationId);
+          await processChat(conversation);
         } catch (error) {
           console.error(error);
         }
@@ -58,13 +76,13 @@ export const chat = async (
   }
 };
 
-export const processChat = async (conversationId: string) => {
+export const processChat = async (conversation: ConversationRecord) => {
   const claimed = await db
     .update(message)
     .set({ status: "processing" })
     .where(
       and(
-        eq(message.conversationId, conversationId),
+        eq(message.conversationId, conversation.id),
         eq(message.role, "guest"),
         eq(message.status, "pending"),
       ),
@@ -81,12 +99,26 @@ export const processChat = async (conversationId: string) => {
       .map((msg) => msg.content)
       .join("\n");
 
-    const intentResult = await getIntent(text);
-    console.log(intentResult); // save it and reply here
+    const pastMessages = await getPastMessages(conversation.id, ids);
+    const intentResult = await getIntent(text, pastMessages.slice(-6));
 
+    if (
+      CHAT_TYPE_SCORE[intentResult.type] >
+      CHAT_TYPE_SCORE[conversation.chatType]
+    ) {
+      await db
+        .update(conversationTable)
+        .set({ chatType: intentResult.type })
+        .where(eq(conversationTable.id, conversation.id));
+    }
+
+    await processIntent(conversation, intentResult, pastMessages, property);
     await db
       .update(message)
-      .set({ status: "processed" })
+      .set({
+        status: "processed",
+        intent: intentResult.intent,
+      })
       .where(inArray(message.id, ids));
   } catch (error) {
     await db
@@ -95,4 +127,50 @@ export const processChat = async (conversationId: string) => {
       .where(inArray(message.id, ids));
     throw error;
   }
+};
+
+export const processIntent = async (
+  conversation: ConversationRecord,
+  intent: IntentResult,
+  pastMessages: PastMessage[],
+  property: PropertyRecord,
+) => {
+  switch (intent.intent) {
+    case "book_room":
+      await bookRoom(conversation);
+      break;
+    case "check_availability":
+      await checkAvailability(conversation);
+      break;
+    case "check_price":
+      await checkPrice(conversation);
+      break;
+    case "cancel_booking":
+      await cancelBooking(conversation);
+      break;
+    case "view_booking":
+      await viewBooking(conversation);
+      break;
+    case "venue_booking":
+      await venueBooking(conversation);
+      break;
+    case "hotel_info":
+      await hotelInfo(conversation);
+      break;
+    case "talk_to_human":
+      await talkToHuman(conversation);
+      break;
+    case "greeting":
+      await greeting(conversation);
+      break;
+    case "unknown":
+      await unknownIntent(conversation);
+      break;
+  }
+};
+
+export const getInstruction = (property: PropertyRecord) => {
+  const agentIntruction = await db.query.assistant.findFirst({
+    where: { propertyId: property.id },
+  });
 };
