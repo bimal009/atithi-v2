@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import type { Channel } from "@/lib/constants"
+import { CONVERSATION_STATUS, type MessageType } from "@/lib/core/types"
 
 export const messageFormSchema = z.object({
   text: z.string().trim().min(1, "Write a reply first").max(1000),
@@ -8,10 +9,14 @@ export const messageFormSchema = z.object({
 
 export type MessageFormValues = z.infer<typeof messageFormSchema>
 
+export const replySchema = messageFormSchema
+export const conversationStateSchema = z.object({ status: CONVERSATION_STATUS.exclude(["waiting"]) })
+
 export type Message = {
-  id: number
-  from: "guest" | "team" | "note"
+  id: string
+  from: "guest" | "team"
   author?: string
+  type: MessageType
   text: string
   time: string
 }
@@ -20,14 +25,23 @@ export type Conversation = {
   id: string
   guest: string
   channel: Channel
-  phone: string
   tag: string
   time: string
   waiting: string | null
   property: string
+  propertyId: string
   state: "Waiting" | "Open" | "Closed"
-  reservationId?: string
   messages: Message[]
+}
+
+// Shown for a message that is not plain words.
+export const messageLabels: Record<MessageType, string> = {
+  text: "Message",
+  image: "Photo",
+  voice: "Voice message",
+  video: "Video",
+  file: "File",
+  link: "Link",
 }
 
 export const templateFormSchema = z.object({

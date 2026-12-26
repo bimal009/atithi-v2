@@ -52,8 +52,8 @@ export function PortfolioInboxPage() {
         <Card className="gap-0 divide-y py-0">
           {rows.map((chat) => (
             <Link
-              key={chat.guest}
-              href={`/properties/${chat.propertyId}/inbox`}
+              key={chat.id}
+              href={`/properties/${chat.propertyId}/inbox?chat=${chat.id}`}
               className="flex items-start gap-3 px-4 py-3.5 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
               <ChannelIcon channel={chat.channel} size={20} />

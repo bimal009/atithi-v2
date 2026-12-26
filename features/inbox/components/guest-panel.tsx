@@ -4,18 +4,13 @@ import Link from "next/link"
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { buttonVariants } from "@/components/ui/button"
-import { PriceLines, DescriptionList } from "@/components/shared/description-list"
-import { StatusBadge } from "@/components/shared/status-badge"
+import { DescriptionList } from "@/components/shared/description-list"
 import { UserAvatar } from "@/components/shared/user-avatar"
-import { formatDate, formatNpr } from "@/lib/format"
-import { useReservation } from "@/features/reservations/client/use-reservations"
+import { CHANNELS } from "@/lib/constants"
 
 import type { Conversation } from "../schema"
 
 export function GuestPanel({ propertyId, conversation }: { propertyId: string; conversation: Conversation }) {
-  const base = `/properties/${propertyId}`
-  const { data: reservation } = useReservation(conversation.reservationId ?? "")
-
   return (
     <aside className="hidden w-72 shrink-0 flex-col border-l xl:flex">
       <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0">
@@ -28,37 +23,13 @@ export function GuestPanel({ propertyId, conversation }: { propertyId: string; c
                 <p className="text-xs text-muted-foreground">{conversation.tag}</p>
               </div>
             </div>
-            <DescriptionList items={[["Mobile", conversation.phone]]} />
+            <DescriptionList items={[["Channel", CHANNELS[conversation.channel].name]]} />
           </div>
-          {reservation ? (
-            <div className="flex flex-col gap-3 p-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold">Booking</h2>
-                <StatusBadge status={reservation.status} />
-              </div>
-              <PriceLines
-                items={[
-                  ["Dates", `${formatDate(reservation.checkIn)} to ${formatDate(reservation.checkOut)}`],
-                  ["Room", reservation.room.number],
-                  ["Type", reservation.roomType.name],
-                  ["Total", formatNpr(reservation.total)],
-                ]}
-              />
-              <Link
-                href={`${base}/reservations/${reservation.id}`}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Open booking
-              </Link>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3 p-4">
-              <p className="text-sm text-muted-foreground">No booking yet.</p>
-              <Link href={`${base}/reservations/new`} className={buttonVariants({ size: "sm" })}>
-                Create reservation
-              </Link>
-            </div>
-          )}
+          <div className="p-4">
+            <Link href={`/properties/${propertyId}/reservations/new`} className={buttonVariants({ size: "sm" })}>
+              Create reservation
+            </Link>
+          </div>
         </div>
       </ScrollArea>
     </aside>

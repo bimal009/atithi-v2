@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeftIcon, CheckIcon, ClockIcon, LockIcon } from "lucide-react"
+import { ArrowLeftIcon, CheckIcon, ClockIcon } from "lucide-react"
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
@@ -11,7 +11,7 @@ import { UserAvatar } from "@/components/shared/user-avatar"
 import { CHANNELS } from "@/lib/constants"
 
 import { useSetConversationState } from "../client/use-inbox"
-import type { Conversation } from "../schema"
+import { messageLabels, type Conversation } from "../schema"
 import { MessageComposer } from "./message-composer"
 
 export function ConversationThread({
@@ -64,31 +64,16 @@ export function ConversationThread({
           {conversation.messages.map((message) => (
             <Message key={message.id} align={message.from === "guest" ? "start" : "end"}>
               <MessageContent className="gap-1">
-                <Bubble
-                  variant={
-                    message.from === "guest"
-                      ? "outline"
-                      : message.from === "note"
-                        ? "secondary"
-                        : "default"
-                  }
-                >
-                  <BubbleContent
-                    className={
-                      message.from === "guest"
-                        ? "bg-white!"
-                        : message.from === "note"
-                          ? "bg-warning-muted!"
-                          : "bg-info! text-white!"
-                    }
-                  >
-                    {message.from === "note" && (
-                      <span className="mb-0.5 flex items-center gap-1 text-xs font-semibold text-warning">
-                        <LockIcon className="size-3" />
-                        Team note, the guest cannot see this
-                      </span>
+                <Bubble variant={message.from === "guest" ? "outline" : "default"}>
+                  <BubbleContent className={message.from === "guest" ? "bg-white!" : "bg-info! text-white!"}>
+                    {/* Only web addresses become links, because a guest chooses this text. */}
+                    {/^https?:\/\//.test(message.text) ? (
+                      <a href={message.text} target="_blank" rel="noreferrer noopener" className="break-all underline">
+                        {message.type === "text" ? message.text : messageLabels[message.type]}
+                      </a>
+                    ) : (
+                      message.text
                     )}
-                    {message.text}
                   </BubbleContent>
                 </Bubble>
                 <MessageFooter className="px-1 font-normal">

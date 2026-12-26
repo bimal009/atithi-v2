@@ -25,7 +25,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Rate plans | List, add, edit, delete, prices per room type |
 | Date prices | Set or clear a room type price for any dates, 14 day view |
 | Booking assistant settings | Load and save per property. Replies are not connected |
-| Facebook Messenger | Connect and disconnect Pages, incoming messages are saved. No replies or inbox screen yet. Needs the Meta webhook setup |
+| Facebook Messenger and Inbox | Connect a Page, incoming messages, replies and conversation status. No automatic replies. Needs the Meta webhook setup |
 | Team members | List and add people with a role and property access. No invite email or sign in yet |
 | Guests | List, search, add, profile with bookings and payments, VIP flag, staff notes |
 | Reservations | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking |
@@ -37,7 +37,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 - Rooms to sell and closed dates
 - Payments, invoices, billing and plans
 - Housekeeping, maintenance, hall bookings
-- Inbox, automation rules, notifications, search
+- Inbox templates and quick replies, automation rules, notifications, search
 - Website builder, developer API keys and webhooks, settings
 - Staff, activity log
 - Forgot and reset password
@@ -72,6 +72,8 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Inbox query options are written in the queries that use them.
+- 2026-12-26: Inbox shows real conversations, sends Messenger replies and saves Waiting / Open / Closed. Templates and quick replies are still samples.
 - 2026-12-26: Removed the chat test page; Inbox is the screen for conversations.
 - 2026-12-26: Chat POST validates the JSON body before sending a message.
 - 2026-12-26: Conversation and message create, read, update and delete functions in `lib/chat`.

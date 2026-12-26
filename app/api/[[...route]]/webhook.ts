@@ -1,9 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { metaWebhookSchema } from "@/features/integrations/schema";
 import type { MessageType } from "@/lib/core/types";
 import { db } from "@/lib/db/db";
+import { decrypt } from "@/lib/encrypt";
 import { conversation, message } from "@/lib/db/schema";
 
 // Public: Meta calls these. The signature proves a message really came from Meta.
@@ -69,9 +71,26 @@ export const metaWebhookRoutes = new Hono()
               conversation.channel,
               conversation.externalContactId,
             ],
-            set: { integrationId: page.id, lastMessageAt: new Date() },
+            set: { integrationId: page.id },
           })
-          .returning({ id: conversation.id });
+          .returning({ id: conversation.id, contactName: conversation.contactName });
+
+        if (!thread.contactName) {
+          // Meta shares names only with apps allowed to read them.
+          const profile = await fetch(
+            `https://graph.facebook.com/${process.env.GRAPH_VERSION}/${event.sender.id}?fields=first_name,last_name`,
+            {
+              headers: { Authorization: `Bearer ${decrypt(page.accessToken)}` },
+              signal: AbortSignal.timeout(3000),
+            },
+          )
+            .then((res) => (res.ok ? res.json() : null))
+            .catch(() => null);
+          const contactName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
+          if (contactName) {
+            await db.update(conversation).set({ contactName }).where(eq(conversation.id, thread.id));
+          }
+        }
 
         const { mid, text, attachments, reply_to } = event.message;
         // One row for each Meta message, so only its first attachment is kept.
@@ -89,7 +108,7 @@ export const metaWebhookRoutes = new Hono()
             })
           : undefined;
 
-        await db
+        const [saved] = await db
           .insert(message)
           .values({
             conversationId: thread.id,
@@ -99,7 +118,15 @@ export const metaWebhookRoutes = new Hono()
             replyToId: original?.id,
             externalMessageId: mid,
           })
-          .onConflictDoNothing();
+          .onConflictDoNothing()
+          .returning({ id: message.id });
+        // A message Meta sends again must not reopen an answered chat.
+        if (saved) {
+          await db
+            .update(conversation)
+            .set({ status: "waiting", lastMessageAt: new Date() })
+            .where(eq(conversation.id, thread.id));
+        }
       }
     }
     return c.text("OK");

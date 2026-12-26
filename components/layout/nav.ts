@@ -52,7 +52,7 @@ export const ownerNav: NavGroup[] = [
       { title: "Properties", href: "/properties", icon: Building2Icon },
       { title: "Reservations", href: "/reservations", icon: CalendarDaysIcon },
       { title: "Calendar", href: "/calendar", icon: CalendarRangeIcon },
-      { title: "Inbox", href: "/inbox", icon: InboxIcon, badge: 7 },
+      { title: "Inbox", href: "/inbox", icon: InboxIcon },
       { title: "Analytics", href: "/analytics", icon: ChartColumnIcon },
     ],
   },
@@ -76,7 +76,7 @@ export function getPropertyNav(propertyId: string): NavGroup[] {
         { title: "Overview", href: base, icon: LayoutDashboardIcon, exact: true },
         { title: "Reservations", href: `${base}/reservations`, icon: CalendarDaysIcon },
         { title: "Calendar", href: `${base}/calendar`, icon: CalendarRangeIcon },
-        { title: "Inbox", href: `${base}/inbox`, icon: InboxIcon, badge: 4 },
+        { title: "Inbox", href: `${base}/inbox`, icon: InboxIcon },
       ],
     },
     {

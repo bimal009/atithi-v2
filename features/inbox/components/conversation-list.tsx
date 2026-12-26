@@ -9,8 +9,14 @@ import { SearchInput } from "@/components/shared/filters"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { cn } from "@/lib/utils"
 
-import type { Conversation } from "../schema"
+import { messageLabels, type Conversation } from "../schema"
 import { inboxParams, inboxTabs } from "../search-params"
+
+const preview = ({ messages }: Conversation) => {
+  const last = messages.at(-1)
+  if (!last) return ""
+  return last.type === "text" ? last.text : messageLabels[last.type]
+}
 
 export function ConversationList({
   conversations,
@@ -69,7 +75,7 @@ export function ConversationList({
                     </span>
                   </span>
                   <span className="mt-0.5 block truncate text-sm">
-                    {item.messages.findLast((message) => message.from !== "note")!.text}
+                    {preview(item)}
                   </span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">{item.tag}</span>
                 </span>

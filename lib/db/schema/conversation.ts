@@ -13,6 +13,7 @@ import {
   CHAT_INTENT,
   CHAT_TYPE,
   CONVERSATION_CHANNEL,
+  CONVERSATION_STATUS,
   HANDLED_BY,
   MESSAGE_ROLE,
   MESSAGE_TYPE,
@@ -24,6 +25,10 @@ import { property } from "./property";
 export const conversationChannel = pgEnum(
   "conversation_channel",
   CONVERSATION_CHANNEL.enum,
+);
+export const conversationStatus = pgEnum(
+  "conversation_status",
+  CONVERSATION_STATUS.enum,
 );
 export const chatIntent = pgEnum("chat_intent", CHAT_INTENT.enum);
 export const chatType = pgEnum("chat_type", CHAT_TYPE.enum);
@@ -43,6 +48,9 @@ export const conversation = pgTable(
       onDelete: "set null",
     }),
     externalContactId: text("external_contact_id").notNull(),
+    // The guest's name, when the channel lets us read it.
+    contactName: text("contact_name"),
+    status: conversationStatus("status").notNull().default("waiting"),
     chatType: chatType("chat_type").notNull().default("general"),
     handledBy: handledBy("handled_by").notNull().default("bot"),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true })

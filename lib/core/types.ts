@@ -79,3 +79,6 @@ export const MESSAGE_TYPE = z.enum([
   "link",
 ]);
 export type MessageType = z.infer<typeof MESSAGE_TYPE>;
+
+export const CONVERSATION_STATUS = z.enum(["waiting", "open", "closed"]);
+export type ConversationStatus = z.infer<typeof CONVERSATION_STATUS>;

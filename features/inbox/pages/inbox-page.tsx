@@ -13,9 +13,11 @@ import { inboxParams } from "../search-params"
 
 export function InboxPage({ propertyId }: { propertyId: string }) {
   const [{ tab, chat }, setParams] = useQueryStates(inboxParams)
-  const { data: conversations } = useConversations()
+  const { data: conversations, error } = useConversations(propertyId)
 
-  if (!conversations) return <PageSkeleton />
+  if (!conversations) {
+    return error ? <p className="m-auto text-sm text-muted-foreground">{error.message}</p> : <PageSkeleton />
+  }
 
   // On a phone the list shows first. On larger screens the first chat opens by itself.
   const active =

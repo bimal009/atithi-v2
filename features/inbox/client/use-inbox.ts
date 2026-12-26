@@ -10,10 +10,15 @@ import {
   sendMessage,
   setConversationState,
 } from "../api/inbox"
-import type { Conversation, TemplateFormValues } from "../schema"
+import type { TemplateFormValues } from "../schema"
 
-export function useConversations() {
-  return useQuery({ queryKey: ["conversations"], queryFn: getConversations })
+export function useConversations(propertyId: string) {
+  return useQuery({
+    queryKey: ["conversations", propertyId],
+    queryFn: () => getConversations(propertyId),
+    // New messages arrive from outside, so the list is checked again often.
+    refetchInterval: 5000,
+  })
 }
 
 export function useWaitingChats() {
@@ -32,7 +37,7 @@ export function useSendMessage(conversationId: string) {
 export function useSetConversationState(conversationId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (state: Conversation["state"]) =>
+    mutationFn: (state: "Open" | "Closed") =>
       setConversationState(conversationId, state),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["conversations"] }),
