@@ -8,6 +8,7 @@ import {
 import {
   createReservation,
   getAllReservations,
+  getCalendar,
   getFreeRooms,
   getReservation,
   getReservations,
@@ -37,6 +38,14 @@ export function useReservation(reservationId: string) {
     queryKey: ["reservation", reservationId],
     queryFn: () => getReservation(reservationId),
     enabled: reservationId !== "",
+  })
+}
+
+export function useCalendar(propertyId: string, query: Parameters<typeof getCalendar>[1]) {
+  return useQuery({
+    queryKey: ["reservations", propertyId, "calendar", query],
+    queryFn: () => getCalendar(propertyId, query),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -70,6 +79,7 @@ export function useUpdateReservationStatus(reservationId: string) {
       queryClient.invalidateQueries({ queryKey: ["guests"] })
       queryClient.invalidateQueries({ queryKey: ["guest"] })
       queryClient.invalidateQueries({ queryKey: ["rooms"] })
+      queryClient.invalidateQueries({ queryKey: ["floors"] })
     },
   })
 }

@@ -10,11 +10,11 @@ export type Venue = Extract<
   { success: true }
 >["data"][number]
 
-export async function getVenues(propertyId: string) {
-  const res = await api.venue[":propertyId"].$get({ param: { propertyId } })
+export async function getVenues(propertyId: string, query: NonNullable<Parameters<(typeof api.venue)[":propertyId"]["$get"]>[0]>["query"] = {}) {
+  const res = await api.venue[":propertyId"].$get({ param: { propertyId }, query })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
-  return body.data
+  return { items: body.data, total: body.meta.total }
 }
 
 export async function createVenue(propertyId: string, values: VenueFormValues) {

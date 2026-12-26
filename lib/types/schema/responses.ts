@@ -22,7 +22,7 @@ export type ErrorResponse = Omit<BaseResponse, "success" | "error"> & {
 
 export type ApiResponse<T> = SuccessResponse<T> | ErrorResponse;
 
-export const DEFAULT_PAGE_SIZE = 15;
+export const DEFAULT_PAGE_SIZE = 10;
 
 export const PaginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -47,6 +47,12 @@ export const PaginationMetaSchema = z.object({
 });
 
 export type PaginationMeta = z.infer<typeof PaginationMetaSchema>;
+
+// What a list route reads from the query string.
+export const PageQuerySchema = PaginationSchema.pick({ page: true, limit: true });
+
+// `stats` carries the counts a screen shows beside its tabs or filters.
+export type PaginatedResponse<T> = SuccessResponse<T[]> & { meta: PaginationMeta; stats?: Stat[] };
 
 export const StatSchema = z.object({
   key: z.string(),

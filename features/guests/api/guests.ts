@@ -1,8 +1,6 @@
 import type { InferResponseType } from "hono/client"
 
 import { api } from "@/lib/api/client"
-import { countNights } from "@/lib/format"
-import type { ReservationStatus } from "@/features/reservations/schema"
 
 import type { GuestFormValues, NoteFormValues } from "../schema"
 
@@ -11,30 +9,11 @@ export type GuestRow = Extract<
   { success: true }
 >["data"][number]
 
-// A stay counts once the guest has arrived.
-export function guestSummary(guest: {
-  vip: boolean
-  reservations: { status: ReservationStatus; checkIn: string; checkOut: string; paid: number }[]
-}) {
-  const stays = guest.reservations.filter(
-    (item) => item.status === "Checked in" || item.status === "Checked out"
-  )
-  const group = guest.vip ? "VIP" : stays.length > 1 ? "Returning" : "New"
-
-  return {
-    group,
-    stays: stays.length,
-    nights: stays.reduce((sum, item) => sum + countNights(item.checkIn, item.checkOut), 0),
-    spent: guest.reservations.reduce((sum, item) => sum + item.paid, 0),
-    lastStay: stays.map((item) => item.checkIn).sort().at(-1),
-  }
-}
-
-export async function getGuests(propertyId: string) {
-  const res = await api.guest.property[":propertyId"].$get({ param: { propertyId } })
+export async function getGuests(propertyId: string, query: NonNullable<Parameters<(typeof api.guest.property)[":propertyId"]["$get"]>[0]>["query"] = {}) {
+  const res = await api.guest.property[":propertyId"].$get({ param: { propertyId }, query })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
-  return body.data
+  return { items: body.data, total: body.meta.total }
 }
 
 export async function getGuest(guestId: string) {

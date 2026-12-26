@@ -9,11 +9,11 @@ export type Room = Extract<
   { success: true }
 >["data"][number];
 
-export async function getRooms(propertyId: string) {
-  const res = await api.room[":propertyId"].$get({ param: { propertyId } });
+export async function getRooms(propertyId: string, query: NonNullable<Parameters<(typeof api.room)[":propertyId"]["$get"]>[0]>["query"] = {}) {
+  const res = await api.room[":propertyId"].$get({ param: { propertyId }, query });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
-  return body.data;
+  return { items: body.data, total: body.meta.total };
 }
 
 export async function createRoom(propertyId: string, values: CreateRoom) {

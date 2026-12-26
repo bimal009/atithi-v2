@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import { ArrowLeftIcon, CheckIcon, ClockIcon } from "lucide-react"
 
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -10,19 +11,31 @@ import { TwoLine } from "@/components/shared/two-line"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { CHANNELS } from "@/lib/constants"
 
-import { useSetConversationState } from "../client/use-inbox"
+import { useMarkRead, useMessages, useSetConversationState } from "../client/use-inbox"
 import { messageLabels, type Conversation } from "../schema"
 import { MessageComposer } from "./message-composer"
 
 export function ConversationThread({
   conversation,
+  opened,
   onBack,
 }: {
   conversation: Conversation
+  // Picked by the person, not just shown because it is first in the list.
+  opened: boolean
   onBack: () => void
 }) {
   const setState = useSetConversationState(conversation.id)
+  const { data, error, hasNextPage, fetchNextPage, isFetchingNextPage } = useMessages(conversation.id)
+  // The newest page comes first, so the pages are turned round to read downwards.
+  const messages = data?.pages.toReversed().flatMap((page) => page.items)
   const isClosed = conversation.state === "Closed"
+  const { mutate: markRead } = useMarkRead()
+  const unread = opened && conversation.unread
+
+  useEffect(() => {
+    if (unread) markRead(conversation.id)
+  }, [unread, conversation.id, markRead])
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -61,7 +74,17 @@ export function ConversationThread({
       </div>
       <ScrollArea className="flex min-h-0 flex-col *:data-[slot=scroll-area-viewport]:min-h-0 flex-1">
         <div className="flex flex-col gap-4 p-4 md:p-5">
-          {conversation.messages.map((message) => (
+          {(error || messages?.length === 0) && (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              {error ? error.message : "No messages yet"}
+            </p>
+          )}
+          {hasNextPage && (
+            <Button variant="outline" size="sm" className="self-center" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
+              Load earlier messages
+            </Button>
+          )}
+          {messages?.map((message) => (
             <Message key={message.id} align={message.from === "guest" ? "start" : "end"}>
               <MessageContent className="gap-1">
                 <Bubble variant={message.from === "guest" ? "outline" : "default"}>
@@ -79,6 +102,8 @@ export function ConversationThread({
                 <MessageFooter className="px-1 font-normal">
                   {message.author && `${message.author}, `}
                   {message.time}
+                  {/* Finished messages need no label. */}
+                  {message.status !== "completed" && <span className="capitalize">, {message.status}</span>}
                 </MessageFooter>
               </MessageContent>
             </Message>

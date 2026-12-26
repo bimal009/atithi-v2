@@ -1,6 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { z } from "zod";
 
 import {
   createPropertySchema,
@@ -12,20 +13,52 @@ import {
   type OrganizationVariables,
 } from "@/lib/api/middleware";
 import { removeUnusedImage } from "@/lib/api/image";
-import { created, notFound, ok } from "@/lib/api/response";
+import { created, notFound, ok, paginated } from "@/lib/api/response";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { property } from "@/lib/db/schema";
 
+type Where = NonNullable<NonNullable<Parameters<typeof db.query.property.findMany>[0]>["where"]>;
+
+type Row = typeof property.$inferSelect;
+type Province = Row["province"];
+type PropertyType = Row["type"];
+type PropertyStatus = Row["status"];
+
 export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
-  .get("/", async (c) => {
-    const rows = await db.query.property.findMany({
-      where: { organizationId: c.get("organization").id },
-      with: { cover: true },
-      orderBy: { createdAt: "asc" },
-    });
-    return ok(c, rows);
-  })
+  .get(
+    "/",
+    zValidator(
+      "query",
+      PageQuerySchema.extend({
+        q: z.string().trim().default(""),
+        province: z.string().default("All"),
+        type: z.string().default("All"),
+        status: z.string().default("All"),
+      }),
+      (result) => {
+        if (!result.success) throw result.error;
+      },
+    ),
+    async (c) => {
+      const { page, limit, q, province, type, status } = c.req.valid("query");
+      const where: Where = { organizationId: c.get("organization").id };
+      if (q) where.name = { ilike: `%${q}%` };
+      if (province !== "All") where.province = province as Province;
+      if (type !== "All") where.type = type as PropertyType;
+      if (status !== "All") where.status = status as PropertyStatus;
+      const rows = await db.query.property.findMany({
+        where,
+        with: { cover: true },
+        orderBy: { createdAt: "asc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
+      });
+      const matches = await db.query.property.findMany({ where, columns: { id: true } });
+      return paginated(c, rows, { page, limit }, matches.length);
+    },
+  )
   .get("/:propertyId", async (c) => {
     const found = await db.query.property.findFirst({
       where: {

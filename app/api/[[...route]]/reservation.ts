@@ -10,15 +10,17 @@ import {
   paymentSchema,
   reservationFormSchema,
   statusChangeSchema,
-  type ReservationStatus,
-} from "@/features/reservations/schema";
-import { todayDate } from "@/lib/format";
+  type ReservationStatus, reservationTabs } from "@/features/reservations/schema";
 import {
   requireAuth,
   requireOrganization,
   type OrganizationVariables,
 } from "@/lib/api/middleware";
-import { conflict, created, notFound, ok } from "@/lib/api/response";
+import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
+import { SOURCE_CHANNEL } from "@/features/reservations/schema";
+import { CHANNELS } from "@/lib/constants";
+import { todayDate } from "@/lib/format";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { guest, payment, reservation, room, roomType } from "@/lib/db/schema";
 
@@ -52,27 +54,81 @@ async function findFreeRooms(
   return rooms.filter((item) => !busy.has(item.id));
 }
 
+type Where = NonNullable<NonNullable<Parameters<typeof db.query.reservation.findMany>[0]>["where"]>;
+
+const listQuery = PageQuerySchema.extend({
+  q: z.string().trim().default(""),
+  tab: z.enum(reservationTabs).default("All"),
+  source: z.string().default("All"),
+  payment: z.string().default("All"),
+  property: z.string().default("All"),
+});
+
+// Without a property it lists the bookings of every property.
+async function listReservations(
+  organizationId: string,
+  propertyId: string | undefined,
+  query: z.infer<typeof listQuery>,
+) {
+  const where: Where = { property: { organizationId } };
+  if (propertyId) where.propertyId = propertyId;
+  // Filters and tab counts look at every booking, but only one page is sent.
+  const all = await db.query.reservation.findMany({
+    where,
+    columns: { id: true, checkIn: true, status: true, paid: true, total: true, source: true },
+    with: { guest: { columns: { name: true, phone: true } }, property: { columns: { name: true } } },
+    orderBy: { createdAt: "desc", id: "asc" },
+  });
+  const today = todayDate();
+  const inTab = (item: (typeof all)[number], tab: (typeof reservationTabs)[number]) => {
+    if (tab === "Arriving today") return item.checkIn === today && item.status === "Confirmed";
+    if (tab === "In house") return item.status === "Checked in";
+    if (tab === "Pending" || tab === "Cancelled") return item.status === tab;
+    return true;
+  };
+  const matches = all.filter(
+    (item) =>
+      `${item.guest.name} ${item.id} ${item.guest.phone}`.toLowerCase().includes(query.q.toLowerCase()) &&
+      (query.source === "All" || CHANNELS[SOURCE_CHANNEL[item.source]].name === query.source) &&
+      (query.payment === "All" ||
+        (item.paid >= item.total ? "Paid" : item.paid > 0 ? "Partial" : "Unpaid") === query.payment) &&
+      (query.property === "All" || item.property.name === query.property),
+  );
+  const inCurrentTab = matches.filter((item) => inTab(item, query.tab));
+  const ids = inCurrentTab.slice((query.page - 1) * query.limit, query.page * query.limit).map((item) => item.id);
+  const rows = await db.query.reservation.findMany({
+    where: { AND: [where, { id: { in: ids } }] },
+    with: { property: true, guest: true, roomType: true, room: true },
+    orderBy: { createdAt: "desc", id: "asc" },
+  });
+  const stats = reservationTabs.map((tab) => ({ key: tab, value: matches.filter((item) => inTab(item, tab)).length }));
+  return { rows, total: inCurrentTab.length, stats };
+}
+
 export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
-  .get("/", async (c) => {
-    const rows = await db.query.reservation.findMany({
-      where: { property: { organizationId: c.get("organization").id } },
-      with: { property: true, guest: true, roomType: true, room: true },
-      orderBy: { createdAt: "desc" },
-    });
-    return ok(c, rows);
-  })
-  .get("/property/:propertyId", async (c) => {
-    const rows = await db.query.reservation.findMany({
-      where: {
-        propertyId: c.req.param("propertyId"),
-        property: { organizationId: c.get("organization").id },
-      },
-      with: { property: true, guest: true, roomType: true, room: true },
-      orderBy: { createdAt: "desc" },
-    });
-    return ok(c, rows);
-  })
+  .get(
+    "/",
+    zValidator("query", listQuery, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const query = c.req.valid("query");
+      const { rows, total, stats } = await listReservations(c.get("organization").id, undefined, query);
+      return paginated(c, rows, query, total, stats);
+    },
+  )
+  .get(
+    "/property/:propertyId",
+    zValidator("query", listQuery, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const query = c.req.valid("query");
+      const { rows, total, stats } = await listReservations(c.get("organization").id, c.req.param("propertyId"), query);
+      return paginated(c, rows, query, total, stats);
+    },
+  )
   .get(
     "/free-rooms/:propertyId",
     zValidator(
@@ -91,7 +147,50 @@ export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>(
       if (!found) return notFound(c, "Property not found.");
 
       const rooms = await findFreeRooms(db, propertyId, checkIn, checkOut);
-      return ok(c, rooms.map((item) => ({ id: item.id, roomTypeId: item.roomTypeId })));
+      // Not paged: the picker shows every room type with its free rooms.
+      const roomTypes = await db.query.roomType.findMany({
+        where: { propertyId },
+        with: { images: { with: { file: true }, orderBy: { position: "asc" } } },
+        orderBy: { createdAt: "asc" },
+      });
+      return ok(c, { roomTypes, rooms: rooms.map((item) => ({ id: item.id, roomTypeId: item.roomTypeId })) });
+    },
+  )
+  .get(
+    "/calendar/:propertyId",
+    zValidator(
+      "query",
+      z.object({ from: z.iso.date(), to: z.iso.date(), type: z.string().default("All") }),
+      (result) => {
+        if (!result.success) throw result.error;
+      },
+    ),
+    async (c) => {
+      const propertyId = c.req.param("propertyId");
+      const { from, to, type } = c.req.valid("query");
+      const found = await db.query.property.findFirst({
+        where: { id: propertyId, organizationId: c.get("organization").id },
+      });
+      if (!found) return notFound(c, "Property not found.");
+
+      // Not paged: the chart shows every room of the chosen type and every stay in the dates.
+      const roomTypes = await db.query.roomType.findMany({
+        where: type === "All" ? { propertyId } : { propertyId, name: type },
+        columns: { id: true, name: true },
+        with: {
+          rooms: {
+            columns: { id: true, number: true, roomTypeId: true, status: true, until: true, note: true },
+            orderBy: { number: "asc" },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      });
+      const reservations = await db.query.reservation.findMany({
+        where: { propertyId, status: { ne: "Cancelled" }, checkIn: { lte: to }, checkOut: { gte: from } },
+        columns: { id: true, roomId: true, status: true, checkIn: true, checkOut: true, source: true },
+        with: { guest: { columns: { name: true } } },
+      });
+      return ok(c, { roomTypes, reservations });
     },
   )
   .get("/:reservationId", async (c) => {

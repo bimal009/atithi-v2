@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { delay } from "@/lib/delay";
 
@@ -21,8 +21,17 @@ export function useSampleRoomTypes() {
 
 export function useRoomTypes(propertyId: string) {
   return useQuery({
-    queryKey: ["room-types", propertyId],
+    queryKey: ["room-types", propertyId, {}],
     queryFn: () => getRoomTypes(propertyId),
+    select: (data) => data.items,
+  });
+}
+
+export function useRoomTypePage(propertyId: string, query: Parameters<typeof getRoomTypes>[1]) {
+  return useQuery({
+    queryKey: ["room-types", propertyId, query],
+    queryFn: () => getRoomTypes(propertyId, query),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -46,6 +55,7 @@ export function useUpdateRoomType(roomTypeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["room-types"] });
       queryClient.invalidateQueries({ queryKey: ["rooms"] });
+      queryClient.invalidateQueries({ queryKey: ["floors"] });
       queryClient.invalidateQueries({ queryKey: ["rate-plans"] });
     },
   });
@@ -59,6 +69,7 @@ export function useDeleteRoomType() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["room-types"] });
       queryClient.invalidateQueries({ queryKey: ["rooms"] });
+      queryClient.invalidateQueries({ queryKey: ["floors"] });
       queryClient.invalidateQueries({ queryKey: ["rate-plans"] });
     },
   });

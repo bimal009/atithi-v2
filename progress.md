@@ -72,6 +72,17 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Added the failed message status; a refused reply stays in the chat.
+- 2026-12-26: Added the processed message status.
+- 2026-12-26: Chat processing joins pending message text into one string.
+- 2026-12-26: Chat processing marks each pending message by its id.
+- 2026-12-26: Messages have is_read. Unread chats are marked in the Inbox list until opened.
+- 2026-12-26: Message status is now pending, processing or completed.
+- 2026-12-26: Messages have a status (received, processing, sent, delivered, read, failed), shown under team replies.
+- 2026-12-26: Price grid, calendar and free-room picker load everything for their dates, not just 10 rows.
+- 2026-12-26: Fixed the API failing in the dev server, and Inbox requests failing for the owner.
+- 2026-12-26: Every list asks for 10 rows with page controls on the screens; search and filters run on the server. Dropdowns, calendar and price grid see only the first 10. Floors come with their rooms.
+- 2026-12-26: List APIs return pages of rows. The Inbox loads an open chat's messages separately and has a New conversation button.
 - 2026-12-26: Inbox query options are written in the queries that use them.
 - 2026-12-26: Inbox shows real conversations, sends Messenger replies and saves Waiting / Open / Closed. Templates and quick replies are still samples.
 - 2026-12-26: Removed the chat test page; Inbox is the screen for conversations.

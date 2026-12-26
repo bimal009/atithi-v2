@@ -8,10 +8,9 @@ import { useQueryStates } from "nuqs"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
-import { useRooms } from "@/features/room/client/use-room"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
-import { useAllReservations } from "../client/use-reservations"
+import { useCalendar } from "../client/use-reservations"
 import { barStyles, TapeChart } from "../components/tape-chart"
 import { calendarParams } from "../search-params"
 
@@ -23,10 +22,10 @@ export function CalendarPage({ propertyId }: { propertyId: string }) {
   const { type } = params
   const from = isValid(parseISO(params.from)) ? params.from : calendarParams.from.defaultValue
   const { data: roomTypes } = useRoomTypes(propertyId)
-  const { data: rooms } = useRooms(propertyId)
-  const { data: reservations } = useAllReservations(propertyId)
+  const to = format(addDays(parseISO(from), 13), "yyyy-MM-dd")
+  const { data } = useCalendar(propertyId, { from, to, type })
 
-  if (!roomTypes || !rooms || !reservations) return <PageSkeleton />
+  if (!roomTypes || !data) return <PageSkeleton />
 
   const move = (days: number) =>
     setParams({ from: format(addDays(parseISO(from), days), "yyyy-MM-dd") })
@@ -64,9 +63,9 @@ export function CalendarPage({ propertyId }: { propertyId: string }) {
       <TapeChart
         from={from}
         base={base}
-        rooms={rooms}
-        reservations={reservations.filter((item) => item.status !== "Cancelled")}
-        roomTypes={roomTypes.filter((item) => type === "All" || item.name === type)}
+        rooms={data.roomTypes.flatMap((item) => item.rooms)}
+        reservations={data.reservations}
+        roomTypes={data.roomTypes}
       />
       <div className="flex flex-wrap gap-x-5 gap-y-2 px-4 py-3.5 text-sm text-muted-foreground md:px-6">
         {legend.map((status) => (

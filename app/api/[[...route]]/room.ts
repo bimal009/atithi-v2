@@ -1,34 +1,60 @@
 import { zValidator } from "@hono/zod-validator";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
+import { z } from "zod";
 
-import { createRoomSchema, updateRoomSchema } from "@/features/room/schema";
+import { createRoomSchema, roomStatuses, updateRoomSchema } from "@/features/room/schema";
 import {
   requireAuth,
   requireOrganization,
   type OrganizationVariables,
 } from "@/lib/api/middleware";
-import { created, notFound, ok } from "@/lib/api/response";
+import { created, notFound, ok, paginated } from "@/lib/api/response";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { room } from "@/lib/db/schema";
+
+type Where = NonNullable<NonNullable<Parameters<typeof db.query.room.findMany>[0]>["where"]>;
 
 export const roomRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
+    zValidator(
+      "query",
+      PageQuerySchema.extend({
+        q: z.string().trim().default(""),
+        type: z.string().default("All"),
+        floor: z.string().default("All"),
+        status: z.enum(["All", ...roomStatuses]).default("All"),
+      }),
+      (result) => {
+        if (!result.success) throw result.error;
+      },
+    ),
     async (c) => {
+      const { page, limit, q, type, floor, status } = c.req.valid("query");
       const propertyId = c.req.param("propertyId");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
       });
       if (!found) return notFound(c, "Property not found.");
 
+      // A filter is left out, not set to undefined, which the query builder rejects.
+      const where: Where = { propertyId };
+      if (status !== "All") where.status = status;
+      if (type !== "All") where.roomType = { name: type };
+      if (floor !== "All") where.floor = { name: floor };
+      if (q) where.RAW = (table) => sql`${table.number}::text like ${`%${q}%`}`;
       const rows = await db.query.room.findMany({
-        where: { propertyId },
+        where,
         with: { roomType: true, floor: true },
-        orderBy: { number: "asc" },
+        orderBy: { number: "asc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
       });
-      return ok(c, rows);
+      const matches = await db.query.room.findMany({ where, columns: { id: true } });
+      return paginated(c, rows, { page, limit }, matches.length);
     },
   )
   .post(

@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5e0c183b-6f28-432a-9408-94223393ddc0",
+  "prevIds": [
+    "bcf9e903-ce1a-4961-a467-258530538b5e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "message_status"
+      ],
+      "writes": [
+        "s|enum|public.message_status",
+        "n|enum|public.message_status",
+        "e|enum|public.message_status",
+        "n|type|public.message_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "messages",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.messages.status",
+        "n|col|public.messages.status",
+        "e|col|public.messages.status"
+      ],
+      "reads": [
+        "n|tbl|public.messages",
+        "n|sch|public",
+        "n|enum|public.message_status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "message_status",
+        "values": [
+          "received",
+          "processing",
+          "sent",
+          "delivered",
+          "read",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messages",
+        "name": "status",
+        "type": "message_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'received'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,14 +1,16 @@
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { z } from "zod";
 
-import { guestFormSchema, noteFormSchema, vipSchema } from "@/features/guests/schema";
+import { guestFormSchema, guestSummary, noteFormSchema, vipSchema } from "@/features/guests/schema";
 import {
   requireAuth,
   requireOrganization,
   type OrganizationVariables,
 } from "@/lib/api/middleware";
-import { created, notFound, ok } from "@/lib/api/response";
+import { created, notFound, ok, paginated } from "@/lib/api/response";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { guest, guestNote } from "@/lib/db/schema";
 
@@ -16,14 +18,39 @@ export const guestRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/property/:propertyId",
+    zValidator(
+      "query",
+      PageQuerySchema.extend({
+        q: z.string().trim().default(""),
+        group: z.string().default("All"),
+      }),
+      (result) => {
+        if (!result.success) throw result.error;
+      },
+    ),
     async (c) => {
+      const { page, limit, q, group } = c.req.valid("query");
       const propertyId = c.req.param("propertyId");
-      const rows = await db.query.guest.findMany({
-        where: { propertyId, property: { organizationId: c.get("organization").id } },
-        with: { reservations: true },
-        orderBy: { createdAt: "desc" },
+      const where = { propertyId, property: { organizationId: c.get("organization").id } };
+      // The group depends on the guest's stays, so it is matched here, then one page is loaded.
+      const all = await db.query.guest.findMany({
+        where,
+        columns: { id: true, name: true, phone: true, vip: true },
+        with: { reservations: { columns: { status: true, checkIn: true, checkOut: true, paid: true } } },
+        orderBy: { createdAt: "desc", id: "asc" },
       });
-      return ok(c, rows);
+      const matches = all.filter(
+        (item) =>
+          `${item.name} ${item.phone}`.toLowerCase().includes(q.toLowerCase()) &&
+          (group === "All" || guestSummary(item).group === group),
+      );
+      const ids = matches.slice((page - 1) * limit, page * limit).map((item) => item.id);
+      const rows = await db.query.guest.findMany({
+        where: { AND: [where, { id: { in: ids } }] },
+        with: { reservations: true },
+        orderBy: { createdAt: "desc", id: "asc" },
+      });
+      return paginated(c, rows, { page, limit }, matches.length);
     },
   )
   .get("/:guestId", async (c) => {

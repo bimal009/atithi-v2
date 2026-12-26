@@ -6,10 +6,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { ChannelIcon } from "@/components/shared/channel-label"
 import { formatDate, todayDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { Room } from "@/features/room/api/room"
-import type { RoomType } from "@/features/room-type/api/room-type"
-
-import type { ReservationRow } from "../api/reservations"
+import type { CalendarData } from "../api/reservations"
 import { SOURCE_CHANNEL } from "../schema"
 
 const DAYS = 14
@@ -31,9 +28,9 @@ export function TapeChart({
   base,
 }: {
   from: string
-  roomTypes: RoomType[]
-  rooms: Room[]
-  reservations: ReservationRow[]
+  roomTypes: CalendarData["roomTypes"]
+  rooms: CalendarData["roomTypes"][number]["rooms"]
+  reservations: CalendarData["reservations"]
   base: string
 }) {
   const start = parseISO(from)

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { CalendarHeartIcon, PartyPopperIcon, PencilIcon, PlusIcon, Trash2Icon, UsersIcon } from "lucide-react"
@@ -17,14 +18,17 @@ import { Separator } from "@/components/ui/separator"
 import { toast } from "@/components/ui/toast"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { formatNpr } from "@/lib/format"
 
-import { useDeleteVenue, useVenues } from "../client/use-venues"
+import { useDeleteVenue, useVenuePage } from "../client/use-venues"
 import { VenueFormDialog } from "../components/venue-form-dialog"
 
 export function VenuesPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
-  const { data: venues } = useVenues(propertyId)
+  const [page, setPage] = useState(1)
+  const { data: paged } = useVenuePage(propertyId, { page: String(page) })
+  const venues = paged?.items
   const deleteVenue = useDeleteVenue()
   const [edit, setEdit] = useQueryState("edit", parseAsString)
 
@@ -111,6 +115,11 @@ export function VenuesPage({ propertyId }: { propertyId: string }) {
       )}
       {(edit === "new" || editing) && (
         <VenueFormDialog key={edit} propertyId={propertyId} venue={editing} onClose={() => setEdit(null)} />
+      )}
+      {paged && paged.total > 0 && (
+        <div className="panel">
+          <TablePagination page={page} total={paged.total} noun="venues" onPageChange={setPage} />
+        </div>
       )}
     </Page>
   )

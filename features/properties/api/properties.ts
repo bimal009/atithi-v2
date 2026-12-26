@@ -9,11 +9,11 @@ export type Property = Extract<
   { success: true }
 >["data"];
 
-export async function getProperties() {
-  const res = await api.property.$get();
+export async function getProperties(query: NonNullable<Parameters<typeof api.property.$get>[0]>["query"] = {}) {
+  const res = await api.property.$get({ query });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
-  return body.data;
+  return { items: body.data, total: body.meta.total };
 }
 
 export async function getProperty(propertyId: string) {

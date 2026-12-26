@@ -1,0 +1,40 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a1132244-40ff-408d-bdc7-1e752fe19208",
+  "prevIds": [
+    "ff2494ce-e159-425b-a515-6ea5f4fb173d"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "message_status"
+      ],
+      "writes": [
+        "s|enum|public.message_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"message_status\"]",
+      "set": {
+        "values": [
+          "pending",
+          "processing",
+          "processed",
+          "completed",
+          "failed"
+        ]
+      }
+    }
+  ]
+}

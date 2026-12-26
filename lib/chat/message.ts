@@ -7,7 +7,7 @@ import {
   MessageRecord,
   UpdateMessage,
 } from "@/features/message/schema";
-import type { MessageRole } from "@/lib/core/types";
+import type { MessageRole, MessageStatus } from "@/lib/core/types";
 import { db } from "../db/db";
 import { conversation, message } from "../db/schema";
 import { getConversation } from "./conversation";
@@ -17,6 +17,7 @@ export const createMessage = async (
   conversationId: string,
   propertyId: string,
   role: MessageRole,
+  status: MessageStatus = role === "guest" ? "pending" : "completed",
 ): Promise<MessageRecord> => {
   try {
     await getConversation(conversationId, propertyId);
@@ -32,7 +33,7 @@ export const createMessage = async (
     return await db.transaction(async (tx) => {
       const [newMessage] = await tx
         .insert(message)
-        .values({ ...data, conversationId, role })
+        .values({ ...data, conversationId, role, status, isRead: role !== "guest" })
         .returning();
       await tx
         .update(conversation)

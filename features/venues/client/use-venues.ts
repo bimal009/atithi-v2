@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
   createBooking,
@@ -11,7 +11,19 @@ import {
 import type { VenueFormValues } from "../schema"
 
 export function useVenues(propertyId: string) {
-  return useQuery({ queryKey: ["venues", propertyId], queryFn: () => getVenues(propertyId) })
+  return useQuery({
+    queryKey: ["venues", propertyId, {}],
+    queryFn: () => getVenues(propertyId),
+    select: (data) => data.items,
+  })
+}
+
+export function useVenuePage(propertyId: string, query: Parameters<typeof getVenues>[1]) {
+  return useQuery({
+    queryKey: ["venues", propertyId, query],
+    queryFn: () => getVenues(propertyId, query),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useVenueBookings() {

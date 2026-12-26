@@ -8,7 +8,8 @@ import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { CHANNELS } from "@/lib/constants"
 import { useProperties } from "@/features/properties/client/use-properties"
 
-import { reservationParams, reservationTabs } from "../search-params"
+import { reservationTabs } from "../schema"
+import { reservationParams } from "../search-params"
 
 const sources = ["All", ...Object.values(CHANNELS).map((channel) => channel.name)]
 

@@ -1,6 +1,9 @@
 import type { Context } from "hono";
 import type {
   ErrorResponse,
+  PaginatedResponse,
+  Pagination,
+  Stat,
   SuccessResponse,
 } from "@/lib/types/schema/responses";
 
@@ -15,6 +18,21 @@ export const created = <T>(c: Context, data: T, message = "Created.") =>
     { success: true, status: 201, message, data },
     201,
   );
+
+export const paginated = <T>(
+  c: Context,
+  data: T[],
+  { page, limit }: Pick<Pagination, "page" | "limit">,
+  total: number,
+  stats?: Stat[],
+) => {
+  const totalPages = Math.ceil(total / limit);
+  const meta = { page, limit, total, totalPages, hasNext: page < totalPages, hasPrev: page > 1 };
+  return c.json<PaginatedResponse<T>, 200>(
+    { success: true, status: 200, message: "OK", data, meta, stats },
+    200,
+  );
+};
 
 export const fail = <S extends 400 | 401 | 402 | 403 | 404 | 409 | 500>(
   c: Context,

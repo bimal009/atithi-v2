@@ -1,10 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { createMember, deleteMember, getMembers, updateMember } from "../api/member";
 import type { UpdateMember } from "../schema";
 
 export function useMembers() {
-  return useQuery({ queryKey: ["members"], queryFn: getMembers });
+  return useQuery({
+    queryKey: ["members", {}],
+    queryFn: () => getMembers(),
+    select: (data) => data.items,
+  });
+}
+
+export function useMemberPage(query: Parameters<typeof getMembers>[0]) {
+  return useQuery({
+    queryKey: ["members", query],
+    queryFn: () => getMembers(query),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useInviteMember() {

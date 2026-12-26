@@ -13,8 +13,9 @@ import {
 } from "@/components/ui/empty"
 import { Page, PageHeader } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
+import { TablePagination } from "@/components/shared/table-pagination"
 
-import { useProperties } from "../client/use-properties"
+import { usePropertyPage } from "../client/use-properties"
 import { PropertyCard, PropertyCardSkeleton } from "../components/property-card"
 import { PropertyFormDialog } from "../components/property-form-dialog"
 import { propertyTypes, provinces } from "../schema"
@@ -22,7 +23,9 @@ import { propertyParams } from "../search-params"
 
 export function PropertiesPage() {
   const [filters, setFilters] = useQueryStates(propertyParams)
-  const { data: properties } = useProperties(filters)
+  const { q, province, type, status } = filters
+  const { data } = usePropertyPage({ q, province, type, status, page: String(filters.page) })
+  const properties = data?.items
   // "new" or a property id while the dialog is open.
   const [edit, setEdit] = useQueryState("edit", parseAsString)
 
@@ -43,10 +46,10 @@ export function PropertiesPage() {
         </Button>
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput placeholder="Search by name" value={filters.q} onChange={(q) => setFilters({ q })} />
-        <FilterSelect label="Province" value={filters.province} onChange={(province) => setFilters({ province })} options={["All", ...provinces]} />
-        <FilterSelect label="Type" value={filters.type} onChange={(type) => setFilters({ type })} options={["All", ...propertyTypes]} />
-        <FilterSelect label="Status" value={filters.status} onChange={(status) => setFilters({ status })} options={["All", "Live", "Setup"]} />
+        <SearchInput placeholder="Search by name" value={filters.q} onChange={(q) => setFilters({ q, page: 1 })} />
+        <FilterSelect label="Province" value={filters.province} onChange={(province) => setFilters({ province, page: 1 })} options={["All", ...provinces]} />
+        <FilterSelect label="Type" value={filters.type} onChange={(type) => setFilters({ type, page: 1 })} options={["All", ...propertyTypes]} />
+        <FilterSelect label="Status" value={filters.status} onChange={(status) => setFilters({ status, page: 1 })} options={["All", "Live", "Setup"]} />
       </div>
       {!properties && (
         <ul
@@ -93,6 +96,9 @@ export function PropertiesPage() {
             )}
           </EmptyContent>
         </Empty>
+      )}
+      {data && data.total > 0 && (
+        <TablePagination page={filters.page} total={data.total} noun="properties" onPageChange={(page) => setFilters({ page })} />
       )}
       {(edit === "new" || editing) && (
         <PropertyFormDialog

@@ -9,11 +9,11 @@ export type Floor = Extract<
   { success: true }
 >["data"][number];
 
-export async function getFloors(propertyId: string) {
-  const res = await api.floor[":propertyId"].$get({ param: { propertyId } });
+export async function getFloors(propertyId: string, query: NonNullable<Parameters<(typeof api.floor)[":propertyId"]["$get"]>[0]>["query"] = {}) {
+  const res = await api.floor[":propertyId"].$get({ param: { propertyId }, query });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
-  return body.data;
+  return { items: body.data, total: body.meta.total };
 }
 
 export async function createFloor(propertyId: string, values: CreateFloor) {

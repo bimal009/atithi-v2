@@ -30,6 +30,7 @@ export const resultSchema = z.object({
   type: CHAT_TYPE,
 });
 
+export type ResultSchema = z.infer<typeof resultSchema>;
 export const AI_CALL_KIND = z.enum(["classify", "embed", "chat"]);
 export type AiCallKind = z.infer<typeof AI_CALL_KIND>;
 
@@ -79,6 +80,9 @@ export const MESSAGE_TYPE = z.enum([
   "link",
 ]);
 export type MessageType = z.infer<typeof MESSAGE_TYPE>;
+
+export const MESSAGE_STATUS = z.enum(["pending", "processing", "processed", "completed", "failed"]);
+export type MessageStatus = z.infer<typeof MESSAGE_STATUS>;
 
 export const CONVERSATION_STATUS = z.enum(["waiting", "open", "closed"]);
 export type ConversationStatus = z.infer<typeof CONVERSATION_STATUS>;

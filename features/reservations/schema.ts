@@ -80,3 +80,12 @@ export const paymentSchema = z.object({
 })
 
 export type PaymentValues = z.infer<typeof paymentSchema>
+
+// Here, not in search-params, because the API reads them too and nuqs only runs in the browser.
+export const reservationTabs = [
+  "All",
+  "Arriving today",
+  "In house",
+  "Pending",
+  "Cancelled",
+] as const

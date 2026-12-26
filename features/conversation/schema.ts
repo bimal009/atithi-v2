@@ -22,6 +22,7 @@ export const createConversationSchema = conversationSchema.pick({
   channel: true,
   integrationId: true,
   externalContactId: true,
+  contactName: true,
 });
 export type CreateConversation = z.infer<typeof createConversationSchema>;
 

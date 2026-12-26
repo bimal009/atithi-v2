@@ -33,10 +33,15 @@ export const priceRoutes = new Hono<{ Variables: OrganizationVariables }>()
       });
       if (!found) return notFound(c, "Property not found.");
 
-      const rows = await db.query.roomTypePrice.findMany({
+      const roomTypes = await db.query.roomType.findMany({
+        where: { propertyId },
+        columns: { id: true, name: true, rate: true },
+        orderBy: { createdAt: "asc" },
+      });
+      const prices = await db.query.roomTypePrice.findMany({
         where: { date: { gte: from, lte: to }, roomType: { propertyId } },
       });
-      return ok(c, rows);
+      return ok(c, { roomTypes, prices });
     },
   )
   .put(
@@ -54,9 +59,13 @@ export const priceRoutes = new Hono<{ Variables: OrganizationVariables }>()
       });
       if (!found) return notFound(c, "Room type not found.");
 
-  
-      const dates = eachDayOfInterval({ start: parseISO(from), end: parseISO(to) })
-        .filter((day) => weekdays.length === 0 || weekdays.includes(getDay(day)))
+      const dates = eachDayOfInterval({
+        start: parseISO(from),
+        end: parseISO(to),
+      })
+        .filter(
+          (day) => weekdays.length === 0 || weekdays.includes(getDay(day)),
+        )
         .map((day) => format(day, "yyyy-MM-dd"));
 
       if (dates.length > 0) {

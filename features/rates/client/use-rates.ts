@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
   createRatePlan,
@@ -12,7 +12,19 @@ import {
 import type { RatePlanFormValues } from "../schema"
 
 export function useRatePlans(propertyId: string) {
-  return useQuery({ queryKey: ["rate-plans", propertyId], queryFn: () => getRatePlans(propertyId) })
+  return useQuery({
+    queryKey: ["rate-plans", propertyId, {}],
+    queryFn: () => getRatePlans(propertyId),
+    select: (data) => data.items,
+  })
+}
+
+export function useRatePlanPage(propertyId: string, query: Parameters<typeof getRatePlans>[1]) {
+  return useQuery({
+    queryKey: ["rate-plans", propertyId, query],
+    queryFn: () => getRatePlans(propertyId, query),
+    placeholderData: keepPreviousData,
+  })
 }
 
 // Without a plan id it creates one.

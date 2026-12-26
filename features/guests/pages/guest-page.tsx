@@ -24,7 +24,7 @@ import { formatDate, formatNpr, formatNumber } from "@/lib/format"
 
 import { SOURCE_CHANNEL } from "@/features/reservations/schema"
 
-import { guestSummary } from "../api/guests"
+import { guestSummary } from "../schema"
 import { useGuest, useSetGuestVip } from "../client/use-guests"
 import { GuestNotes } from "../components/guest-notes"
 

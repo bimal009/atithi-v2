@@ -1,11 +1,13 @@
 import { z } from "zod";
 
-import { CHAT_INTENT, MESSAGE_ROLE, MESSAGE_TYPE } from "@/lib/core/types";
+import { CHAT_INTENT, MESSAGE_ROLE, MESSAGE_STATUS, MESSAGE_TYPE } from "@/lib/core/types";
 
 export const messageSchema = z.object({
   id: z.uuid(),
   conversationId: z.uuid(),
   role: MESSAGE_ROLE,
+  status: MESSAGE_STATUS,
+  isRead: z.boolean(),
   type: MESSAGE_TYPE,
   content: z.string().trim().min(1, "Type a message").max(2000, "2000 characters at most"),
   replyToId: z.uuid().nullable(),

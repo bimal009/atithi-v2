@@ -20,28 +20,21 @@ import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { UserAvatar } from "@/components/shared/user-avatar"
-import { PAGE_SIZE } from "@/lib/constants"
 import { formatDate, formatNumber } from "@/lib/format"
 
-import { guestSummary } from "../api/guests"
 import { useGuests } from "../client/use-guests"
 import { AddGuestDialog } from "../components/add-guest-dialog"
-import { guestGroups } from "../schema"
+import { guestGroups, guestSummary } from "../schema"
 import { guestParams } from "../search-params"
 
 export function GuestsPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(guestParams)
-  const { data: guests } = useGuests(propertyId)
+  const { data } = useGuests(propertyId, { q: params.q, group: params.group, page: String(params.page) })
 
-  if (!guests) return <PageSkeleton />
+  if (!data) return <PageSkeleton />
 
-  const rows = guests.map((guest) => ({ ...guest, ...guestSummary(guest) }))
-  const matches = rows.filter(
-    (guest) =>
-      `${guest.name} ${guest.phone}`.toLowerCase().includes(params.q.toLowerCase()) &&
-      (params.group === "All" || guest.group === params.group)
-  )
+  const matches = data.items.map((guest) => ({ ...guest, ...guestSummary(guest) }))
 
   return (
     <Page>
@@ -77,9 +70,7 @@ export function GuestsPage({ propertyId }: { propertyId: string }) {
             </TableRow>
           </TableHeader>
           <TableBody className="tabular-nums">
-            {matches
-              .slice((params.page - 1) * PAGE_SIZE, params.page * PAGE_SIZE)
-              .map((guest) => (
+            {matches.map((guest) => (
                 <TableRow key={guest.id}>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
@@ -106,7 +97,7 @@ export function GuestsPage({ propertyId }: { propertyId: string }) {
         </Table>
         <TablePagination
           page={params.page}
-          total={matches.length}
+          total={data.total}
           noun="guests"
           onPageChange={(page) => setParams({ page })}
         />

@@ -1,5 +1,6 @@
 import {
   type AnyPgColumn,
+  boolean,
   index,
   pgEnum,
   pgTable,
@@ -16,6 +17,7 @@ import {
   CONVERSATION_STATUS,
   HANDLED_BY,
   MESSAGE_ROLE,
+  MESSAGE_STATUS,
   MESSAGE_TYPE,
 } from "@/lib/core/types";
 
@@ -35,6 +37,7 @@ export const chatType = pgEnum("chat_type", CHAT_TYPE.enum);
 export const handledBy = pgEnum("handled_by", HANDLED_BY.enum);
 export const messageRole = pgEnum("message_role", MESSAGE_ROLE.enum);
 export const messageType = pgEnum("message_type", MESSAGE_TYPE.enum);
+export const messageStatus = pgEnum("message_status", MESSAGE_STATUS.enum);
 
 export const conversation = pgTable(
   "conversations",
@@ -48,7 +51,6 @@ export const conversation = pgTable(
       onDelete: "set null",
     }),
     externalContactId: text("external_contact_id").notNull(),
-    // The guest's name, when the channel lets us read it.
     contactName: text("contact_name"),
     status: conversationStatus("status").notNull().default("waiting"),
     chatType: chatType("chat_type").notNull().default("general"),
@@ -83,6 +85,8 @@ export const message = pgTable(
     role: messageRole("role").notNull(),
     type: messageType("type").notNull().default("text"),
     content: text("content").notNull(),
+    status: messageStatus("status").notNull().default("pending"),
+    isRead: boolean("is_read").notNull().default(false),
     replyToId: uuid("reply_to_id").references((): AnyPgColumn => message.id, {
       onDelete: "set null",
     }),

@@ -45,7 +45,6 @@ import { formatDate, formatNpr, formatNumber, plural, todayDate } from "@/lib/fo
 import type { RatePlan } from "@/features/rates/api/rates"
 import { useRoomPrices } from "@/features/rates/client/use-rates"
 import { nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing"
-import type { RoomType } from "@/features/room-type/api/room-type"
 
 import { useCreateReservation, useFreeRooms } from "../client/use-reservations"
 import {
@@ -58,11 +57,9 @@ import {
 
 export function ReservationForm({
   propertyId,
-  roomTypes,
   ratePlans,
 }: {
   propertyId: string
-  roomTypes: RoomType[]
   ratePlans: RatePlan[]
 }) {
   const router = useRouter()
@@ -89,8 +86,11 @@ export function ReservationForm({
 
   const values = useWatch({ control: form.control }) as ReservationFormValues
   const { checkIn, checkOut } = values
-  const { data: freeRooms } = useFreeRooms(propertyId, checkIn, checkOut)
-  const { data: datePrices = [] } = useRoomPrices(propertyId, checkIn, checkOut)
+  const { data: free } = useFreeRooms(propertyId, checkIn, checkOut)
+  const { data: priceData } = useRoomPrices(propertyId, checkIn, checkOut)
+  const datePrices = priceData?.prices ?? []
+  const roomTypes = free?.roomTypes ?? []
+  const freeRooms = free?.rooms
 
   const roomType = roomTypes.find((type) => type.id === values.roomTypeId)
   const plans = ratePlans.filter(

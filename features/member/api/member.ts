@@ -9,11 +9,11 @@ export type Member = Extract<
   { success: true }
 >["data"][number];
 
-export async function getMembers() {
-  const res = await api.member.$get();
+export async function getMembers(query: NonNullable<Parameters<typeof api.member.$get>[0]>["query"] = {}) {
+  const res = await api.member.$get({ query });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
-  return body.data;
+  return { items: body.data, total: body.meta.total };
 }
 
 export async function createMember(values: CreateMember) {

@@ -8,7 +8,8 @@ import {
   requireOrganization,
   type OrganizationVariables,
 } from "@/lib/api/middleware";
-import { created, notFound, ok } from "@/lib/api/response";
+import { created, notFound, ok, paginated } from "@/lib/api/response";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { ratePlan } from "@/lib/db/schema";
 
@@ -16,7 +17,11 @@ export const ratePlanRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
+    zValidator("query", PageQuerySchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
     async (c) => {
+      const { page, limit } = c.req.valid("query");
       const propertyId = c.req.param("propertyId");
       const found = await db.query.property.findFirst({
         where: { id: propertyId, organizationId: c.get("organization").id },
@@ -26,9 +31,12 @@ export const ratePlanRoutes = new Hono<{ Variables: OrganizationVariables }>()
       const rows = await db.query.ratePlan.findMany({
         where: { propertyId },
         with: { roomTypes: true },
-        orderBy: { createdAt: "asc" },
+        orderBy: { createdAt: "asc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
       });
-      return ok(c, rows);
+      const total = await db.$count(ratePlan, eq(ratePlan.propertyId, propertyId));
+      return paginated(c, rows, { page, limit }, total);
     },
   )
   .post(

@@ -22,6 +22,7 @@ export const createConversation = async (
         externalContactId: data.externalContactId,
         channel: data.channel,
         integrationId: data.integrationId,
+        contactName: data.contactName,
       })
       .returning();
     return newConversation;

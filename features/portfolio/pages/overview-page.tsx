@@ -23,14 +23,13 @@ import { WaitingList } from "../components/waiting-list"
 
 export function OverviewPage() {
   const { data } = useOverview()
-  const { data: chats } = useWaitingChats()
+  const { data: chats } = useWaitingChats({ order: "oldest" })
   const { data: billing } = useBilling()
 
   if (!data || !chats || !billing) return <PageSkeleton />
 
   const { properties, alerts, newBookings, forecast, sources } = data
-  // Chats arrive newest first, so the longest waiting are at the end.
-  const oldestChats = chats.slice(-3).reverse()
+  const oldestChats = chats.items.slice(0, 3)
   const plan = PLANS.find((item) => item.id === billing.planId)!
   const creditsUsed = billing.creditUsage.reduce((sum, item) => sum + item.credits, 0)
   const creditsLeft = Math.max(plan.credits - creditsUsed, 0) + billing.topUpCredits
@@ -69,7 +68,7 @@ export function OverviewPage() {
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <SectionCard
-          title={`${chats.length} guests waiting for a reply`}
+          title={`${chats.total} guests waiting for a reply`}
           description="Longest waiting first"
           action={
             <Link href="/inbox" className="text-sm font-medium text-primary hover:underline">

@@ -1,6 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { z } from "zod";
 
 import { createMemberSchema, updateMemberSchema } from "@/features/member/schema";
 import {
@@ -8,20 +9,43 @@ import {
   requireOrganization,
   type OrganizationVariables,
 } from "@/lib/api/middleware";
-import { conflict, created, notFound, ok } from "@/lib/api/response";
+import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { member } from "@/lib/db/schema";
 
+type Where = NonNullable<NonNullable<Parameters<typeof db.query.member.findMany>[0]>["where"]>;
+
 export const memberRoutes = new Hono<{ Variables: OrganizationVariables }>()
   .use(requireAuth, requireOrganization)
-  .get("/", async (c) => {
-    const rows = await db.query.member.findMany({
-      where: { organizationId: c.get("organization").id },
-      with: { property: true },
-      orderBy: { createdAt: "asc" },
-    });
-    return ok(c, rows);
-  })
+  .get(
+    "/",
+    zValidator(
+      "query",
+      PageQuerySchema.extend({
+        q: z.string().trim().default(""),
+        role: z.string().default("All"),
+      }),
+      (result) => {
+        if (!result.success) throw result.error;
+      },
+    ),
+    async (c) => {
+      const { page, limit, q, role } = c.req.valid("query");
+      const where: Where = { organizationId: c.get("organization").id };
+      if (q) where.name = { ilike: `%${q}%` };
+      if (role !== "All") where.role = role as typeof member.$inferSelect.role;
+      const rows = await db.query.member.findMany({
+        where,
+        with: { property: true },
+        orderBy: { createdAt: "asc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
+      });
+      const matches = await db.query.member.findMany({ where, columns: { id: true } });
+      return paginated(c, rows, { page, limit }, matches.length);
+    },
+  )
   .post(
     "/",
     zValidator("json", createMemberSchema, (result) => {

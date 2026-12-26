@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import type { Channel } from "@/lib/constants"
-import { CONVERSATION_STATUS, type MessageType } from "@/lib/core/types"
+import { CONVERSATION_STATUS, type MessageStatus, type MessageType } from "@/lib/core/types"
 
 export const messageFormSchema = z.object({
   text: z.string().trim().min(1, "Write a reply first").max(1000),
@@ -12,10 +12,17 @@ export type MessageFormValues = z.infer<typeof messageFormSchema>
 export const replySchema = messageFormSchema
 export const conversationStateSchema = z.object({ status: CONVERSATION_STATUS.exclude(["waiting"]) })
 
+export const newConversationSchema = z.object({
+  name: z.string().trim().min(2, "Enter the guest's name").max(80),
+})
+
+export type NewConversationValues = z.infer<typeof newConversationSchema>
+
 export type Message = {
   id: string
   from: "guest" | "team"
   author?: string
+  status: MessageStatus
   type: MessageType
   text: string
   time: string
@@ -31,7 +38,8 @@ export type Conversation = {
   property: string
   propertyId: string
   state: "Waiting" | "Open" | "Closed"
-  messages: Message[]
+  preview: string
+  unread: boolean
 }
 
 // Shown for a message that is not plain words.

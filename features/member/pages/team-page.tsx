@@ -1,6 +1,6 @@
 "use client"
 
-import { parseAsString, useQueryStates } from "nuqs"
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
 import { Card } from "@/components/ui/card"
 import {
@@ -15,9 +15,10 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { UserAvatar } from "@/components/shared/user-avatar"
 
-import { useMembers } from "../client/use-member"
+import { useMemberPage } from "../client/use-member"
 import { InviteMemberDialog } from "../components/invite-member-dialog"
 import { teamRoles } from "../schema"
 
@@ -25,18 +26,13 @@ export function TeamPage() {
   const [params, setParams] = useQueryStates({
     q: parseAsString.withDefault(""),
     role: parseAsString.withDefault("All"),
+    page: parseAsInteger.withDefault(1),
   })
-  const { data: members } = useMembers()
+  const { data: members } = useMemberPage({ q: params.q, role: params.role, page: String(params.page) })
 
   if (!members) return <PageSkeleton />
 
-  const team = members.map((member) => ({ ...member, access: member.property?.name ?? "All properties" }))
-
-  const matches = team.filter(
-    (person) =>
-      person.name.toLowerCase().includes(params.q.toLowerCase()) &&
-      (params.role === "All" || person.role === params.role)
-  )
+  const matches = members.items.map((member) => ({ ...member, access: member.property?.name ?? "All properties" }))
 
   return (
     <Page>
@@ -47,10 +43,10 @@ export function TeamPage() {
         <InviteMemberDialog />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput placeholder="Search by name" value={params.q} onChange={(q) => setParams({ q })} />
-        <FilterSelect label="Role" value={params.role} onChange={(role) => setParams({ role })} options={["All", ...teamRoles]} />
+        <SearchInput placeholder="Search by name" value={params.q} onChange={(q) => setParams({ q, page: 1 })} />
+        <FilterSelect label="Role" value={params.role} onChange={(role) => setParams({ role, page: 1 })} options={["All", ...teamRoles]} />
       </div>
-      <Card className="py-0">
+      <Card className="gap-0 py-0">
         <Table>
           <TableHeader>
             <TableRow>
@@ -79,6 +75,7 @@ export function TeamPage() {
             {matches.length === 0 && <TableEmpty columns={4} title="Nobody matches" onClear={() => setParams(null)} />}
           </TableBody>
         </Table>
+        <TablePagination page={params.page} total={members.total} noun="people" onPageChange={(page) => setParams({ page })} />
       </Card>
     </Page>
   )

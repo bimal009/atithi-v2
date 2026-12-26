@@ -14,24 +14,27 @@ import {
 } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page";
+import { TablePagination } from "@/components/shared/table-pagination";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { useRooms } from "@/features/room/client/use-room";
 import { roomStatusStyles } from "@/features/room/components/room-map";
 import { roomStatuses } from "@/features/room/schema";
 import { cn } from "@/lib/utils";
 
 import type { Floor } from "../api/floor";
-import { useDeleteFloor, useFloors } from "../client/use-floor";
+import { useDeleteFloor, useFloorPage } from "../client/use-floor";
 import { FloorFormDialog } from "../components/floor-form-dialog";
 
 export function FloorsPage({ propertyId }: { propertyId: string }) {
-  const { data: floors } = useFloors(propertyId);
-  const { data: rooms } = useRooms(propertyId);
+  const [page, setPage] = useState(1);
+  const { data: paged } = useFloorPage(propertyId, { page: String(page) });
+  const floors = paged?.items;
   const deleteFloor = useDeleteFloor();
   // Set while the dialog is open. Without a floor it adds a new one.
   const [editing, setEditing] = useState<{ floor?: Floor }>();
 
-  if (!floors || !rooms) return <PageSkeleton />;
+  if (!floors) return <PageSkeleton />;
+
+  const rooms = floors.flatMap((floor) => floor.rooms);
 
   function remove(floor: Floor) {
     toast.promise(deleteFloor.mutateAsync(floor.id), {
@@ -69,7 +72,7 @@ export function FloorsPage({ propertyId }: { propertyId: string }) {
           <CardContent className="flex flex-col gap-6">
             {/* Top floor first, like the building. */}
             {floors.toReversed().map((floor) => {
-              const onFloor = rooms.filter((room) => room.floorId === floor.id);
+              const onFloor = floor.rooms;
               return (
                 <section key={floor.id}>
                   <div className="mb-1.5 flex items-center gap-1">
@@ -141,6 +144,11 @@ export function FloorsPage({ propertyId }: { propertyId: string }) {
           floor={editing.floor}
           onClose={() => setEditing(undefined)}
         />
+      )}
+      {paged && paged.total > 0 && (
+        <div className="panel">
+          <TablePagination page={page} total={paged.total} noun="floors" onPageChange={setPage} />
+        </div>
       )}
     </Page>
   );

@@ -27,7 +27,7 @@ export function AvailabilityPage({ propertyId }: { propertyId: string }) {
   const move = (days: number) => setStart(toIso(addDays(parseISO(from), days)))
 
   const { data: roomTypes } = useRoomTypes(propertyId)
-  const { data: prices } = useRoomPrices(propertyId, from, dates[dates.length - 1])
+  const { data: grid } = useRoomPrices(propertyId, from, dates[dates.length - 1])
 
   return (
     <Page>
@@ -46,9 +46,9 @@ export function AvailabilityPage({ propertyId }: { propertyId: string }) {
         </Button>
       </PageHeader>
 
-      {!roomTypes || !prices ? (
+      {!roomTypes || !grid ? (
         <Skeleton className="h-64 rounded-xl" />
-      ) : roomTypes.length === 0 ? (
+      ) : grid.roomTypes.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -60,7 +60,7 @@ export function AvailabilityPage({ propertyId }: { propertyId: string }) {
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
           <Card className="py-0">
-            <PriceTable roomTypes={roomTypes} dates={dates} prices={prices} />
+            <PriceTable roomTypes={grid.roomTypes} dates={dates} prices={grid.prices} />
           </Card>
           <SectionCard title="Set prices">
             <PriceForm roomTypes={roomTypes} today={today} />

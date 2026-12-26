@@ -4,7 +4,7 @@ import { useQueryStates } from "nuqs"
 
 import { PageSkeleton } from "@/components/layout/page"
 
-import { useConversations } from "../client/use-inbox"
+import { useConversation, useConversations } from "../client/use-inbox"
 import { ConversationList } from "../components/conversation-list"
 import { ConversationThread } from "../components/conversation-thread"
 import { GuestPanel } from "../components/guest-panel"
@@ -12,17 +12,18 @@ import { InboxTabs } from "../components/inbox-tabs"
 import { inboxParams } from "../search-params"
 
 export function InboxPage({ propertyId }: { propertyId: string }) {
-  const [{ tab, chat }, setParams] = useQueryStates(inboxParams)
-  const { data: conversations, error } = useConversations(propertyId)
+  const [{ tab, chat, q, page }, setParams] = useQueryStates(inboxParams)
+  const status = tab.toLowerCase() as Lowercase<typeof tab>
+  const { data, error } = useConversations(propertyId, { q, status, page: String(page) })
+  const onPage = data?.items.find((item) => item.id === chat)
+  const { data: opened } = useConversation(data && chat && !onPage ? chat : null)
 
-  if (!conversations) {
+  if (!data) {
     return error ? <p className="m-auto text-sm text-muted-foreground">{error.message}</p> : <PageSkeleton />
   }
 
   // On a phone the list shows first. On larger screens the first chat opens by itself.
-  const active =
-    conversations.find((item) => item.id === chat) ??
-    conversations.find((item) => item.state === tab)
+  const active = onPage ?? (chat ? opened : data.items[0])
 
   return (
     <div className="flex h-[calc(100svh-5.75rem)] flex-col m-3 overflow-hidden panel">
@@ -32,7 +33,10 @@ export function InboxPage({ propertyId }: { propertyId: string }) {
       </div>
       <div className="flex min-h-0 flex-1">
         <ConversationList
-          conversations={conversations}
+          propertyId={propertyId}
+          conversations={data.items}
+          counts={data.counts}
+          total={data.total}
           activeId={active?.id}
           className={chat ? "hidden md:flex" : "flex"}
         />
@@ -40,6 +44,7 @@ export function InboxPage({ propertyId }: { propertyId: string }) {
           <div className={chat ? "flex min-w-0 flex-1" : "hidden min-w-0 flex-1 md:flex"}>
             <ConversationThread
               conversation={active}
+              opened={chat === active.id}
               onBack={() => setParams({ chat: null })}
             />
             <GuestPanel propertyId={propertyId} conversation={active} />

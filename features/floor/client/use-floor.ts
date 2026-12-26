@@ -1,12 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { createFloor, deleteFloor, getFloors, updateFloor } from "../api/floor";
 import type { CreateFloor } from "../schema";
 
 export function useFloors(propertyId: string) {
   return useQuery({
-    queryKey: ["floors", propertyId],
+    queryKey: ["floors", propertyId, {}],
     queryFn: () => getFloors(propertyId),
+    select: (data) => data.items,
+  });
+}
+
+export function useFloorPage(propertyId: string, query: Parameters<typeof getFloors>[1]) {
+  return useQuery({
+    queryKey: ["floors", propertyId, query],
+    queryFn: () => getFloors(propertyId, query),
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -9,7 +9,7 @@ import type {
 } from "../schema"
 
 export async function getConnections(propertyId: string) {
-  const res = await api.integrations[":propertyId"].$get({ param: { propertyId } })
+  const res = await api.integrations[":propertyId"].$get({ param: { propertyId }, query: { limit: "10" } })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data

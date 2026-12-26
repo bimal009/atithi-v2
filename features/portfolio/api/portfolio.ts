@@ -9,7 +9,7 @@ import type { NewBooking, PortfolioAlert } from "../schema"
 const noStats = { rooms: 0, occupied: 0, arrivals: 0, departures: 0, averageRate: 0, revenue: 0 }
 
 const getPortfolioProperties = async () =>
-  (await getProperties()).map((property) => ({ ...property, ...noStats }))
+  (await getProperties()).items.map((property) => ({ ...property, ...noStats }))
 
 const nextDay = (index: number) =>
   format(addDays(parseISO(TODAY), index), "yyyy-MM-dd")

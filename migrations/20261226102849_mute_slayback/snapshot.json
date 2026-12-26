@@ -1,0 +1,54 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f395ff34-1095-4f13-a245-98c42d4e050e",
+  "prevIds": [
+    "5e0c183b-6f28-432a-9408-94223393ddc0"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "message_status"
+      ],
+      "writes": [
+        "s|enum|public.message_status",
+        "n|enum|public.message_status",
+        "e|enum|public.message_status",
+        "n|type|public.message_status",
+        "s|colprop|public.messages.status.type",
+        "s|colprop|public.messages.status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.messages",
+        "n|sch|public",
+        "n|col|public.messages.status"
+      ],
+      "sqlHash": "fcf4ef85d65be25b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"message_status\"]",
+      "set": {
+        "values": [
+          "pending",
+          "processing",
+          "completed"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"messages\",\"status\"]",
+      "set": {
+        "default": "'pending'"
+      }
+    }
+  ]
+}

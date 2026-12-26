@@ -23,15 +23,18 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Page, PageHeader } from "@/components/layout/page";
+import { TablePagination } from "@/components/shared/table-pagination";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { formatNpr } from "@/lib/format";
 
 import type { RoomType } from "../api/room-type";
 import { RoomTypeFormDialog } from "../components/room-type-form-dialog";
-import { useDeleteRoomType, useRoomTypes } from "../client/use-room-type";
+import { useDeleteRoomType, useRoomTypePage } from "../client/use-room-type";
 
 export function RoomTypesPage({ propertyId }: { propertyId: string }) {
-  const { data: roomTypes } = useRoomTypes(propertyId);
+  const [page, setPage] = useState(1);
+  const { data: paged } = useRoomTypePage(propertyId, { page: String(page) });
+  const roomTypes = paged?.items;
   const deleteRoomType = useDeleteRoomType();
   // Set while the dialog is open. Without a room type it adds a new one.
   const [editing, setEditing] = useState<{ roomType?: RoomType }>();
@@ -174,6 +177,11 @@ export function RoomTypesPage({ propertyId }: { propertyId: string }) {
           roomType={editing.roomType}
           onClose={() => setEditing(undefined)}
         />
+      )}
+      {paged && paged.total > 0 && (
+        <div className="panel">
+          <TablePagination page={page} total={paged.total} noun="room types" onPageChange={setPage} />
+        </div>
       )}
     </Page>
   );

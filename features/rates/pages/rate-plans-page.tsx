@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { PencilIcon, PlusIcon, TagIcon, Trash2Icon } from "lucide-react"
 import { useQueryState } from "nuqs"
 
@@ -23,17 +24,20 @@ import {
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import { Page, PageHeader } from "@/components/layout/page"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { formatNumber } from "@/lib/format"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
-import { useDeleteRatePlan, useRatePlans } from "../client/use-rates"
+import { useDeleteRatePlan, useRatePlanPage } from "../client/use-rates"
 import { mealPlanLabels, RatePlanFormDialog } from "../components/rate-plan-form-dialog"
 
 export function RatePlansPage({ propertyId }: { propertyId: string }) {
-  const { data: plans } = useRatePlans(propertyId)
+  const [page, setPage] = useState(1)
+  const { data: paged } = useRatePlanPage(propertyId, { page: String(page) })
+  const plans = paged?.items
   const { data: roomTypes } = useRoomTypes(propertyId)
   const deletePlan = useDeleteRatePlan()
   const [edit, setEdit] = useQueryState("edit")
@@ -175,6 +179,11 @@ export function RatePlansPage({ propertyId }: { propertyId: string }) {
 
       {(edit === "new" || editing) && (
         <RatePlanFormDialog key={edit} propertyId={propertyId} plan={editing} onClose={() => setEdit(null)} />
+      )}
+      {paged && paged.total > 0 && (
+        <div className="panel">
+          <TablePagination page={page} total={paged.total} noun="rate plans" onPageChange={setPage} />
+        </div>
       )}
     </Page>
   )

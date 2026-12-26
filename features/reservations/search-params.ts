@@ -2,13 +2,7 @@ import { parseAsInteger, parseAsString, parseAsStringLiteral } from "nuqs"
 
 import { todayDate } from "@/lib/format"
 
-export const reservationTabs = [
-  "All",
-  "Arriving today",
-  "In house",
-  "Pending",
-  "Cancelled",
-] as const
+import { reservationTabs } from "./schema"
 
 export const reservationParams = {
   tab: parseAsStringLiteral(reservationTabs).withDefault("All"),

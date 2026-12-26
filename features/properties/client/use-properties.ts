@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
   createProperty,
@@ -12,23 +8,20 @@ import {
   updateProperty,
 } from "../api/properties"
 import type { PropertyFormValues } from "../schema"
-import type { PropertyFilters } from "../search-params"
 
-export function useProperties(filters?: PropertyFilters) {
+export function useProperties() {
   return useQuery({
-    queryKey: ["properties"],
-    queryFn: getProperties,
-    select: (properties) =>
-      filters
-        ? properties.filter(
-            (property) =>
-              property.name.toLowerCase().includes(filters.q.toLowerCase()) &&
-              (filters.province === "All" ||
-                property.province === filters.province) &&
-              (filters.type === "All" || property.type === filters.type) &&
-              (filters.status === "All" || property.status === filters.status),
-          )
-        : properties,
+    queryKey: ["properties", {}],
+    queryFn: () => getProperties(),
+    select: (data) => data.items,
+  })
+}
+
+export function usePropertyPage(query: Parameters<typeof getProperties>[0]) {
+  return useQuery({
+    queryKey: ["properties", query],
+    queryFn: () => getProperties(query),
+    placeholderData: keepPreviousData,
   })
 }
 

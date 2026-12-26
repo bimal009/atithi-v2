@@ -18,12 +18,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { TablePagination } from "@/components/shared/table-pagination"
-import { PAGE_SIZE } from "@/lib/constants"
 import { useFloors } from "@/features/floor/client/use-floor"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
 
 import type { Room } from "../api/room"
-import { useRooms } from "../client/use-room"
+import { useRoomPage } from "../client/use-room"
 import { RoomFormDialog } from "../components/room-form-dialog"
 import { RoomMap } from "../components/room-map"
 import { RoomsTable } from "../components/rooms-table"
@@ -33,7 +32,9 @@ import { roomParams } from "../search-params"
 export function RoomsPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(roomParams)
-  const { data: rooms } = useRooms(propertyId)
+  const { q, type, floor } = params
+  const status = params.status as (typeof roomStatuses)[number] | "All"
+  const { data: rooms } = useRoomPage(propertyId, { q, type, floor, status, page: String(params.page) })
   const { data: roomTypes } = useRoomTypes(propertyId)
   const { data: floors } = useFloors(propertyId)
   // Set while the dialog is open. Without a room it adds a new one.
@@ -41,15 +42,8 @@ export function RoomsPage({ propertyId }: { propertyId: string }) {
 
   if (!rooms || !roomTypes || !floors) return <PageSkeleton />
 
-  const matches = rooms.filter(
-    (room) =>
-      `${room.number}`.includes(params.q.trim()) &&
-      (params.type === "All" || room.roomType?.name === params.type) &&
-      (params.floor === "All" || room.floor?.name === params.floor) &&
-      (params.status === "All" || room.status === params.status)
-  )
-  // Stays on a real page after rooms are deleted.
-  const page = Math.min(params.page, Math.max(1, Math.ceil(matches.length / PAGE_SIZE)))
+  const matches = rooms.items
+  const filtered = q !== "" || [type, floor, status].some((value) => value !== "All")
 
   return (
     <Page>
@@ -64,7 +58,7 @@ export function RoomsPage({ propertyId }: { propertyId: string }) {
           </Button>
         )}
       </PageHeader>
-      {rooms.length === 0 ? (
+      {rooms.total === 0 && !filtered ? (
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -126,17 +120,18 @@ export function RoomsPage({ propertyId }: { propertyId: string }) {
               <p className="py-8 text-center text-sm text-muted-foreground">No rooms match these filters.</p>
             )}
           </CardContent>
+          <TablePagination page={params.page} total={rooms.total} noun="rooms" onPageChange={(page) => setParams({ page })} />
         </Card>
       ) : (
         <Card className="gap-0 py-0">
           <RoomsTable
-            rooms={matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+            rooms={matches}
             onEdit={(room) => setEditing({ room })}
             onClear={() => setParams(null)}
           />
           <TablePagination
-            page={page}
-            total={matches.length}
+            page={params.page}
+            total={rooms.total}
             noun="rooms"
             onPageChange={(page) => setParams({ page })}
           />
