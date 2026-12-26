@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+import { CHAT_TYPE, CONVERSATION_CHANNEL, HANDLED_BY } from "@/lib/core/types";
+
+export const conversationSchema = z.object({
+  id: z.uuid(),
+  propertyId: z.string(),
+  channel: CONVERSATION_CHANNEL,
+  integrationId: z.uuid().nullable(),
+  externalContactId: z.string().min(1),
+  chatType: CHAT_TYPE,
+  handledBy: HANDLED_BY,
+  lastMessageAt: z.date(),
+  createdAt: z.date(),
+});
+
+export type ConversationRecord = z.infer<typeof conversationSchema>;
+
+export const createConversationSchema = conversationSchema.pick({
+  channel: true,
+  integrationId: true,
+  externalContactId: true,
+});
+export type CreateConversation = z.infer<typeof createConversationSchema>;
+
+export const updateConversationSchema = conversationSchema
+  .pick({ chatType: true, handledBy: true })
+  .partial();
+export type UpdateConversation = z.infer<typeof updateConversationSchema>;

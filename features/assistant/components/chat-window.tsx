@@ -1,6 +1,6 @@
 "use client"
 
-import { useImperativeHandle, useState, type Ref } from "react"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { BotIcon, SendIcon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
@@ -16,25 +16,13 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import { Spinner } from "@/components/ui/spinner"
-import { cn } from "@/lib/utils"
 
 import { useChatReply } from "../client/use-assistant"
 import { createChatMessageSchema, welcomeMessage, type ChatMessage, type CreateChatMessage } from "../schema"
 
 const suggestions = ["Do you have a room?", "What is the price?", "When is check-in?"]
 
-// Lets the test page send a message into the chat.
-export type ChatWindowHandle = { send: (text: string) => void }
-
-export function ChatWindow({
-  name,
-  className,
-  ref,
-}: {
-  name: string
-  className?: string
-  ref?: Ref<ChatWindowHandle>
-}) {
+export function ChatWindow({ name }: { name: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const reply = useChatReply()
   const form = useForm<CreateChatMessage>({
@@ -51,14 +39,8 @@ export function ChatWindow({
     })
   }
 
-  useImperativeHandle(ref, () => ({
-    send: (text) => {
-      if (!reply.isPending) send(text)
-    },
-  }))
-
   return (
-    <div className={cn("flex h-dvh w-full flex-col bg-background", className)}>
+    <div className="flex h-dvh w-full flex-col bg-background">
       <header className="flex items-center gap-3 border-b px-4 py-3">
         <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
           <BotIcon className="size-5" />

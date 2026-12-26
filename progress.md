@@ -72,6 +72,11 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Removed the chat test page; Inbox is the screen for conversations.
+- 2026-12-26: Chat POST validates the JSON body before sending a message.
+- 2026-12-26: Conversation and message create, read, update and delete functions in `lib/chat`.
+- 2026-12-26: `createConversation` returns the conversation record, not the inbox screen type.
+- 2026-12-26: Zod schemas for conversations and messages in `features/conversation/schema.ts` and `features/message/schema.ts`.
 - 2026-12-26: Messages record their type (text, image, voice, video, file, link) and the message they reply to; the Meta webhook fills both.
 - 2026-12-26: `intent` on `messages` and `ai_calls` is a database enum (`chat_intent`).
 - 2026-12-26: Chat test page moved to `/properties/:propertyId/chat`, inside the dashboard.
