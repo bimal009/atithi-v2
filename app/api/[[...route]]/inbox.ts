@@ -25,7 +25,9 @@ import { message } from "@/lib/db/schema";
 import { CONVERSATION_STATUS } from "@/lib/core/types";
 import { decrypt } from "@/lib/encrypt";
 
-type Where = NonNullable<NonNullable<Parameters<typeof db.query.conversation.findMany>[0]>["where"]>;
+type Where = NonNullable<
+  NonNullable<Parameters<typeof db.query.conversation.findMany>[0]>["where"]
+>;
 
 export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
   .use(requireAuth, requireMember)
@@ -44,27 +46,43 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
     async (c) => {
       const { page, limit, property: name, order } = c.req.valid("query");
       const person = c.get("member");
-      const where: Where = { status: "waiting", property: { organizationId: person.organizationId } };
+      const where: Where = {
+        status: "waiting",
+        property: { organizationId: person.organizationId },
+      };
       if (person.propertyId) where.propertyId = person.propertyId;
       // Every waiting chat is counted by property, but only one page is sent.
       const all = await db.query.conversation.findMany({
         where,
         columns: { id: true },
         with: { property: { columns: { name: true } } },
-        orderBy: { lastMessageAt: order === "oldest" ? "asc" : "desc", id: "asc" },
+        orderBy: {
+          lastMessageAt: order === "oldest" ? "asc" : "desc",
+          id: "asc",
+        },
       });
-      const matches = all.filter((item) => name === "All" || item.property.name === name);
-      const ids = matches.slice((page - 1) * limit, page * limit).map((item) => item.id);
+      const matches = all.filter(
+        (item) => name === "All" || item.property.name === name,
+      );
+      const ids = matches
+        .slice((page - 1) * limit, page * limit)
+        .map((item) => item.id);
       const rows = await db.query.conversation.findMany({
         where: { AND: [where, { id: { in: ids } }] },
         with: {
           property: { columns: { id: true, name: true } },
           messages: { orderBy: { createdAt: "desc" }, limit: 1 },
         },
-        orderBy: { lastMessageAt: order === "oldest" ? "asc" : "desc", id: "asc" },
+        orderBy: {
+          lastMessageAt: order === "oldest" ? "asc" : "desc",
+          id: "asc",
+        },
       });
       const names = [...new Set(all.map((item) => item.property.name))];
-      const stats = names.map((key) => ({ key, value: all.filter((item) => item.property.name === key).length }));
+      const stats = names.map((key) => ({
+        key,
+        value: all.filter((item) => item.property.name === key).length,
+      }));
       return paginated(c, rows, { page, limit }, matches.length, stats);
     },
   )
@@ -87,8 +105,15 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
       if (person.propertyId && person.propertyId !== propertyId) {
         return notFound(c, "Property not found.");
       }
-      const search: Where = { propertyId, property: { organizationId: person.organizationId } };
-      if (q) search.OR = [{ contactName: { ilike: `%${q}%` } }, { externalContactId: { ilike: `%${q}%` } }];
+      const search: Where = {
+        propertyId,
+        property: { organizationId: person.organizationId },
+      };
+      if (q)
+        search.OR = [
+          { contactName: { ilike: `%${q}%` } },
+          { externalContactId: { ilike: `%${q}%` } },
+        ];
       const where: Where = status ? { AND: [search, { status }] } : search;
       const rows = await db.query.conversation.findMany({
         where,
@@ -100,9 +125,17 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
         limit,
         offset: (page - 1) * limit,
       });
-      const all = await db.query.conversation.findMany({ where: search, columns: { status: true } });
-      const stats = CONVERSATION_STATUS.options.map((key) => ({ key, value: all.filter((item) => item.status === key).length }));
-      const total = status ? all.filter((item) => item.status === status).length : all.length;
+      const all = await db.query.conversation.findMany({
+        where: search,
+        columns: { status: true },
+      });
+      const stats = CONVERSATION_STATUS.options.map((key) => ({
+        key,
+        value: all.filter((item) => item.status === key).length,
+      }));
+      const total = status
+        ? all.filter((item) => item.status === status).length
+        : all.length;
       return paginated(c, rows, { page, limit }, total, stats);
     },
   )
@@ -118,34 +151,47 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
         messages: { orderBy: { createdAt: "desc" }, limit: 1 },
       },
     });
-    if (!found || (person.propertyId && found.propertyId !== person.propertyId)) {
+    if (
+      !found ||
+      (person.propertyId && found.propertyId !== person.propertyId)
+    ) {
       return notFound(c, "Conversation not found.");
     }
     return ok(c, found);
   })
-  .get("/conversation/:conversationId/messages", zValidator("query", PageQuerySchema, (result) => {
-    if (!result.success) throw result.error;
-  }), async (c) => {
-    const { page, limit } = c.req.valid("query");
-    const person = c.get("member");
-    const found = await db.query.conversation.findFirst({
-      where: {
-        id: c.req.param("conversationId"),
-        property: { organizationId: person.organizationId },
-      },
-    });
-    if (!found || (person.propertyId && found.propertyId !== person.propertyId)) {
-      return notFound(c, "Conversation not found.");
-    }
-    const rows = await db.query.message.findMany({
-      where: { conversationId: found.id },
-      orderBy: { createdAt: "desc", id: "asc" },
-      limit,
-      offset: (page - 1) * limit,
-    });
-    const total = await db.$count(message, eq(message.conversationId, found.id));
-    return paginated(c, rows, { page, limit }, total);
-  })
+  .get(
+    "/conversation/:conversationId/messages",
+    zValidator("query", PageQuerySchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { page, limit } = c.req.valid("query");
+      const person = c.get("member");
+      const found = await db.query.conversation.findFirst({
+        where: {
+          id: c.req.param("conversationId"),
+          property: { organizationId: person.organizationId },
+        },
+      });
+      if (
+        !found ||
+        (person.propertyId && found.propertyId !== person.propertyId)
+      ) {
+        return notFound(c, "Conversation not found.");
+      }
+      const rows = await db.query.message.findMany({
+        where: { conversationId: found.id },
+        orderBy: { createdAt: "desc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
+      });
+      const total = await db.$count(
+        message,
+        eq(message.conversationId, found.id),
+      );
+      return paginated(c, rows, { page, limit }, total);
+    },
+  )
   .post(
     "/:propertyId",
     zValidator("json", newConversationSchema, (result) => {
@@ -169,8 +215,10 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
         },
         propertyId,
       );
-      // Staff started it, so nobody is waiting for a reply.
-      await updateConversation(row.id, propertyId, { status: "open", handledBy: "staff" });
+      await updateConversation(row.id, propertyId, {
+        status: "open",
+        handledBy: "staff",
+      });
       return created(c, { id: row.id });
     },
   )
@@ -188,19 +236,25 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
         },
         with: { integration: true },
       });
-      if (!found || (person.propertyId && found.propertyId !== person.propertyId)) {
-      return notFound(c, "Conversation not found.");
-    }
+      if (
+        !found ||
+        (person.propertyId && found.propertyId !== person.propertyId)
+      ) {
+        return notFound(c, "Conversation not found.");
+      }
       const { text } = c.req.valid("json");
 
       if (found.channel === "messenger" && !found.integration) {
-        return fail(c, 400, "not_connected", "The Facebook Page is no longer connected.");
+        return fail(
+          c,
+          400,
+          "not_connected",
+          "The Facebook Page is no longer connected.",
+        );
       }
-      // Saved first as processing, while it is on its way.
       const row = await createMessage(
         { type: "text", content: text, replyToId: null },
         found.id,
-        found.propertyId,
         "staff",
         "processing",
       );
@@ -230,21 +284,33 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
           console.error(error);
         }
         if (!externalMessageId) {
-          await db.update(message).set({ status: "failed" }).where(eq(message.id, row.id));
+          await db
+            .update(message)
+            .set({ status: "failed" })
+            .where(eq(message.id, row.id));
           return fail(c, 400, "send_failed", problem);
         }
       }
-      await db.update(message).set({ status: "completed", externalMessageId }).where(eq(message.id, row.id));
+      await db
+        .update(message)
+        .set({ status: "completed", externalMessageId })
+        .where(eq(message.id, row.id));
       // The reply answers whatever the guest was waiting on.
       await db
         .update(message)
         .set({ status: "completed", isRead: true })
-        .where(and(eq(message.conversationId, found.id), eq(message.role, "guest")));
+        .where(
+          and(eq(message.conversationId, found.id), eq(message.role, "guest")),
+        );
       await updateConversation(found.id, found.propertyId, {
         status: "open",
         handledBy: "staff",
       });
-      return created(c, { ...row, status: "completed" as const, externalMessageId });
+      return created(c, {
+        ...row,
+        status: "completed" as const,
+        externalMessageId,
+      });
     },
   )
   .post("/conversation/:conversationId/read", async (c) => {
@@ -255,13 +321,18 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
         property: { organizationId: person.organizationId },
       },
     });
-    if (!found || (person.propertyId && found.propertyId !== person.propertyId)) {
+    if (
+      !found ||
+      (person.propertyId && found.propertyId !== person.propertyId)
+    ) {
       return notFound(c, "Conversation not found.");
     }
     await db
       .update(message)
       .set({ isRead: true })
-      .where(and(eq(message.conversationId, found.id), eq(message.isRead, false)));
+      .where(
+        and(eq(message.conversationId, found.id), eq(message.isRead, false)),
+      );
     return ok(c, { id: found.id }, "Read.");
   })
   .patch(
@@ -277,9 +348,12 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
           property: { organizationId: person.organizationId },
         },
       });
-      if (!found || (person.propertyId && found.propertyId !== person.propertyId)) {
-      return notFound(c, "Conversation not found.");
-    }
+      if (
+        !found ||
+        (person.propertyId && found.propertyId !== person.propertyId)
+      ) {
+        return notFound(c, "Conversation not found.");
+      }
       const row = await updateConversation(
         found.id,
         found.propertyId,

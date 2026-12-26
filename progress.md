@@ -47,7 +47,6 @@ The dashboard, availability and website screens still use sample rooms and room 
 ## Database ready, screens not connected
 
 - `knowledge_chunks` (pgvector), `ai_calls`: chat and AI data
-- `chat`, `chat_message`: website conversations
 
 Their migrations are applied.
 
@@ -72,6 +71,15 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-26: Chat models import `chatModel` from `lib/chat/model.ts`.
+- 2026-12-26: Chat POST passes the loaded conversation, its property and that property's assistant.
+- 2026-12-26: Chat POST uses the saved assistant only; a missing assistant returns not found.
+- 2026-12-26: Renamed the generic chat response schema to the greeting chat response schema.
+- 2026-12-26: Renamed the generic chat model to the greeting model.
+- 2026-12-26: `chat` takes the create-message fields instead of separate text, reply and type arguments.
+- 2026-12-26: Chat POST loads the conversation once and passes the property and assistant into `chat`.
+- 2026-12-26: Dropped the unused chat and chat_message tables.
+- 2026-12-26: The assistant can be turned on or off per property; when off it sends no automatic replies.
 - 2026-12-26: Past Redis messages pick id, content, role, createdAt and replyToId from the message record.
 - 2026-12-26: Greeting replies are saved with `createMessage`.
 - 2026-12-26: Renamed the cheap chat model to the generic model.

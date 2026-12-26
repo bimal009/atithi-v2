@@ -1,0 +1,153 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "de4ee74c-6d3a-4c76-878b-beb3a5159608",
+  "prevIds": [
+    "0d29d6e2-b8f4-484b-b430-c5acda0565fc"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_message"
+      ],
+      "writes": [
+        "s|fk|public.chat_message.chat_message_chat_id_chat_id_fkey",
+        "n|fk|public.chat_message.chat_message_chat_id_chat_id_fkey",
+        "e|fk|public.chat_message.chat_message_chat_id_chat_id_fkey",
+        "n|con|public.chat_message.chat_message_chat_id_chat_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_message",
+        "n|sch|public",
+        "e|col|public.chat_message.chat_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat"
+      ],
+      "writes": [
+        "s|tbl|public.chat",
+        "n|tbl|public.chat",
+        "e|tbl|public.chat",
+        "n|rel|public.chat",
+        "n|type|public.chat"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_message"
+      ],
+      "writes": [
+        "s|tbl|public.chat_message",
+        "n|tbl|public.chat_message",
+        "e|tbl|public.chat_message",
+        "n|rel|public.chat_message",
+        "n|type|public.chat_message"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "chat_sender"
+      ],
+      "writes": [
+        "s|enum|public.chat_sender",
+        "n|enum|public.chat_sender",
+        "e|enum|public.chat_sender",
+        "n|type|public.chat_sender"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"chat\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"chat_message\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"chat_sender\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat\",\"property_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat_message\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat_message\",\"chat_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat_message\",\"from\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat_message\",\"text\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"chat_message\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"chat_propertyId_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"chatMessage_chatId_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"chat\",\"chat_property_id_property_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"chat_message\",\"chat_message_chat_id_chat_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"chat\",\"chat_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"chat_message\",\"chat_message_pkey\"]"
+    }
+  ]
+}

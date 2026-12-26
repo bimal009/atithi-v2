@@ -1,18 +1,14 @@
 import { after } from "next/server";
-import {
-  CHAT_TYPE_SCORE,
-  IntentResult,
-  MessageRole,
-  MessageType,
-} from "../core/types";
+import { CHAT_TYPE_SCORE, IntentResult, MessageRole } from "../core/types";
 import { redisClient } from "../redis";
 import { getConversation } from "./conversation";
 import { createMessage, getPastMessages } from "./message";
 import { and, eq, inArray } from "drizzle-orm";
-import { getIntent } from "../core/intent";
+import { getIntent } from "./ai/intent";
 import { db } from "../db/db";
 import { conversation as conversationTable, message } from "../db/schema";
 import { ConversationRecord } from "@/features/conversation/schema";
+import type { CreateMessage } from "@/features/message/schema";
 import { bookRoom } from "./intents/book-room";
 import { checkAvailability } from "./intents/check-availability";
 import { checkPrice } from "./intents/check-price";
@@ -25,35 +21,22 @@ import { greeting } from "./intents/greeting";
 import { unknownIntent } from "./intents/unknown";
 import { PastMessage } from "./type";
 import { PropertyRecord } from "@/features/properties/schema";
+import { AssistantRecord } from "@/features/assistant/schema";
 
 export const chat = async (
-  conversationId: string,
+  conversation: ConversationRecord,
   property: PropertyRecord,
-  message: string,
+  assistant: AssistantRecord,
+  data: CreateMessage,
   role: MessageRole,
-  replyToId?: string,
-  type: MessageType = "text",
 ) => {
   try {
-    if (!conversationId) {
-      throw new Error("Conversation ID is required");
-    }
-    const conversation = await getConversation(conversationId, property.id);
-    if (!conversation) {
-      throw new Error("Conversation not found");
-    }
-
-    const newMessage = await createMessage(
-      { type, content: message, replyToId: replyToId ?? null },
-      conversationId,
-      property.id,
-      role,
-    );
+    const newMessage = await createMessage(data, conversation.id, role);
     if (role === "guest") {
       after(async () => {
         try {
           const isFirst = await redisClient.set(
-            `chat:${conversationId}`,
+            `chat:${conversation.id}`,
             "1",
             "EX",
             5,
@@ -62,7 +45,8 @@ export const chat = async (
           if (!isFirst) return;
 
           await new Promise((r) => setTimeout(r, 5000));
-          await processChat(conversation);
+          const current = await getConversation(conversation.id, property.id);
+          await processChat(current, assistant, property);
         } catch (error) {
           console.error(error);
         }
@@ -76,7 +60,11 @@ export const chat = async (
   }
 };
 
-export const processChat = async (conversation: ConversationRecord) => {
+export const processChat = async (
+  conversation: ConversationRecord,
+  assistant: AssistantRecord,
+  property: PropertyRecord,
+) => {
   const claimed = await db
     .update(message)
     .set({ status: "processing" })
@@ -112,7 +100,16 @@ export const processChat = async (conversation: ConversationRecord) => {
         .where(eq(conversationTable.id, conversation.id));
     }
 
-    await processIntent(conversation, intentResult, pastMessages, property);
+    if (assistant.enabled !== false) {
+      await processIntent(
+        conversation,
+        intentResult,
+        pastMessages,
+        property,
+        assistant,
+        text,
+      );
+    }
     await db
       .update(message)
       .set({
@@ -134,6 +131,8 @@ export const processIntent = async (
   intent: IntentResult,
   pastMessages: PastMessage[],
   property: PropertyRecord,
+  assistant: AssistantRecord,
+  message: string,
 ) => {
   switch (intent.intent) {
     case "book_room":
@@ -155,22 +154,16 @@ export const processIntent = async (
       await venueBooking(conversation);
       break;
     case "hotel_info":
-      await hotelInfo(conversation);
+      await hotelInfo(conversation, property, assistant, message, pastMessages);
       break;
     case "talk_to_human":
       await talkToHuman(conversation);
       break;
     case "greeting":
-      await greeting(conversation);
+      await greeting(message, assistant, conversation, pastMessages);
       break;
     case "unknown":
       await unknownIntent(conversation);
       break;
   }
-};
-
-export const getInstruction = (property: PropertyRecord) => {
-  const agentIntruction = await db.query.assistant.findFirst({
-    where: { propertyId: property.id },
-  });
 };

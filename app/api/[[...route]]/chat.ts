@@ -65,6 +65,7 @@ export const chatRoutes = new Hono<{
           id: conversationId,
           property: { organizationId: person.organizationId },
         },
+        with: { property: { with: { assistant: true } } },
       });
       if (
         !found ||
@@ -72,13 +73,19 @@ export const chatRoutes = new Hono<{
       ) {
         return notFound(c, "Conversation not found.");
       }
+      if (!found.property.assistant) {
+        return notFound(c, "Assistant not found.");
+      }
       const newMessage = await chat(
-        conversationId,
-        found.propertyId,
-        message,
+        found,
+        found.property,
+        found.property.assistant,
+        {
+          type: type ?? "text",
+          content: message,
+          replyToId: replyToId ?? null,
+        },
         role,
-        replyToId ?? undefined,
-        type,
       );
       return created(c, newMessage);
     },

@@ -14,7 +14,12 @@ export const aiChatSchema = z.object({
   messages: z.array(pastMessagesSchema),
 });
 
-export const genericChatResponseSchema = z.object({
+export const greetingChatResponseSchema = z.object({
   message: z.string(),
 });
-export type GenericChatResponse = z.infer<typeof genericChatResponseSchema>;
+export type GreetingChatResponse = z.infer<typeof greetingChatResponseSchema>;
+
+export const hotelInfoChatResponseSchema = z.object({
+  message: z.string(),
+});
+export type HotelInfoChatResponse = z.infer<typeof hotelInfoChatResponseSchema>;

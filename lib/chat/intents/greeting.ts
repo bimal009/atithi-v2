@@ -1,13 +1,23 @@
 import type { ConversationRecord } from "@/features/conversation/schema";
 import { createMessage } from "../message";
-import { chatWithGenericModel } from "../models";
+import { chatWithGreetingModel } from "../ai/greeting";
+import { AssistantRecord } from "@/features/assistant/schema";
+import { PastMessage } from "../type";
 
-export const greeting = async (conversation: ConversationRecord) => {
-  const response = await chatWithGenericModel(conversation.id);
+export const greeting = async (
+  message: string,
+  assistant: AssistantRecord,
+  conversation: ConversationRecord,
+  pastMessages: PastMessage[],
+) => {
+  const response = await chatWithGreetingModel(
+    message,
+    assistant,
+    pastMessages,
+  );
   await createMessage(
     { type: "text", content: response.message, replyToId: null },
     conversation.id,
-    conversation.propertyId,
     "bot",
   );
 };

@@ -113,7 +113,6 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.property.id,
       to: r.assistant.propertyId,
     }),
-    chats: r.many.chat(),
     integrations: r.many.integration(),
     conversations: r.many.conversation(),
     knowledgeChunks: r.many.knowledgeChunk(),
@@ -268,21 +267,6 @@ export const relations = defineRelations(schema, (r) => ({
     property: r.one.property({
       from: r.assistant.propertyId,
       to: r.property.id,
-      optional: false,
-    }),
-  },
-  chat: {
-    property: r.one.property({
-      from: r.chat.propertyId,
-      to: r.property.id,
-      optional: false,
-    }),
-    messages: r.many.chatMessage(),
-  },
-  chatMessage: {
-    chat: r.one.chat({
-      from: r.chatMessage.chatId,
-      to: r.chat.id,
       optional: false,
     }),
   },

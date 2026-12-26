@@ -15,12 +15,10 @@ import { getConversation } from "./conversation";
 export const createMessage = async (
   data: CreateMessage,
   conversationId: string,
-  propertyId: string,
   role: MessageRole,
   status: MessageStatus = role === "guest" ? "pending" : "completed",
 ): Promise<MessageRecord> => {
   try {
-    await getConversation(conversationId, propertyId);
     if (data.replyToId) {
       const original = await db.query.message.findFirst({
         where: { id: data.replyToId, conversationId },

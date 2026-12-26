@@ -58,6 +58,9 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
         </Button>
         }
       >
+        <FormSection title="Assistant">
+          <SwitchField control={form.control} name="enabled" label="Reply to guests automatically" description="When off, messages wait in the Inbox for your team." />
+        </FormSection>
         <FormSection title="What it may do">
           <SwitchField control={form.control} name="answerQuestions" label="Answer questions about the property" description="Uses your room details, policies and quick replies." />
           <SwitchField control={form.control} name="checkRooms" label="Check free rooms and prices" />

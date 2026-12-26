@@ -1,18 +1,12 @@
 import { AIMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
-import { PastMessage } from "../chat/type";
-import { IntentResult, intentResultSchema } from "./types";
-import { parsePastMessages } from "../chat/helpers";
+import { PastMessage } from "../type";
+import { IntentResult, intentResultSchema } from "../../core/types";
+import { parsePastMessages } from "../helpers";
+import { chatModel } from "../model";
 
-const intentModel = new ChatOpenAI({
-  model: "openrouter/free",
-  temperature: 0,
-  apiKey: process.env.OPENROUTER_API_KEY,
-  configuration: { baseURL: "https://openrouter.ai/api/v1" },
-  timeout: 10_000,
-  maxRetries: 1,
-}).withStructuredOutput(intentResultSchema, { method: "functionCalling" });
-
+const intentModel = chatModel.withStructuredOutput(intentResultSchema, {
+  method: "jsonSchema",
+});
 export const getIntent = async (
   message: string,
   pastMessages: PastMessage[],
@@ -35,7 +29,7 @@ intent (what the guest wants):
 - venue_booking: hall or venue for a wedding, party or meeting
 - hotel_info: facilities, location, parking, food, wifi, check-in time, policies or photos
 - talk_to_human: wants staff or a call, or has a complaint or urgent problem
-- greeting: only a greeting, thanks or goodbye, with no request
+- greeting: greetings, thanks, goodbyes, small talk, or questions about who the assistant is
 - unknown: none of the above, or unclear
 
 type (how staff should treat it):
@@ -46,7 +40,7 @@ type (how staff should treat it):
 - general: everything else
 
 Rules:
-- A greeting plus a request takes the request's intent.
+- - A greeting plus a hotel request takes the request's intent. A greeting plus small talk stays greeting.
 - With several requests, choose the highest: talk_to_human, then cancel_booking, then book_room or venue_booking, then questions.
 - A request not to cancel is not cancel_booking.
 - If more than one type fits, choose the highest: important, customer, lead, general.
