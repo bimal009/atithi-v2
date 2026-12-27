@@ -1,9 +1,11 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
-import { Building2Icon, LogOutIcon, ShieldIcon, UsersIcon } from "lucide-react"
+import posthog from "posthog-js"
+import { Building2Icon, LayoutDashboardIcon, LogOutIcon, ShieldIcon, UsersIcon } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -17,6 +19,8 @@ import {
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { useLogout } from "@/features/auth/client/use-auth"
+import { useMe } from "@/features/member/client/use-member"
+import { isOrganizationWide } from "@/features/member/permissions"
 import { authClient } from "@/lib/auth"
 
 export function UserMenu() {
@@ -24,12 +28,21 @@ export function UserMenu() {
   const queryClient = useQueryClient()
   const logout = useLogout()
   const { data: session } = authClient.useSession()
+  const { data: me } = useMe()
   const name = session?.user.name ?? "Account"
+
+  const userId = session?.user.id
+
+  // Only the id, so PostHog never gets the name or email.
+  useEffect(() => {
+    if (userId && posthog.__loaded) posthog.identify(userId)
+  }, [userId])
 
   const onLogout = () =>
     logout.mutate(undefined, {
       onSuccess: () => {
         queryClient.clear()
+        if (posthog.__loaded) posthog.reset()
         router.push("/login")
       },
     })
@@ -58,14 +71,24 @@ export function UserMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/organization" />}>
-          <Building2Icon />
-          Organization profile
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/organization/team" />}>
-          <UsersIcon />
-          Team
-        </DropdownMenuItem>
+        {session?.user.role === "admin" && (
+          <DropdownMenuItem render={<Link href="/a/admin/dashboard" />}>
+            <LayoutDashboardIcon />
+            Admin
+          </DropdownMenuItem>
+        )}
+        {me && isOrganizationWide(me.role) && (
+          <>
+            <DropdownMenuItem render={<Link href="/organization" />}>
+              <Building2Icon />
+              Organization profile
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/organization/team" />}>
+              <UsersIcon />
+              Team
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuItem render={<Link href="/account/security" />}>
           <ShieldIcon />
           Account security

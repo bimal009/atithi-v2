@@ -10,6 +10,7 @@ export const messageSchema = z.object({
   isRead: z.boolean(),
   type: MESSAGE_TYPE,
   content: z.string().trim().min(1, "Type a message").max(2000, "2000 characters at most"),
+  transcript: z.string().nullable(),
   replyToId: z.uuid().nullable(),
   intent: CHAT_INTENT.nullable(),
   externalMessageId: z.string().nullable(),
@@ -22,7 +23,7 @@ export const createMessageSchema = messageSchema.pick({
   type: true,
   content: true,
   replyToId: true,
-});
+}).extend({ externalMessageId: messageSchema.shape.externalMessageId.optional() });
 export type CreateMessage = z.infer<typeof createMessageSchema>;
 
 export const sendChatSchema = z.object({

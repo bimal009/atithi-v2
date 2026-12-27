@@ -1,3 +1,8 @@
 allowBuilds:
+  core-js: false
+  ffmpeg-static: true
   sharp: false
   unrs-resolver: false
+overrides:
+  # The old package is deprecated, Node has its own DOMException.
+  node-domexception: npm:@nolyfill/domexception@^1.0.28

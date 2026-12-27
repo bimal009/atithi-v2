@@ -24,9 +24,10 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Venues                       | List, add, edit, delete, up to 10 photos                                                                               |
 | Rate plans                   | List, add, edit, delete, prices per room type                                                                          |
 | Date prices                  | Set or clear a room type price for any dates, 14 day view                                                              |
-| Booking assistant settings   | Load and save per property. Replies are not connected                                                                  |
-| Facebook Messenger and Inbox | Connect a Page, incoming messages, replies and conversation status. No automatic replies. Needs the Meta webhook setup |
-| Team members                 | List and add people with a role and access to chosen properties. The organization owner can manage every property. No invite email or sign in yet |
+| Booking assistant settings   | Load and save per property. Answers on Messenger, Instagram and WhatsApp                                                                  |
+| Facebook Messenger and Inbox | Connect a Page, incoming messages, replies and conversation status. The assistant answers. Needs the Meta webhook setup |
+| Team and roles               | Owner and Admin work everywhere. Manager, Accountant or Member is set for each property. Invite link, change, remove. Rules are in `features/member/permissions.ts` |
+| Credits                      | Plan credits each month, top-ups added by an admin, one credit for each AI reply, usage list on Billing |
 | Guests                       | List, search, add, profile with bookings and payments, VIP flag, staff notes                                           |
 | Reservations                 | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking     |
 | Dashboard                    | Tonight's figures, 14 night occupancy and revenue chart, waiting chats, today's stays, rooms now, room types |
@@ -37,23 +38,36 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Website builder              | Template, content, booking engine, SEO and publish state are saved. Custom domains are not built       |
 | Maintenance                  | List, search, report an issue, assign, change status                                                   |
 | Venue bookings               | Book a hall, list and search                                                                           |
-| Inbox templates and replies  | Add, edit, delete, search                                                                              |
+| Inbox templates and replies  | Add, edit, delete, search, send from a chat, WhatsApp approval                                                                              |
 | Notifications                | New booking, payment, venue booking, maintenance issue and guest message. Read state is shared          |
-| Settings                     | Saved per property. Policies, taxes, notifications and security are not applied yet                    |
+| Settings                     | Saved per property. The assistant uses policies and times. Taxes, notifications and security are not applied yet                    |
 | Staff                        | Real members, invite dialog                                                                            |
+| Instagram, WhatsApp, Gmail   | Connect, receive and reply in the Inbox. Gmail is answered by staff only |
+| Knowledge                    | List, search, add, edit, delete. Split and embedded with Voyage, searched by the assistant |
+| Chat intents                 | All connected. Holds a room, finds own bookings, venues, hands cancellations to staff |
+| Photos and voice             | Read with Muse in chat, and at `/media/image` and `/media/audio` |
+| Subscriptions                | Hardcoded plans, payment reference, approved by an admin |
+| Admin                        | `/a/admin/dashboard`: figures, subscriptions, hotels, users. Role checked in `proxy.ts` and the API |
+| PostHog                      | Page views, errors, AI cost and time. No guest text is sent |
+| Legal pages                  | `/privacy-policy`, `/terms`, `/refund-policy` |
 
 ## Not built (screens show an empty state or a "not connected" message)
 
-- Billing, activity log, automation rules, custom domains
+- Activity log, automation rules, custom domains
+- Plan limits and credits are shown but not enforced
+- TikTok
 - Sending the password reset email (needs `sendResetPassword` in `lib/auth.ts`)
 - Print card, send invoice, send payment reminders, archive property
-- Developer API keys and webhooks (integrations, unchanged)
 
-## Database ready, screens not connected
+## Environment variables added on 2026-12-27
 
-- `knowledge_chunks` (pgvector), `ai_calls`: chat and AI data
-
-Their migrations are applied.
+- `META_VERIFY_TOKEN`: any random text, the same in the Meta webhook settings. Webhook address `/api/v1/webhook/meta`
+- `WHATSAPP_CONFIGURATION_ID`
+- `INSTAGRAM_CONFIGURATION_ID`, `INSTAGRAM_REDIRECT_URI` (`/api/v1/integrations/instagram/callback`)
+- `GMAIL_REDIRECT_URI` (`/api/v1/integrations/gmail/callback`), `GMAIL_PUBSUB_TOPIC`
+- `GMAIL_WEBHOOK_AUDIENCE`, `GMAIL_WEBHOOK_ACCOUNT`: from the Pub/Sub push subscription to `/api/v1/webhook/gmail`
+- `CRON_SECRET`: random text, used by `/api/v1/cron/integrations`
+- `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`
 
 ## Also done
 
@@ -64,7 +78,7 @@ Their migrations are applied.
 
 ## Not decided or not included
 
-- No payment gateway yet
+- No payment gateway yet. Subscriptions are approved by hand
 - No Airbnb or Booking.com connection
 
 ## Next (suggested)
@@ -74,6 +88,24 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-27: Plan limits for properties, rooms and team members are enforced when adding. A trial has the Growth limits. Nothing is removed after a downgrade.
+- 2026-12-27: A trial gets 10 credits.
+- 2026-12-27: Roles for each property. Every API route checks the role with `requireAccess`, menus and buttons follow it. People join with an invite link.
+- 2026-12-27: `credit` and `credit_usage` tables. With no credits left the assistant hands chats to the team. SMS and WhatsApp promotions have a price but no feature yet.
+- 2026-12-27: When a trial or plan ends, everything is locked and `/plan-expired` opens. Guest messages are still saved.
+- 2026-12-27: Instagram connects with Meta's Unified login. It uses `META_APP_ID`, `META_APP_SECRET` and `INSTAGRAM_CONFIGURATION_ID`. The separate Instagram app id and secret are gone.
+- 2026-12-27: Clicks are tracked in PostHog. The main buttons have a name in the `button` property.
+- 2026-12-27: `ai_calls` table removed. PostHog records every AI call, Voyage included.
+- 2026-12-27: Migrations for all of this are already generated. Run `pnpm install && pnpm db:migrate`.
+- 2026-12-27: Templates can be sent from a chat with the guest's details filled in, and sent to WhatsApp for approval. Subscribe the Meta webhook to `messages` and `message_template_status_update`.
+- 2026-12-27: The assistant also reads the older message a guest replies to.
+- 2026-12-27: Files with keys are marked `server-only`. Deprecated packages and options replaced.
+- 2026-12-27: Gmail uses the Google SDK (`@googleapis/gmail`), `mailparser` to read emails and `nodemailer` to write replies. Attachment names show in the Inbox.
+- 2026-12-27: Instagram, WhatsApp and Gmail connections. One Meta webhook for three apps, one for Gmail.
+- 2026-12-27: Remaining chat intents, knowledge base, photo and voice reading.
+- 2026-12-27: Subscriptions, admin pages, legal pages, PostHog. Developer API and webhook pages removed.
+- 2026-12-27: Confirming an expired hold no longer double books a room. The booking form checks the number of children.
+- 2026-12-27: Voyage key is read from `VOYAGE_API_KEY`, as in `.env`.
 - 2026-12-27: Guest messages show in notifications, one unread per chat, read when the chat is opened (run `pnpm db:generate && pnpm db:migrate`).
 - 2026-12-27: Guest page is wider and id segments in breadcrumbs read "Details".
 - 2026-12-27: Prices page has room type search and 10 per page. `/price` is paginated and each room type carries its date prices.

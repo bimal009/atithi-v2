@@ -1,0 +1,3342 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f171b14d-371c-4bd7-a2f3-82a60ed0704f",
+  "prevIds": [
+    "50531225-a04b-4922-b9cb-d34a6021c66a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "issue_priority"
+      ],
+      "writes": [
+        "s|enum|public.issue_priority",
+        "n|enum|public.issue_priority",
+        "e|enum|public.issue_priority",
+        "n|type|public.issue_priority"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "issue_status"
+      ],
+      "writes": [
+        "s|enum|public.issue_status",
+        "n|enum|public.issue_status",
+        "e|enum|public.issue_status",
+        "n|type|public.issue_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "notification_kind"
+      ],
+      "writes": [
+        "s|enum|public.notification_kind",
+        "n|enum|public.notification_kind",
+        "e|enum|public.notification_kind",
+        "n|type|public.notification_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "template_category"
+      ],
+      "writes": [
+        "s|enum|public.template_category",
+        "n|enum|public.template_category",
+        "e|enum|public.template_category",
+        "n|type|public.template_category"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "template_language"
+      ],
+      "writes": [
+        "s|enum|public.template_language",
+        "n|enum|public.template_language",
+        "e|enum|public.template_language",
+        "n|type|public.template_language"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "template_status"
+      ],
+      "writes": [
+        "s|enum|public.template_status",
+        "n|enum|public.template_status",
+        "e|enum|public.template_status",
+        "n|type|public.template_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "occasion"
+      ],
+      "writes": [
+        "s|enum|public.occasion",
+        "n|enum|public.occasion",
+        "e|enum|public.occasion",
+        "n|type|public.occasion"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "venue_slot"
+      ],
+      "writes": [
+        "s|enum|public.venue_slot",
+        "n|enum|public.venue_slot",
+        "e|enum|public.venue_slot",
+        "n|type|public.venue_slot"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "website_template"
+      ],
+      "writes": [
+        "s|enum|public.website_template",
+        "n|enum|public.website_template",
+        "e|enum|public.website_template",
+        "n|type|public.website_template"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "billing_period"
+      ],
+      "writes": [
+        "s|enum|public.billing_period",
+        "n|enum|public.billing_period",
+        "e|enum|public.billing_period",
+        "n|type|public.billing_period"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "plan"
+      ],
+      "writes": [
+        "s|enum|public.plan",
+        "n|enum|public.plan",
+        "e|enum|public.plan",
+        "n|type|public.plan"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "subscription_method"
+      ],
+      "writes": [
+        "s|enum|public.subscription_method",
+        "n|enum|public.subscription_method",
+        "e|enum|public.subscription_method",
+        "n|type|public.subscription_method"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "subscription_status"
+      ],
+      "writes": [
+        "s|enum|public.subscription_status",
+        "n|enum|public.subscription_status",
+        "e|enum|public.subscription_status",
+        "n|type|public.subscription_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "conversation_channel"
+      ],
+      "writes": [
+        "s|enum|public.conversation_channel"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "integration_provider"
+      ],
+      "writes": [
+        "s|enum|public.integration_provider"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "booking_source"
+      ],
+      "writes": [
+        "s|enum|public.booking_source"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "knowledge"
+      ],
+      "writes": [
+        "s|tbl|public.knowledge",
+        "n|tbl|public.knowledge",
+        "e|tbl|public.knowledge",
+        "n|rel|public.knowledge",
+        "n|type|public.knowledge",
+        "n|rel|public.knowledge_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "maintenance_issue"
+      ],
+      "writes": [
+        "s|tbl|public.maintenance_issue",
+        "n|tbl|public.maintenance_issue",
+        "e|tbl|public.maintenance_issue",
+        "n|rel|public.maintenance_issue",
+        "n|type|public.maintenance_issue",
+        "n|rel|public.maintenance_issue_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.issue_priority",
+        "n|enum|public.issue_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "notification"
+      ],
+      "writes": [
+        "s|tbl|public.notification",
+        "n|tbl|public.notification",
+        "e|tbl|public.notification",
+        "n|rel|public.notification",
+        "n|type|public.notification",
+        "n|rel|public.notification_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.notification_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "message_template"
+      ],
+      "writes": [
+        "s|tbl|public.message_template",
+        "n|tbl|public.message_template",
+        "e|tbl|public.message_template",
+        "n|rel|public.message_template",
+        "n|type|public.message_template",
+        "n|rel|public.message_template_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.template_category",
+        "n|enum|public.template_language",
+        "n|enum|public.template_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "quick_reply"
+      ],
+      "writes": [
+        "s|tbl|public.quick_reply",
+        "n|tbl|public.quick_reply",
+        "e|tbl|public.quick_reply",
+        "n|rel|public.quick_reply",
+        "n|type|public.quick_reply",
+        "n|rel|public.quick_reply_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "property_settings"
+      ],
+      "writes": [
+        "s|tbl|public.property_settings",
+        "n|tbl|public.property_settings",
+        "e|tbl|public.property_settings",
+        "n|rel|public.property_settings",
+        "n|type|public.property_settings",
+        "n|rel|public.property_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue_booking"
+      ],
+      "writes": [
+        "s|tbl|public.venue_booking",
+        "n|tbl|public.venue_booking",
+        "e|tbl|public.venue_booking",
+        "n|rel|public.venue_booking",
+        "n|type|public.venue_booking",
+        "n|rel|public.venue_booking_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.occasion",
+        "n|enum|public.venue_slot"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "website"
+      ],
+      "writes": [
+        "s|tbl|public.website",
+        "n|tbl|public.website",
+        "e|tbl|public.website",
+        "n|rel|public.website",
+        "n|type|public.website",
+        "n|rel|public.website_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.website_template"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "subscription"
+      ],
+      "writes": [
+        "s|tbl|public.subscription",
+        "n|tbl|public.subscription",
+        "e|tbl|public.subscription",
+        "n|rel|public.subscription",
+        "n|type|public.subscription",
+        "n|rel|public.subscription_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.plan",
+        "n|enum|public.billing_period",
+        "n|enum|public.subscription_method",
+        "n|enum|public.subscription_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "messages",
+        "transcript"
+      ],
+      "writes": [
+        "s|col|public.messages.transcript",
+        "n|col|public.messages.transcript",
+        "e|col|public.messages.transcript"
+      ],
+      "reads": [
+        "n|tbl|public.messages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "integrations",
+        "parent_account_id"
+      ],
+      "writes": [
+        "s|col|public.integrations.parent_account_id",
+        "n|col|public.integrations.parent_account_id",
+        "e|col|public.integrations.parent_account_id"
+      ],
+      "reads": [
+        "n|tbl|public.integrations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "integrations",
+        "sync_cursor"
+      ],
+      "writes": [
+        "s|col|public.integrations.sync_cursor",
+        "n|col|public.integrations.sync_cursor",
+        "e|col|public.integrations.sync_cursor"
+      ],
+      "reads": [
+        "n|tbl|public.integrations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "knowledge_chunks",
+        "knowledge_id"
+      ],
+      "writes": [
+        "s|col|public.knowledge_chunks.knowledge_id",
+        "n|col|public.knowledge_chunks.knowledge_id",
+        "e|col|public.knowledge_chunks.knowledge_id"
+      ],
+      "reads": [
+        "n|tbl|public.knowledge_chunks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reservation",
+        "conversation_id"
+      ],
+      "writes": [
+        "s|col|public.reservation.conversation_id",
+        "n|col|public.reservation.conversation_id",
+        "e|col|public.reservation.conversation_id"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assistant",
+        "website_chat"
+      ],
+      "writes": [
+        "s|col|public.assistant.website_chat",
+        "n|col|public.assistant.website_chat",
+        "e|col|public.assistant.website_chat"
+      ],
+      "reads": [
+        "n|tbl|public.assistant",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "knowledge",
+        "knowledge_property_idx"
+      ],
+      "writes": [
+        "s|idx|public.knowledge_property_idx",
+        "n|idx|public.knowledge_property_idx",
+        "e|idx|public.knowledge_property_idx",
+        "n|rel|public.knowledge_property_idx"
+      ],
+      "reads": [
+        "n|tbl|public.knowledge",
+        "n|sch|public",
+        "n|col|public.knowledge.property_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "knowledge_chunks",
+        "knowledge_chunks_knowledge_idx"
+      ],
+      "writes": [
+        "s|idx|public.knowledge_chunks_knowledge_idx",
+        "n|idx|public.knowledge_chunks_knowledge_idx",
+        "e|idx|public.knowledge_chunks_knowledge_idx",
+        "n|rel|public.knowledge_chunks_knowledge_idx"
+      ],
+      "reads": [
+        "n|tbl|public.knowledge_chunks",
+        "n|sch|public",
+        "n|col|public.knowledge_chunks.knowledge_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "maintenance_issue",
+        "maintenanceIssue_propertyId_idx"
+      ],
+      "writes": [
+        "s|idx|public.maintenanceIssue_propertyId_idx",
+        "n|idx|public.maintenanceIssue_propertyId_idx",
+        "e|idx|public.maintenanceIssue_propertyId_idx",
+        "n|rel|public.maintenanceIssue_propertyId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.maintenance_issue",
+        "n|sch|public",
+        "n|col|public.maintenance_issue.property_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notification",
+        "notification_propertyId_idx"
+      ],
+      "writes": [
+        "s|idx|public.notification_propertyId_idx",
+        "n|idx|public.notification_propertyId_idx",
+        "e|idx|public.notification_propertyId_idx",
+        "n|rel|public.notification_propertyId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notification",
+        "n|sch|public",
+        "n|col|public.notification.property_id",
+        "n|col|public.notification.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "message_template",
+        "messageTemplate_propertyId_idx"
+      ],
+      "writes": [
+        "s|idx|public.messageTemplate_propertyId_idx",
+        "n|idx|public.messageTemplate_propertyId_idx",
+        "e|idx|public.messageTemplate_propertyId_idx",
+        "n|rel|public.messageTemplate_propertyId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.message_template",
+        "n|sch|public",
+        "n|col|public.message_template.property_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "message_template",
+        "messageTemplate_whatsappId_idx"
+      ],
+      "writes": [
+        "s|idx|public.messageTemplate_whatsappId_idx",
+        "n|idx|public.messageTemplate_whatsappId_idx",
+        "e|idx|public.messageTemplate_whatsappId_idx",
+        "n|rel|public.messageTemplate_whatsappId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.message_template",
+        "n|sch|public",
+        "n|col|public.message_template.whatsapp_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quick_reply",
+        "quickReply_propertyId_shortcut_uidx"
+      ],
+      "writes": [
+        "s|idx|public.quickReply_propertyId_shortcut_uidx",
+        "n|idx|public.quickReply_propertyId_shortcut_uidx",
+        "e|idx|public.quickReply_propertyId_shortcut_uidx",
+        "n|rel|public.quickReply_propertyId_shortcut_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.quick_reply",
+        "n|sch|public",
+        "n|col|public.quick_reply.property_id",
+        "n|col|public.quick_reply.shortcut"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "reservation",
+        "reservation_conversationId_idx"
+      ],
+      "writes": [
+        "s|idx|public.reservation_conversationId_idx",
+        "n|idx|public.reservation_conversationId_idx",
+        "e|idx|public.reservation_conversationId_idx",
+        "n|rel|public.reservation_conversationId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public",
+        "n|col|public.reservation.conversation_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "venue_booking",
+        "venueBooking_propertyId_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.venueBooking_propertyId_date_idx",
+        "n|idx|public.venueBooking_propertyId_date_idx",
+        "e|idx|public.venueBooking_propertyId_date_idx",
+        "n|rel|public.venueBooking_propertyId_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.venue_booking",
+        "n|sch|public",
+        "n|col|public.venue_booking.property_id",
+        "n|col|public.venue_booking.date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "venue_booking",
+        "venueBooking_venueId_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.venueBooking_venueId_date_idx",
+        "n|idx|public.venueBooking_venueId_date_idx",
+        "e|idx|public.venueBooking_venueId_date_idx",
+        "n|rel|public.venueBooking_venueId_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.venue_booking",
+        "n|sch|public",
+        "n|col|public.venue_booking.venue_id",
+        "n|col|public.venue_booking.date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "subscription",
+        "subscription_organization_idx"
+      ],
+      "writes": [
+        "s|idx|public.subscription_organization_idx",
+        "n|idx|public.subscription_organization_idx",
+        "e|idx|public.subscription_organization_idx",
+        "n|rel|public.subscription_organization_idx"
+      ],
+      "reads": [
+        "n|tbl|public.subscription",
+        "n|sch|public",
+        "n|col|public.subscription.organization_id",
+        "n|col|public.subscription.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "knowledge"
+      ],
+      "writes": [
+        "s|fk|public.knowledge.knowledge_property_id_property_id_fkey",
+        "n|fk|public.knowledge.knowledge_property_id_property_id_fkey",
+        "e|fk|public.knowledge.knowledge_property_id_property_id_fkey",
+        "n|con|public.knowledge.knowledge_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.knowledge",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.knowledge.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "knowledge_chunks"
+      ],
+      "writes": [
+        "s|fk|public.knowledge_chunks.knowledge_chunks_knowledge_id_knowledge_id_fkey",
+        "n|fk|public.knowledge_chunks.knowledge_chunks_knowledge_id_knowledge_id_fkey",
+        "e|fk|public.knowledge_chunks.knowledge_chunks_knowledge_id_knowledge_id_fkey",
+        "n|con|public.knowledge_chunks.knowledge_chunks_knowledge_id_knowledge_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.knowledge_chunks",
+        "n|sch|public",
+        "n|tbl|public.knowledge",
+        "n|sch|public",
+        "n|col|public.knowledge_chunks.knowledge_id",
+        "n|col|public.knowledge.id",
+        "e|uniqueness|public.knowledge.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "maintenance_issue"
+      ],
+      "writes": [
+        "s|fk|public.maintenance_issue.maintenance_issue_property_id_property_id_fkey",
+        "n|fk|public.maintenance_issue.maintenance_issue_property_id_property_id_fkey",
+        "e|fk|public.maintenance_issue.maintenance_issue_property_id_property_id_fkey",
+        "n|con|public.maintenance_issue.maintenance_issue_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.maintenance_issue",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.maintenance_issue.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notification"
+      ],
+      "writes": [
+        "s|fk|public.notification.notification_property_id_property_id_fkey",
+        "n|fk|public.notification.notification_property_id_property_id_fkey",
+        "e|fk|public.notification.notification_property_id_property_id_fkey",
+        "n|con|public.notification.notification_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notification",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.notification.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "message_template"
+      ],
+      "writes": [
+        "s|fk|public.message_template.message_template_property_id_property_id_fkey",
+        "n|fk|public.message_template.message_template_property_id_property_id_fkey",
+        "e|fk|public.message_template.message_template_property_id_property_id_fkey",
+        "n|con|public.message_template.message_template_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.message_template",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.message_template.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "quick_reply"
+      ],
+      "writes": [
+        "s|fk|public.quick_reply.quick_reply_property_id_property_id_fkey",
+        "n|fk|public.quick_reply.quick_reply_property_id_property_id_fkey",
+        "e|fk|public.quick_reply.quick_reply_property_id_property_id_fkey",
+        "n|con|public.quick_reply.quick_reply_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.quick_reply",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.quick_reply.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "reservation"
+      ],
+      "writes": [
+        "s|fk|public.reservation.reservation_conversation_id_conversations_id_fkey",
+        "n|fk|public.reservation.reservation_conversation_id_conversations_id_fkey",
+        "e|fk|public.reservation.reservation_conversation_id_conversations_id_fkey",
+        "n|con|public.reservation.reservation_conversation_id_conversations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public",
+        "n|tbl|public.conversations",
+        "n|sch|public",
+        "n|col|public.reservation.conversation_id",
+        "n|col|public.conversations.id",
+        "e|uniqueness|public.conversations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "property_settings"
+      ],
+      "writes": [
+        "s|fk|public.property_settings.property_settings_property_id_property_id_fkey",
+        "n|fk|public.property_settings.property_settings_property_id_property_id_fkey",
+        "e|fk|public.property_settings.property_settings_property_id_property_id_fkey",
+        "n|con|public.property_settings.property_settings_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.property_settings",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property_settings.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue_booking"
+      ],
+      "writes": [
+        "s|fk|public.venue_booking.venue_booking_property_id_property_id_fkey",
+        "n|fk|public.venue_booking.venue_booking_property_id_property_id_fkey",
+        "e|fk|public.venue_booking.venue_booking_property_id_property_id_fkey",
+        "n|con|public.venue_booking.venue_booking_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.venue_booking",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.venue_booking.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "venue_booking"
+      ],
+      "writes": [
+        "s|fk|public.venue_booking.venue_booking_venue_id_venue_id_fkey",
+        "n|fk|public.venue_booking.venue_booking_venue_id_venue_id_fkey",
+        "e|fk|public.venue_booking.venue_booking_venue_id_venue_id_fkey",
+        "n|con|public.venue_booking.venue_booking_venue_id_venue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.venue_booking",
+        "n|sch|public",
+        "n|tbl|public.venue",
+        "n|sch|public",
+        "n|col|public.venue_booking.venue_id",
+        "n|col|public.venue.id",
+        "e|uniqueness|public.venue.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "website"
+      ],
+      "writes": [
+        "s|fk|public.website.website_property_id_property_id_fkey",
+        "n|fk|public.website.website_property_id_property_id_fkey",
+        "e|fk|public.website.website_property_id_property_id_fkey",
+        "n|con|public.website.website_property_id_property_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.website",
+        "n|sch|public",
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.website.property_id",
+        "n|col|public.property.id",
+        "e|uniqueness|public.property.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "subscription"
+      ],
+      "writes": [
+        "s|fk|public.subscription.subscription_organization_id_organization_id_fkey",
+        "n|fk|public.subscription.subscription_organization_id_organization_id_fkey",
+        "e|fk|public.subscription.subscription_organization_id_organization_id_fkey",
+        "n|con|public.subscription.subscription_organization_id_organization_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.subscription",
+        "n|sch|public",
+        "n|tbl|public.organization",
+        "n|sch|public",
+        "n|col|public.subscription.organization_id",
+        "n|col|public.organization.id",
+        "e|uniqueness|public.organization.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "knowledge",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "maintenance_issue",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "notification",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "message_template",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "quick_reply",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "property_settings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "venue_booking",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "website",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "subscription",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "issue_priority",
+        "values": [
+          "Normal",
+          "High",
+          "Urgent"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "issue_status",
+        "values": [
+          "Open",
+          "In progress",
+          "Resolved"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "notification_kind",
+        "values": [
+          "booking",
+          "payment",
+          "venue",
+          "maintenance",
+          "message"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "template_category",
+        "values": [
+          "utility",
+          "marketing"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "template_language",
+        "values": [
+          "English",
+          "Hindi"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "template_status",
+        "values": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "PAUSED",
+          "DISABLED"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "occasion",
+        "values": [
+          "Wedding",
+          "Reception",
+          "Bratabandha",
+          "Birthday",
+          "Meeting",
+          "Other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "venue_slot",
+        "values": [
+          "Morning",
+          "Evening",
+          "Full day"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "website_template",
+        "values": [
+          "haven",
+          "courtyard",
+          "riverbank",
+          "lodge"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "billing_period",
+        "values": [
+          "halfYearly",
+          "yearly"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "plan",
+        "values": [
+          "starter",
+          "growth",
+          "pro"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "subscription_method",
+        "values": [
+          "eSewa",
+          "Khalti",
+          "Fonepay",
+          "Bank transfer"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "subscription_status",
+        "values": [
+          "pending",
+          "active",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messages",
+        "name": "transcript",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "integrations",
+        "name": "parent_account_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "integrations",
+        "name": "sync_cursor",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge_chunks",
+        "name": "knowledge_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "place",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "priority",
+        "type": "issue_priority",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'Normal'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "assignee",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "status",
+        "type": "issue_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'Open'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "reported_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "kind",
+        "type": "notification_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "href",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "read_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "category",
+        "type": "template_category",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'utility'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "language",
+        "type": "template_language",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'English'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "whatsapp_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "whatsapp_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "whatsapp_status",
+        "type": "template_status",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "whatsapp_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "shortcut",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reservation",
+        "name": "conversation_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "stay",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "policies",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "taxes",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "notifications",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "security",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "venue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "customer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "occasion",
+        "type": "occasion",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "slot",
+        "type": "venue_slot",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "guests",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "hours",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "total",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "advance",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "property_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "template",
+        "type": "website_template",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'haven'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "booking_engine",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "seo",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "published_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "organization_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "plan_id",
+        "type": "plan",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "period",
+        "type": "billing_period",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "amount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "method",
+        "type": "subscription_method",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "reference",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "status",
+        "type": "subscription_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "starts_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "ends_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "knowledge_property_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge_chunks",
+        "name": "knowledge_chunks_knowledge_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "knowledge_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "maintenanceIssue_propertyId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "notification_propertyId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "messageTemplate_propertyId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "messageTemplate_whatsappId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "whatsapp_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "quickReply_propertyId_shortcut_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "shortcut",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reservation",
+        "name": "reservation_conversationId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "conversation_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "venueBooking_propertyId_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "property_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "venueBooking_venueId_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "venue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "subscription_organization_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "knowledge_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge_chunks",
+        "name": "knowledge_chunks_knowledge_id_knowledge_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "knowledge_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "knowledge",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "maintenance_issue_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "notification_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "message_template_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "quick_reply_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reservation",
+        "name": "reservation_conversation_id_conversations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "conversation_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "conversations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "property_settings_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "venue_booking_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "venue_booking_venue_id_venue_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "venue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "venue",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "website_property_id_property_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "property_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "property",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "subscription_organization_id_organization_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organization",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "knowledge",
+        "name": "knowledge_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maintenance_issue",
+        "name": "maintenance_issue_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notification",
+        "name": "notification_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_template",
+        "name": "message_template_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quick_reply",
+        "name": "quick_reply_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_settings",
+        "name": "property_settings_pkey",
+        "columns": [
+          "property_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "venue_booking",
+        "name": "venue_booking_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website",
+        "name": "website_pkey",
+        "columns": [
+          "property_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription",
+        "name": "subscription_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"assistant\",\"website_chat\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"conversation_channel\"]",
+      "set": {
+        "values": [
+          "website",
+          "whatsapp",
+          "messenger",
+          "instagram",
+          "gmail"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"integration_provider\"]",
+      "set": {
+        "values": [
+          "whatsapp",
+          "messenger",
+          "instagram",
+          "gmail"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"booking_source\"]",
+      "set": {
+        "values": [
+          "Phone",
+          "Walk-in",
+          "WhatsApp",
+          "Messenger",
+          "Instagram",
+          "Email",
+          "Website"
+        ]
+      }
+    }
+  ]
+}

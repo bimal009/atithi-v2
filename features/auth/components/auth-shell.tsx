@@ -49,7 +49,7 @@ export function AuthShell({
           alt="Hi Atithi dashboard with today's arrivals and the state of every room"
           width={2000}
           height={1250}
-          priority
+          preload
           sizes="1100px"
           className="absolute top-44 left-10 w-275 max-w-none rounded-2xl shadow-2xl xl:top-52 xl:left-14 2xl:top-60"
         />

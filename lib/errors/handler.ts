@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import type { ErrorResponse } from "@/lib/types/schema/responses";
+import { captureError } from "@/lib/posthog";
 import { parseDbError } from "./db-errors";
 import { parseZodError } from "./zod-errors";
 
@@ -35,6 +36,7 @@ export const errorHandler: ErrorHandler = (err, c) => {
     };
   } else {
     const e = parseDbError(err);
+    if (e.status === 500) captureError(err, { path: c.req.path });
     body = {
       success: false,
       status: e.status,

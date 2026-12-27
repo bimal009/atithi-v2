@@ -1,0 +1,145 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8d170555-374e-4f81-92f2-568f883f086f",
+  "prevIds": [
+    "f171b14d-371c-4bd7-a2f3-82a60ed0704f"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_calls"
+      ],
+      "writes": [
+        "s|tbl|public.ai_calls",
+        "n|tbl|public.ai_calls",
+        "e|tbl|public.ai_calls",
+        "n|rel|public.ai_calls",
+        "n|type|public.ai_calls"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "ai_call_kind"
+      ],
+      "writes": [
+        "s|enum|public.ai_call_kind",
+        "n|enum|public.ai_call_kind",
+        "e|enum|public.ai_call_kind",
+        "n|type|public.ai_call_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "ai_call_status"
+      ],
+      "writes": [
+        "s|enum|public.ai_call_status",
+        "n|enum|public.ai_call_status",
+        "e|enum|public.ai_call_status",
+        "n|type|public.ai_call_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"ai_calls\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"ai_call_kind\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"ai_call_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"property_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"message_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"kind\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"model\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"input_tokens\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"output_tokens\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"latency_ms\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"error\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"intent\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"chat_type\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"ai_calls\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"ai_calls_property_created_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ai_calls\",\"ai_calls_property_id_property_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ai_calls\",\"ai_calls_message_id_messages_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"ai_calls\",\"ai_calls_pkey\"]"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/components/ui/toast"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { cn } from "@/lib/utils"
+import { Can } from "@/features/member/components/can"
 
 import type { Property } from "../api/properties"
 import { useDeleteProperty } from "../client/use-properties"
@@ -99,30 +100,32 @@ export function PropertyCard({
         </ul>
       </div>
       <div className="flex items-center gap-1 border-t pt-2.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={`Edit ${property.name}`}
-          onClick={onEdit}
-        >
-          <PencilIcon />
-          Edit
-        </Button>
-        <Separator orientation="vertical" className="h-4 self-center!" />
-        <ConfirmDialog
-          variant="ghost"
-          size="sm"
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          aria-label={`Delete ${property.name}`}
-          disabled={deleteProperty.isPending}
-          title={`Delete ${property.name}?`}
-          description="The property and its cover photo are removed. You cannot undo this."
-          confirm="Delete property"
-          onConfirm={remove}
-        >
-          <Trash2Icon />
-          Delete
-        </ConfirmDialog>
+        <Can part="settings">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Edit ${property.name}`}
+            onClick={onEdit}
+          >
+            <PencilIcon />
+            Edit
+          </Button>
+          <Separator orientation="vertical" className="h-4 self-center!" />
+          <ConfirmDialog
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            aria-label={`Delete ${property.name}`}
+            disabled={deleteProperty.isPending}
+            title={`Delete ${property.name}?`}
+            description="The property and its cover photo are removed. You cannot undo this."
+            confirm="Delete property"
+            onConfirm={remove}
+          >
+            <Trash2Icon />
+            Delete
+          </ConfirmDialog>
+        </Can>
         <Link href={href} className={cn(buttonVariants(), "ml-auto")}>
           Open
           <ArrowRightIcon />

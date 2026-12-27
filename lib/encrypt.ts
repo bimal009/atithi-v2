@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const key = Buffer.from(process.env.TOKEN_ENCRYPTION_KEY!, "base64");

@@ -9,6 +9,8 @@ import {
 import {
   requireAuth,
   requireOrganization,
+  requirePlan,
+  requireRole,
   type AuthVariables,
 } from "@/lib/api/middleware";
 import { conflict, created, ok } from "@/lib/api/response";
@@ -18,10 +20,11 @@ import { member, organization } from "@/lib/db/schema";
 export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
   .use(requireAuth)
   .get("/", async (c) => {
-    const found = await db.query.organization.findFirst({
-      where: { ownerId: c.get("session").user.id },
+    const found = await db.query.member.findFirst({
+      where: { userId: c.get("session").user.id, status: "Active" },
+      with: { organization: true },
     });
-    return ok(c, found ?? null);
+    return ok(c, found?.organization ?? null);
   })
   .post(
     "/",
@@ -30,8 +33,9 @@ export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
     }),
     async (c) => {
       const { id: ownerId, name, email } = c.get("session").user;
-      const existing = await db.query.organization.findFirst({
-        where: { ownerId },
+      const existing = await db.query.member.findFirst({
+        where: { userId: ownerId, status: "Active" },
+        columns: { id: true },
       });
       if (existing) return conflict(c, "You already have a business.");
 
@@ -57,6 +61,8 @@ export const organizationRoutes = new Hono<{ Variables: AuthVariables }>()
   .patch(
     "/",
     requireOrganization,
+    requirePlan,
+    requireRole("Owner", "Admin"),
     zValidator("json", updateOrganizationSchema, (result) => {
       if (!result.success) throw result.error;
     }),

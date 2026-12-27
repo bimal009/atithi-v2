@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { CHANNELS, type Channel } from "@/lib/constants";
+import type { Channel } from "@/lib/constants";
+import type { ConversationChannel } from "@/lib/core/types";
 
 export const reservationStatuses = [
   "Pending",
@@ -31,6 +32,8 @@ export const bookingSources = [
   "WhatsApp",
   "Messenger",
   "Instagram",
+  "Email",
+  "Website",
 ] as const;
 export const paymentMethods = [
   "Cash",
@@ -47,7 +50,17 @@ export const SOURCE_CHANNEL: Record<(typeof bookingSources)[number], Channel> =
     WhatsApp: "whatsapp",
     Messenger: "messenger",
     Instagram: "instagram",
+    Email: "gmail",
+    Website: "direct",
   };
+
+export const CHANNEL_SOURCE: Record<ConversationChannel, (typeof bookingSources)[number]> = {
+  website: "Website",
+  whatsapp: "WhatsApp",
+  messenger: "Messenger",
+  instagram: "Instagram",
+  gmail: "Email",
+};
 
 export const NO_PLAN = "room-only";
 
@@ -73,7 +86,7 @@ export const reservationFormSchema = z
   })
   .refine((values) => values.checkOut > values.checkIn, {
     path: ["checkOut"],
-    message: "Check-out must be after check-in",
+    error: "Check-out must be after check-in",
   });
 
 export type ReservationFormValues = z.infer<typeof reservationFormSchema>;

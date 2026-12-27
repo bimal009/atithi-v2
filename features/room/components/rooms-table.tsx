@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/toast"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
+import { Can } from "@/features/member/components/can"
 
 import type { Room } from "../api/room"
 import { useDeleteRoom } from "../client/use-room"
@@ -65,31 +66,33 @@ export function RoomsTable({
               {room.note ?? "-"}
             </TableCell>
             <TableCell>
-              <div className="flex justify-end gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`Edit room ${room.number}`}
-                  onClick={() => onEdit(room)}
-                >
-                  <PencilIcon />
-                  Edit
-                </Button>
-                <ConfirmDialog
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  aria-label={`Delete room ${room.number}`}
-                  disabled={deleteRoom.isPending}
-                  title={`Delete room ${room.number}?`}
-                  description="The room is removed. You cannot undo this."
-                  confirm="Delete room"
-                  onConfirm={() => remove(room)}
-                >
-                  <Trash2Icon />
-                  Delete
-                </ConfirmDialog>
-              </div>
+              <Can part="rooms">
+                <div className="flex justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Edit room ${room.number}`}
+                    onClick={() => onEdit(room)}
+                  >
+                    <PencilIcon />
+                    Edit
+                  </Button>
+                  <ConfirmDialog
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={`Delete room ${room.number}`}
+                    disabled={deleteRoom.isPending}
+                    title={`Delete room ${room.number}?`}
+                    description="The room is removed. You cannot undo this."
+                    confirm="Delete room"
+                    onConfirm={() => remove(room)}
+                  >
+                    <Trash2Icon />
+                    Delete
+                  </ConfirmDialog>
+                </div>
+              </Can>
             </TableCell>
           </TableRow>
         ))}

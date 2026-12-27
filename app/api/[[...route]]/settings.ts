@@ -4,8 +4,10 @@ import { Hono } from "hono";
 
 import { staySchema, updateSettingsSchema, type Settings } from "@/features/settings/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -24,7 +26,7 @@ const alerts = [
 ];
 
 export const settingsRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("settings"))
   .get("/property/:propertyId", requireProperty, async (c) => {
     const found = c.get("property");
     const saved = await db.query.propertySettings.findFirst({ where: { propertyId: found.id } });

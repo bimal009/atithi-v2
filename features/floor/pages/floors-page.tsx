@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { roomStatusStyles } from "@/features/room/components/room-map";
 import { roomStatuses } from "@/features/room/schema";
 import { cn } from "@/lib/utils";
+import { Can } from "@/features/member/components/can";
 
 import type { Floor } from "../api/floor";
 import { useDeleteFloor, useFloorPage } from "../client/use-floor";
@@ -47,10 +48,12 @@ export function FloorsPage({ propertyId }: { propertyId: string }) {
   return (
     <Page>
       <PageHeader title="Floors" description="The floors your rooms are on.">
-        <Button onClick={() => setEditing({})}>
-          <PlusIcon />
-          Add floor
-        </Button>
+        <Can part="rooms">
+          <Button onClick={() => setEditing({})}>
+            <PlusIcon />
+            Add floor
+          </Button>
+        </Can>
       </PageHeader>
       {floors.length === 0 ? (
         <Empty className="border">
@@ -61,10 +64,12 @@ export function FloorsPage({ propertyId }: { propertyId: string }) {
             <EmptyTitle>Add your first floor</EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button onClick={() => setEditing({})}>
-              <PlusIcon />
-              Add floor
-            </Button>
+            <Can part="rooms">
+              <Button onClick={() => setEditing({})}>
+                <PlusIcon />
+                Add floor
+              </Button>
+            </Can>
           </EmptyContent>
         </Empty>
       ) : (
@@ -80,26 +85,30 @@ export function FloorsPage({ propertyId }: { propertyId: string }) {
                     <span className="mr-auto ml-1 shrink-0 text-sm text-muted-foreground">
                       {onFloor.length} {onFloor.length === 1 ? "room" : "rooms"}
                     </span>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Edit ${floor.name}`}
-                      onClick={() => setEditing({ floor })}
-                    >
-                      <PencilIcon />
-                    </Button>
-                    <ConfirmDialog
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Delete ${floor.name}`}
-                      disabled={deleteFloor.isPending}
-                      title={`Delete ${floor.name}?`}
-                      description="A floor can only be deleted when it has no rooms."
-                      confirm="Delete floor"
-                      onConfirm={() => remove(floor)}
-                    >
-                      <Trash2Icon />
-                    </ConfirmDialog>
+                    <Can part="rooms">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Edit ${floor.name}`}
+                        onClick={() => setEditing({ floor })}
+                      >
+                        <PencilIcon />
+                      </Button>
+                    </Can>
+                    <Can part="rooms">
+                      <ConfirmDialog
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Delete ${floor.name}`}
+                        disabled={deleteFloor.isPending}
+                        title={`Delete ${floor.name}?`}
+                        description="A floor can only be deleted when it has no rooms."
+                        confirm="Delete floor"
+                        onConfirm={() => remove(floor)}
+                      >
+                        <Trash2Icon />
+                      </ConfirmDialog>
+                    </Can>
                   </div>
                   {onFloor.length === 0 ? (
                     <p className="flex h-18 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">

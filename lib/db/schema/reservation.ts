@@ -7,6 +7,7 @@ import {
   text,
   timestamp,
   pgEnum,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 import {
@@ -15,6 +16,7 @@ import {
   reservationStatuses,
 } from "@/features/reservations/schema";
 
+import { conversation } from "./conversation";
 import { guest } from "./guest";
 import { property } from "./property";
 import { room } from "./room";
@@ -42,6 +44,8 @@ export const reservation = pgTable(
     roomId: text("room_id")
       .notNull()
       .references(() => room.id),
+    // The chat it was booked in, so the assistant can find it again.
+    conversationId: uuid("conversation_id").references(() => conversation.id, { onDelete: "set null" }),
     checkIn: date("check_in", { mode: "string" }).notNull(),
     checkOut: date("check_out", { mode: "string" }).notNull(),
     adults: integer("adults").notNull(),
@@ -66,6 +70,7 @@ export const reservation = pgTable(
     index("reservation_propertyId_checkIn_idx").on(table.propertyId, table.checkIn),
     index("reservation_roomId_idx").on(table.roomId),
     index("reservation_guestId_idx").on(table.guestId),
+    index("reservation_conversationId_idx").on(table.conversationId),
   ],
 );
 

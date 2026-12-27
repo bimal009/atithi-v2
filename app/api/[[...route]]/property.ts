@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -9,11 +9,14 @@ import {
 } from "@/features/properties/schema";
 import {
   requireAuth,
+  requireAccess,
   requireOrganization,
-  type OrganizationVariables,
+  requirePlan,
+  requireRole,
+  type AccessVariables,
 } from "@/lib/api/middleware";
 import { removeUnusedImage } from "@/lib/api/image";
-import { created, notFound, ok, paginated } from "@/lib/api/response";
+import { created, notFound, ok, paginated, planLimit } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { property } from "@/lib/db/schema";
@@ -25,10 +28,11 @@ type Province = Row["province"];
 type PropertyType = Row["type"];
 type PropertyStatus = Row["status"];
 
-export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
-  .use(requireAuth, requireOrganization)
+export const propertyRoutes = new Hono<{ Variables: AccessVariables }>()
+  .use(requireAuth, requireOrganization, requirePlan)
   .get(
     "/",
+    requireAccess("overview"),
     zValidator(
       "query",
       PageQuerySchema.extend({
@@ -43,7 +47,7 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
     ),
     async (c) => {
       const { page, limit, q, province, type, status } = c.req.valid("query");
-      const where: Where = { organizationId: c.get("organization").id };
+      const where: Where = { AND: [c.get("access")] };
       if (q) where.name = { ilike: `%${q}%` };
       if (province !== "All") where.province = province as Province;
       if (type !== "All") where.type = type as PropertyType;
@@ -59,12 +63,9 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
       return paginated(c, rows, { page, limit }, matches.length);
     },
   )
-  .get("/:propertyId", async (c) => {
+  .get("/:propertyId", requireAccess("overview"), async (c) => {
     const found = await db.query.property.findFirst({
-      where: {
-        id: c.req.param("propertyId"),
-        organizationId: c.get("organization").id,
-      },
+      where: { AND: [{ id: c.req.param("propertyId") }, c.get("access")] },
       with: { cover: true },
     });
     if (!found) return notFound(c, "Property not found.");
@@ -72,10 +73,18 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
   })
   .post(
     "/",
+    requireRole("Owner", "Admin"),
     zValidator("json", createPropertySchema, (result) => {
       if (!result.success) throw result.error;
     }),
     async (c) => {
+      const { properties } = c.get("plan")!.limits;
+      const total = await db.$count(
+        property,
+        eq(property.organizationId, c.get("organization").id),
+      );
+      if (total >= properties) return planLimit(c, properties, "properties");
+
       const { coverFileId } = c.req.valid("json");
       if (coverFileId) {
         const owned = await db.query.file.findFirst({
@@ -99,6 +108,7 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
   )
   .patch(
     "/:propertyId",
+    requireAccess("settings"),
     zValidator("json", updatePropertySchema, (result) => {
       if (!result.success) throw result.error;
     }),
@@ -115,10 +125,7 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
       }
 
       const before = await db.query.property.findFirst({
-        where: {
-          id: c.req.param("propertyId"),
-          organizationId: c.get("organization").id,
-        },
+        where: { AND: [{ id: c.req.param("propertyId") }, c.get("access")] },
         with: { cover: true },
       });
       if (!before) return notFound(c, "Property not found.");
@@ -126,14 +133,8 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
       const [row] = await db
         .update(property)
         .set(c.req.valid("json"))
-        .where(
-          and(
-            eq(property.id, c.req.param("propertyId")),
-            eq(property.organizationId, c.get("organization").id),
-          ),
-        )
+        .where(eq(property.id, before.id))
         .returning();
-      if (!row) return notFound(c, "Property not found.");
 
       if (before.cover && row.coverFileId !== before.cover.id) {
         await removeUnusedImage(before.cover);
@@ -141,7 +142,7 @@ export const propertyRoutes = new Hono<{ Variables: OrganizationVariables }>()
       return ok(c, row, "Saved.");
     },
   )
-  .delete("/:propertyId", async (c) => {
+  .delete("/:propertyId", requireRole("Owner", "Admin"), async (c) => {
     const found = await db.query.property.findFirst({
       where: {
         id: c.req.param("propertyId"),

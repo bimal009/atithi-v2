@@ -17,7 +17,7 @@ export function PricingSection() {
         </p>
         <PlanTable
           renderAction={(plan) => (
-            <Link
+            <Link data-ph-capture-attribute-button="start_trial_pricing"
               href="/register"
               className={buttonVariants({
                 size: "lg",

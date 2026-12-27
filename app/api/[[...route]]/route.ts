@@ -4,6 +4,7 @@ import type { AuthVariables } from "@/lib/api/middleware";
 import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
 
+import { adminRoutes } from "./admin";
 import { assistantRoutes } from "./assistant";
 import { authRoutes } from "./auth";
 import { chatRoutes } from "./chat";
@@ -14,7 +15,14 @@ import { imageRoutes } from "./image";
 import { inboxRoutes } from "./inbox";
 import { integrationsRoutes } from "./integrations";
 import { facebookRoutes } from "./integrations/facebook";
-import { metaWebhookRoutes } from "./webhook";
+import { gmailRoutes } from "./integrations/gmail";
+import { instagramRoutes } from "./integrations/instagram";
+import { whatsappRoutes } from "./integrations/whatsapp";
+import { cronRoutes } from "./cron";
+import { knowledgeRoutes } from "./knowledge";
+import { mediaRoutes } from "./media";
+import { subscriptionRoutes } from "./subscription";
+import { webhookRoutes } from "./webhook";
 import { memberRoutes } from "./member";
 import { organizationRoutes } from "./organization";
 import { portfolioRoutes } from "./portfolio";
@@ -67,8 +75,16 @@ const routes = app
   .route("/member", memberRoutes)
   .route("/assistant", assistantRoutes)
   .route("/integrations/facebook", facebookRoutes)
+  .route("/integrations/instagram", instagramRoutes)
+  .route("/integrations/whatsapp", whatsappRoutes)
+  .route("/integrations/gmail", gmailRoutes)
   .route("/integrations", integrationsRoutes)
-  .route("/webhook/meta", metaWebhookRoutes)
+  .route("/webhook", webhookRoutes)
+  .route("/cron", cronRoutes)
+  .route("/knowledge", knowledgeRoutes)
+  .route("/media", mediaRoutes)
+  .route("/subscription", subscriptionRoutes)
+  .route("/admin", adminRoutes)
   .route("/inbox", inboxRoutes)
   .route("/chat", chatRoutes);
 

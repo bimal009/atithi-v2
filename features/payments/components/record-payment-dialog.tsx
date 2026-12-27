@@ -67,7 +67,7 @@ export function RecordPaymentDialog() {
           <InputField control={form.control} name="amount" icon={<BanknoteIcon />} placeholder="6500" label="Amount" type="number" prefix="NPR" />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit" disabled={takePayment.isPending}>
+            <Button data-ph-capture-attribute-button="save_payment" type="submit" disabled={takePayment.isPending}>
               Save payment
             </Button>
           </DialogFooter>

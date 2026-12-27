@@ -5,11 +5,15 @@ export const PAGE_SIZE = 10;
 export const SERVICE_CHARGE_RATE = 0.1;
 export const VAT_RATE = 0.13;
 
+// How long the assistant keeps a room for a guest who has not paid.
+export const HOLD_HOURS = 2;
+
 export const CHANNELS = {
   direct: { name: "Direct website", icon: null },
   whatsapp: { name: "WhatsApp", icon: "/brands/whatsapp.svg" },
   messenger: { name: "Messenger", icon: "/brands/messenger.svg" },
   instagram: { name: "Instagram", icon: "/brands/instagram.svg" },
+  gmail: { name: "Gmail", icon: null },
 } as const;
 
 export type Channel = keyof typeof CHANNELS;

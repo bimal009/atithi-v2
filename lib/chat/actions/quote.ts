@@ -1,3 +1,4 @@
+import { HTTPException } from "hono/http-exception";
 import z from "zod";
 
 import {
@@ -31,7 +32,7 @@ export const getQuote = async (propertyId: string, filters: QuoteFilters) => {
 
   const nights = stayNights(checkIn, checkOut).length;
   if (checkIn < today || !nights || nights > 90) {
-    throw new Error("Those dates cannot be booked");
+    throw new HTTPException(409, { message: "Those dates cannot be booked." });
   }
 
   const type = await db.query.roomType.findFirst({
@@ -44,19 +45,28 @@ export const getQuote = async (propertyId: string, filters: QuoteFilters) => {
       prices: { where: { date: { gte: checkIn, lt: checkOut } } },
     },
   });
-  if (!type) throw new Error("Room type not found");
+  if (!type) throw new HTTPException(404, { message: "Room type not found." });
   if (adults + children > type.maxGuests) {
-    throw new Error(`${type.name} sleeps ${type.maxGuests}`);
+    throw new HTTPException(409, {
+      message: `${type.name} sleeps ${type.maxGuests}.`,
+    });
   }
   if (children > type.maxChildren) {
-    throw new Error(`${type.name} allows ${type.maxChildren} children`);
+    throw new HTTPException(409, {
+      message: `${type.name} allows ${type.maxChildren} children.`,
+    });
   }
 
   const link = type.ratePlans[0];
   if (ratePlanId) {
-    if (!link) throw new Error("Rate plan not found");
+    if (!link)
+      throw new HTTPException(404, { message: "Rate plan not found." });
     const problem = planProblem(link.ratePlan, checkIn, checkOut, today);
-    if (problem) throw new Error(`${link.ratePlan.name}: ${problem}`);
+    if (problem) {
+      throw new HTTPException(409, {
+        message: `${link.ratePlan.name}: ${problem}.`,
+      });
+    }
   }
 
   const prices = nightlyPrices({
@@ -73,6 +83,7 @@ export const getQuote = async (propertyId: string, filters: QuoteFilters) => {
     roomType: type.name,
     ratePlan: link?.ratePlan.name ?? null,
     nights,
+    nightlyPrices: prices,
     ...stayTotals(prices, link?.ratePlan.taxIncluded ?? false),
   };
 };

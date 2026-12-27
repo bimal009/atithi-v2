@@ -6,8 +6,10 @@ import { z } from "zod";
 
 import { priceFormSchema } from "@/features/rates/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -17,7 +19,7 @@ import { db } from "@/lib/db/db";
 import { roomType, roomTypePrice } from "@/lib/db/schema";
 
 export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("prices"))
   .get(
     "/:propertyId",
     zValidator(
@@ -70,7 +72,7 @@ export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
       const found = await db.query.roomType.findFirst({
         where: {
           id: roomTypeId,
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!found) return notFound(c, "Room type not found.");

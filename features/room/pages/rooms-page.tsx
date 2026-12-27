@@ -20,6 +20,7 @@ import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { useFloors } from "@/features/floor/client/use-floor"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { Can } from "@/features/member/components/can"
 
 import type { Room } from "../api/room"
 import { useRoomPage } from "../client/use-room"
@@ -52,10 +53,12 @@ export function RoomsPage({ propertyId }: { propertyId: string }) {
         description="Every room number and whether it is ready."
       >
         {roomTypes.length > 0 && floors.length > 0 && (
-          <Button onClick={() => setEditing({})}>
-            <PlusIcon />
-            Add room
-          </Button>
+          <Can part="rooms">
+            <Button onClick={() => setEditing({})}>
+              <PlusIcon />
+              Add room
+            </Button>
+          </Can>
         )}
       </PageHeader>
       {rooms.total === 0 && !filtered ? (
@@ -82,10 +85,12 @@ export function RoomsPage({ propertyId }: { propertyId: string }) {
                 Go to floors
               </Link>
             ) : (
-              <Button onClick={() => setEditing({})}>
-                <PlusIcon />
-                Add room
-              </Button>
+              <Can part="rooms">
+                <Button onClick={() => setEditing({})}>
+                  <PlusIcon />
+                  Add room
+                </Button>
+              </Can>
             )}
           </EmptyContent>
         </Empty>

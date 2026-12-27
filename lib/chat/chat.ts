@@ -6,7 +6,12 @@ import { createMessage, getPastMessages } from "./actions/message";
 import { and, eq, inArray } from "drizzle-orm";
 import { getIntent } from "./ai/intent";
 import { db } from "../db/db";
-import { conversation as conversationTable, message } from "../db/schema";
+import {
+  conversation as conversationTable,
+  message,
+  notification,
+} from "../db/schema";
+import { getCredits, spendCredits } from "../credits";
 import { ConversationRecord } from "@/features/conversation/schema";
 import type { CreateMessage } from "@/features/message/schema";
 import { bookRoom } from "./intents/book-room";
@@ -20,6 +25,9 @@ import { roomInfo } from "./intents/room-info";
 import { talkToHuman } from "./intents/talk-to-human";
 import { greeting } from "./intents/greeting";
 import { unclearIntent } from "./intents/unclear";
+import { describeImage, transcribeAudio } from "./ai/media";
+import { messageText } from "./helpers";
+import { captureError } from "../posthog";
 import { PastMessage } from "./type";
 import { PropertyRecord } from "@/features/properties/schema";
 import { AssistantRecord } from "@/features/assistant/schema";
@@ -33,32 +41,42 @@ export const chat = async (
 ) => {
   try {
     const newMessage = await createMessage(data, conversation.id, role);
-    if (role === "guest") {
-      after(async () => {
-        try {
-          const isFirst = await redisClient.set(
-            `chat:${conversation.id}`,
-            "1",
-            "EX",
-            10,
-            "NX",
-          );
-          if (!isFirst) return;
-
-          await new Promise((r) => setTimeout(r, 10000));
-          const current = await getConversation(conversation.id, property.id);
-          await processChat(current, assistant, property);
-        } catch (error) {
-          console.error(error);
-        }
-      });
-    }
+    if (role === "guest") queueAnswer(conversation, property, assistant);
 
     return newMessage;
   } catch (error) {
     console.error(error);
     throw new Error("Failed to chat");
   }
+};
+
+// Guests often write several short messages, so it waits 10 seconds and answers them together.
+export const queueAnswer = (
+  conversation: ConversationRecord,
+  property: PropertyRecord,
+  assistant: AssistantRecord,
+) => {
+  after(async () => {
+    try {
+      const isFirst = await redisClient.set(
+        `chat:${conversation.id}`,
+        "1",
+        "EX",
+        10,
+        "NX",
+      );
+      if (!isFirst) return;
+
+      await new Promise((r) => setTimeout(r, 10000));
+      const current = await getConversation(conversation.id, property.id);
+      await processChat(current, assistant, property);
+    } catch (error) {
+      captureError(error, {
+        propertyId: property.id,
+        conversationId: conversation.id,
+      });
+    }
+  });
 };
 
 export const processChat = async (
@@ -82,14 +100,37 @@ export const processChat = async (
 
   const ids = claimed.map((msg) => msg.id);
 
+  const credits = await getCredits(property.organizationId);
+  if (!credits?.left) {
+    await db
+      .update(message)
+      .set({ status: "processed" })
+      .where(inArray(message.id, ids));
+    if (credits && assistant.enabled && conversation.handledBy !== "staff") {
+      await talkToHuman(conversation, property, assistant, "talk_to_human");
+      await reportNoCredits(property);
+    }
+    return;
+  }
+
   try {
+    await Promise.all(claimed.map((msg) => readMedia(msg, property.id)));
+    const pastMessages = await getPastMessages(
+      conversation.id,
+      ids,
+      claimed.flatMap((msg) => msg.replyToId ?? []),
+    );
     const text = claimed
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-      .map((msg) => msg.content)
+      .map((msg) => {
+        const replied = pastMessages.find((past) => past.id === msg.replyToId);
+        return replied
+          ? `[replying to ${replied.role}: ${messageText(replied).slice(0, 300)}]\n${messageText(msg)}`
+          : messageText(msg);
+      })
       .join("\n");
 
-    const pastMessages = await getPastMessages(conversation.id, ids);
-    const intentResult = await getIntent(text, pastMessages);
+    const intentResult = await getIntent(text, pastMessages, conversation);
 
     if (
       CHAT_TYPE_SCORE[intentResult.type] >
@@ -110,6 +151,23 @@ export const processChat = async (
         assistant,
         text,
       );
+      if (!["talk_to_human", "unknown"].includes(intentResult.intent)) {
+        await spendCredits("ai_reply", {
+          organizationId: property.organizationId,
+          propertyId: property.id,
+          conversationId: conversation.id,
+        });
+      }
+      // An answered guest is not waiting any more, unless the team was asked to take over.
+      await db
+        .update(conversationTable)
+        .set({ status: "open" })
+        .where(
+          and(
+            eq(conversationTable.id, conversation.id),
+            eq(conversationTable.handledBy, "bot"),
+          ),
+        );
     }
     await db
       .update(message)
@@ -127,6 +185,53 @@ export const processChat = async (
   }
 };
 
+const reportNoCredits = async ({ id, organizationId }: PropertyRecord) => {
+  const isFirst = await redisClient.set(
+    `no-credits:${organizationId}`,
+    "1",
+    "EX",
+    86_400,
+    "NX",
+  );
+  if (!isFirst) return;
+  await db.insert(notification).values({
+    propertyId: id,
+    kind: "payment",
+    title: "No credits left",
+    description:
+      "The assistant has stopped replying. Your team must answer guests until credits are added.",
+    href: "/organization/billing",
+  });
+};
+
+// Puts what a photo or voice message says into words. Only our own copies are opened.
+const readMedia = async (
+  msg: typeof message.$inferSelect,
+  propertyId: string,
+) => {
+  if (msg.type !== "image" && msg.type !== "voice") return;
+  if (!msg.content.startsWith(process.env.IMAGEKIT_URL_ENDPOINT!)) return;
+  try {
+    if (msg.type === "image") {
+      msg.transcript = await describeImage(msg.content, propertyId);
+    } else {
+      const res = await fetch(msg.content, {
+        signal: AbortSignal.timeout(15_000),
+      });
+      msg.transcript = await transcribeAudio(
+        await res.arrayBuffer(),
+        propertyId,
+      );
+    }
+    await db
+      .update(message)
+      .set({ transcript: msg.transcript })
+      .where(eq(message.id, msg.id));
+  } catch (error) {
+    captureError(error, { propertyId, messageId: msg.id });
+  }
+};
+
 export const processIntent = async (
   conversation: ConversationRecord,
   intent: IntentResult,
@@ -137,7 +242,7 @@ export const processIntent = async (
 ) => {
   switch (intent.intent) {
     case "book_room":
-      await bookRoom(conversation);
+      await bookRoom(conversation, property, assistant, message, pastMessages);
       break;
     case "check_availability":
       await checkAvailability(
@@ -158,13 +263,31 @@ export const processIntent = async (
       );
       break;
     case "cancel_booking":
-      await cancelBooking(conversation);
+      await cancelBooking(
+        conversation,
+        property,
+        assistant,
+        message,
+        pastMessages,
+      );
       break;
     case "view_booking":
-      await viewBooking(conversation);
+      await viewBooking(
+        conversation,
+        property,
+        assistant,
+        message,
+        pastMessages,
+      );
       break;
     case "venue_booking":
-      await venueBooking(conversation);
+      await venueBooking(
+        conversation,
+        property,
+        assistant,
+        message,
+        pastMessages,
+      );
       break;
     case "hotel_info":
       await hotelInfo(conversation, property, assistant, message, pastMessages);

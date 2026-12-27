@@ -2,7 +2,7 @@ import type { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
 import type { PropertyRecord } from "@/features/properties/schema";
 import type { ChatIntent } from "@/lib/core/types";
-import { createMessage } from "../actions/message";
+import { sendReply } from "../actions/reply";
 import { assignMember } from "../actions/members";
 
 export const talkToHuman = async (
@@ -21,9 +21,5 @@ export const talkToHuman = async (
       : `Sorry, I couldn't reach our team right now. Please call ${property.phone}.`;
   }
 
-  await createMessage(
-    { type: "text", content, replyToId: null },
-    conversation.id,
-    "bot",
-  );
+  await sendReply(conversation, content);
 };

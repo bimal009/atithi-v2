@@ -14,6 +14,7 @@ import {
 import { Page, PageHeader } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { TablePagination } from "@/components/shared/table-pagination"
+import { Can } from "@/features/member/components/can"
 
 import { usePropertyPage } from "../client/use-properties"
 import { PropertyCard, PropertyCardSkeleton } from "../components/property-card"
@@ -40,10 +41,12 @@ export function PropertiesPage() {
         title="Properties"
         description="Open one to manage its rooms, bookings and website."
       >
-        <Button onClick={() => setEdit("new")}>
-          <PlusIcon />
-          Add property
-        </Button>
+        <Can part="settings">
+          <Button onClick={() => setEdit("new")}>
+            <PlusIcon />
+            Add property
+          </Button>
+        </Can>
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput placeholder="Search by name" value={filters.q} onChange={(q) => setFilters({ q, page: 1 })} />
@@ -89,10 +92,12 @@ export function PropertiesPage() {
                 Clear filters
               </Button>
             ) : (
-              <Button onClick={() => setEdit("new")}>
-                <PlusIcon />
-                Add property
-              </Button>
+              <Can part="settings">
+                <Button onClick={() => setEdit("new")}>
+                  <PlusIcon />
+                  Add property
+                </Button>
+              </Can>
             )}
           </EmptyContent>
         </Empty>

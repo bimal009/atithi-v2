@@ -28,6 +28,7 @@ import { TableEmpty } from "@/components/shared/table-empty"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { TwoLine } from "@/components/shared/two-line"
 import { formatDate, formatNpr, plural } from "@/lib/format"
+import { Can } from "@/features/member/components/can"
 
 import { useVenueBookings, useVenues } from "../client/use-venues"
 
@@ -45,10 +46,12 @@ export function VenueBookingsPage({ propertyId }: { propertyId: string }) {
   const empty = bookings.total === 0 && !params.q
 
   const newBooking = (
-    <Link href={`${base}/venues/bookings/new`} className={buttonVariants()}>
-      <PlusIcon />
-      New booking
-    </Link>
+    <Can part="bookings">
+      <Link href={`${base}/venues/bookings/new`} className={buttonVariants()}>
+        <PlusIcon />
+        New booking
+      </Link>
+    </Can>
   )
 
   return (

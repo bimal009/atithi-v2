@@ -97,13 +97,26 @@ export function ConversationThread({
               <MessageContent className="gap-1">
                 <Bubble variant={message.from === "guest" ? "outline" : "default"}>
                   <BubbleContent className={message.from === "guest" ? "bg-white!" : "bg-info! text-white!"}>
-                    {/* Only web addresses become links, because a guest chooses this text. */}
-                    {/^https?:\/\//.test(message.text) ? (
-                      <a href={message.text} target="_blank" rel="noreferrer noopener" className="break-all underline">
-                        {message.type === "text" ? message.text : messageLabels[message.type]}
-                      </a>
+                    {/* Only web addresses are opened, because a guest chooses this text. */}
+                    {!/^https?:\/\//.test(message.text) ? (
+                      <span className="break-words whitespace-pre-wrap">{message.text}</span>
+                    ) : message.type === "voice" ? (
+                      <audio controls preload="none" src={message.text} className="h-10 max-w-full" />
                     ) : (
-                      message.text
+                      <a href={message.text} target="_blank" rel="noreferrer noopener" className="break-all underline">
+                        {message.type === "image" ? (
+                          // The size of a guest's photo is not known.
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={message.text} alt={message.transcript ?? "Photo"} loading="lazy" className="max-h-64 rounded-lg" />
+                        ) : message.type === "text" ? (
+                          message.text
+                        ) : (
+                          messageLabels[message.type]
+                        )}
+                      </a>
+                    )}
+                    {message.transcript && (
+                      <p className="mt-1.5 text-xs opacity-80">{message.transcript}</p>
                     )}
                   </BubbleContent>
                 </Bubble>

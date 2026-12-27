@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { LockIcon, MailIcon, UserIcon } from "lucide-react"
@@ -11,7 +12,7 @@ import { InputField } from "@/components/shared/form-fields"
 import { useRegister } from "../client/use-auth"
 import { registerSchema, type RegisterValues } from "../schema"
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next: string }) {
   const router = useRouter()
   const register = useRegister()
   const form = useForm<RegisterValues>({
@@ -21,7 +22,7 @@ export function RegisterForm() {
 
   const onSubmit = form.handleSubmit((values) =>
     register.mutate(values, {
-      onSuccess: () => router.push("/onboarding"),
+      onSuccess: () => router.push(next),
     })
   )
 
@@ -42,7 +43,15 @@ export function RegisterForm() {
         {register.isPending ? "Creating account" : "Create account"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        By signing up, you agree to our Terms and Privacy Policy.
+        By signing up, you agree to our{" "}
+        <Link href="/terms" className="underline">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy-policy" className="underline">
+          Privacy Policy
+        </Link>
+        .
       </p>
     </form>
   )

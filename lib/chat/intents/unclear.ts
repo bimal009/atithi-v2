@@ -1,7 +1,7 @@
 import type { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
 import type { PropertyRecord } from "@/features/properties/schema";
-import { createMessage } from "../actions/message";
+import { sendReply } from "../actions/reply";
 import { PastMessage } from "../type";
 import { talkToHuman } from "./talk-to-human";
 
@@ -19,9 +19,5 @@ export const unclearIntent = async (
     return;
   }
 
-  await createMessage(
-    { type: "text", content: clarification, replyToId: null },
-    conversation.id,
-    "bot",
-  );
+  await sendReply(conversation, clarification);
 };

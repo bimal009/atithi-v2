@@ -45,7 +45,7 @@ export function StatusActions({ reservation }: { reservation: ReservationDetail 
         <Button onClick={() => changeTo("Confirmed")}>Confirm</Button>
       )}
       {reservation.status === "Confirmed" && (
-        <Button onClick={() => changeTo("Checked in")}>
+        <Button data-ph-capture-attribute-button="check_in" onClick={() => changeTo("Checked in")}>
           <LogInIcon />
           Check in
         </Button>

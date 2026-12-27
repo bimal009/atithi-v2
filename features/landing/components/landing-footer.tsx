@@ -16,12 +16,21 @@ export function LandingFooter() {
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="hover:underline">
+            <a key={link.href} href={`/${link.href}`} className="hover:underline">
               {link.label}
             </a>
           ))}
           <Link href="/login" className="hover:underline">
             Log in
+          </Link>
+          <Link href="/privacy-policy" className="hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:underline">
+            Terms
+          </Link>
+          <Link href="/refund-policy" className="hover:underline">
+            Refunds
           </Link>
         </nav>
         <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="tabular-nums hover:underline">

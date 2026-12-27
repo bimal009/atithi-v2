@@ -1,5 +1,5 @@
 import type { ConversationRecord } from "@/features/conversation/schema";
-import { createMessage } from "../actions/message";
+import { sendReply } from "../actions/reply";
 import { chatWithAgent } from "../ai/agent";
 import { PropertyRecord } from "@/features/properties/schema";
 import { AssistantRecord } from "@/features/assistant/schema";
@@ -19,9 +19,5 @@ export const greeting = async (
     assistant,
     pastMessages,
   );
-  await createMessage(
-    { type: "text", content: response.message, replyToId: null },
-    conversation.id,
-    "bot",
-  );
+  await sendReply(conversation, response.message);
 };

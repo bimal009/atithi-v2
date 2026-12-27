@@ -8,8 +8,10 @@ import {
 } from "@/features/room-type/schema";
 import { removeUnusedImage } from "@/lib/api/image";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -23,7 +25,7 @@ import {
 } from "@/lib/db/schema";
 
 export const roomTypeRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("rooms"))
   .get(
     "/:propertyId",
     zValidator("query", PageQuerySchema, (result) => {
@@ -111,7 +113,7 @@ export const roomTypeRoutes = new Hono<{ Variables: PropertyVariables }>()
       const before = await db.query.roomType.findFirst({
         where: {
           id: c.req.param("roomTypeId"),
-          property: { organizationId },
+          property: c.get("access"),
         },
         with: { images: { with: { file: true } } },
       });
@@ -184,7 +186,7 @@ export const roomTypeRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.roomType.findFirst({
       where: {
         id: c.req.param("roomTypeId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
       with: { images: { with: { file: true } } },
     });

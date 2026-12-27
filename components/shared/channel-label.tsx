@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { GlobeIcon } from "lucide-react"
+import { GlobeIcon, MailIcon } from "lucide-react"
 
 import { CHANNELS, type Channel } from "@/lib/constants"
 
@@ -12,8 +12,9 @@ export function ChannelIcon({
 }) {
   const { icon, name } = CHANNELS[channel]
   if (!icon) {
+    const Icon = channel === "gmail" ? MailIcon : GlobeIcon
     return (
-      <GlobeIcon
+      <Icon
         style={{ width: size, height: size }}
         className="shrink-0 text-primary"
         aria-label={name}

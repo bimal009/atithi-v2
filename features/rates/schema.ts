@@ -32,15 +32,15 @@ export const ratePlanSchema = z
   })
   .refine((values) => !values.refundable || values.freeCancelHours !== null, {
     path: ["freeCancelHours"],
-    message: "Enter the hours",
+    error: "Enter the hours",
   })
   .refine((values) => values.maxNights === null || values.maxNights >= values.minNights, {
     path: ["maxNights"],
-    message: "Cannot be lower than the minimum",
+    error: "Cannot be lower than the minimum",
   })
   .refine((values) => !values.validFrom || !values.validTo || values.validTo >= values.validFrom, {
     path: ["validTo"],
-    message: "Must be the same day or later",
+    error: "Must be the same day or later",
   })
 
 export type RatePlanFormValues = z.infer<typeof ratePlanSchema>
@@ -56,11 +56,11 @@ export const priceFormSchema = z
   })
   .refine((values) => values.to >= values.from, {
     path: ["to"],
-    message: "Must be the same day or later",
+    error: "Must be the same day or later",
   })
   .refine((values) => differenceInCalendarDays(parseISO(values.to), parseISO(values.from)) <= 366, {
     path: ["to"],
-    message: "Choose a year or less",
+    error: "Choose a year or less",
   })
 
 export type PriceFormValues = z.infer<typeof priceFormSchema>

@@ -2,8 +2,10 @@ import { differenceInCalendarDays, eachDayOfInterval, endOfMonth, format, parseI
 import { Hono } from "hono";
 
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -20,7 +22,7 @@ const LEAD_TIMES = [
 ];
 
 export const reportRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("reports"))
   .get("/property/:propertyId", requireProperty, async (c) => {
     const today = todayDate();
     const iso = (date: Date) => format(date, "yyyy-MM-dd");

@@ -8,6 +8,9 @@ import {
 
 import {
   createQuickReply,
+  deleteQuickReply,
+  deleteTemplate,
+  submitTemplate,
   createTemplate,
   createConversation,
   getConversation,
@@ -21,7 +24,7 @@ import {
   sendMessage,
   setConversationState,
 } from "../api/inbox"
-import type { NewConversationValues, QuickReplyFormValues, TemplateFormValues } from "../schema"
+import type { NewConversationValues, QuickReplyFormValues, ReplyValues, TemplateFormValues } from "../schema"
 
 export function useConversations(propertyId: string, query: Parameters<typeof getConversations>[1]) {
   return useQuery({
@@ -85,7 +88,7 @@ export function useMarkRead() {
 export function useSendMessage(conversationId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (text: string) => sendMessage(conversationId, text),
+    mutationFn: (values: ReplyValues) => sendMessage(conversationId, values),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["conversations"] }),
   })
@@ -101,10 +104,10 @@ export function useSetConversationState(conversationId: string) {
   })
 }
 
-export function useTemplates(propertyId: string, page: number) {
+export function useTemplates(propertyId: string, query: Parameters<typeof getTemplates>[1]) {
   return useQuery({
-    queryKey: ["templates", propertyId, page],
-    queryFn: () => getTemplates(propertyId, { page: String(page) }),
+    queryKey: ["templates", propertyId, query],
+    queryFn: () => getTemplates(propertyId, query),
     placeholderData: keepPreviousData,
   })
 }
@@ -115,6 +118,30 @@ export function useSaveTemplate(propertyId: string, templateId?: string) {
     mutationFn: (values: TemplateFormValues) =>
       templateId ? updateTemplate(templateId, values) : createTemplate(propertyId, values),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["templates"] }),
+  })
+}
+
+export function useSubmitTemplate() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: submitTemplate,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["templates"] }),
+  })
+}
+
+export function useDeleteTemplate() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteTemplate,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["templates"] }),
+  })
+}
+
+export function useDeleteQuickReply() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteQuickReply,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["quick-replies"] }),
   })
 }
 

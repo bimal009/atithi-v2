@@ -23,7 +23,7 @@ export function LandingHeader() {
           <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
             Log in
           </Link>
-          <Link href="/register" className={buttonVariants()}>
+          <Link data-ph-capture-attribute-button="start_trial_header" href="/register" className={buttonVariants()}>
             Start free trial
           </Link>
         </div>

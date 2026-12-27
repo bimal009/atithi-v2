@@ -3,8 +3,10 @@ import { Hono } from "hono";
 
 import { bookingFormSchema, bookingListSchema, venueTotal } from "@/features/venues/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -14,7 +16,7 @@ import { notification, venueBooking } from "@/lib/db/schema";
 import { formatDate } from "@/lib/format";
 
 export const venueBookingRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("bookings"))
   .get(
     "/property/:propertyId",
     zValidator("query", bookingListSchema, (result) => {

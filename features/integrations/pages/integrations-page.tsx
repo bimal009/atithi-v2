@@ -25,7 +25,7 @@ export function IntegrationsPage({ propertyId }: { propertyId: string }) {
     <Page>
       <PageHeader
         title="Integrations"
-        description="Connect the tools your property already uses. Messenger can be connected now."
+        description="Connect the tools your property already uses."
       />
       <div>
         <FilterSelect

@@ -7,7 +7,7 @@ export function Logo({ light }: { light?: boolean }) {
       alt="Hi Atithi"
       width={86}
       height={28}
-      priority
+      preload
     />
   )
 }

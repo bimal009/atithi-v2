@@ -1,10 +1,21 @@
-import type { Plan } from "../schema"
+import type { CreditUse, Plan, PlanId } from "../schema"
 
-export const CREDIT_RATES = [
-  { use: "AI reply", credits: 1 },
-  { use: "Nepal SMS", credits: 1 },
-  { use: "WhatsApp offer or promotion", credits: 15 },
-]
+export const TRIAL_DAYS = 14
+
+// Enough to try the assistant.
+export const TRIAL_CREDITS = 10
+
+// Top-up credits last a year.
+export const TOPUP_MONTHS = 12
+
+export const CREDIT_RATES: Record<CreditUse, { use: string; credits: number }> = {
+  ai_reply: { use: "AI reply", credits: 1 },
+  sms: { use: "Nepal SMS", credits: 1 },
+  whatsapp_promotion: { use: "WhatsApp offer or promotion", credits: 15 },
+}
+
+// A trial can add as much as this plan allows.
+export const TRIAL_PLAN: PlanId = "growth"
 
 export const CREDIT_PACKS = [
   { credits: 500, price: 999 },

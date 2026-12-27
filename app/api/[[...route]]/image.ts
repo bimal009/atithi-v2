@@ -3,9 +3,11 @@ import { Hono } from "hono";
 
 import { saveImageSchema } from "@/features/image/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requirePlan,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { removeUnusedImage } from "@/lib/api/image";
 import {
@@ -22,8 +24,8 @@ import { imagekit } from "@/lib/imagekit";
 
 const folderOf = (organizationId: string) => `/atithi/${organizationId}`;
 
-export const imageRoutes = new Hono<{ Variables: OrganizationVariables }>()
-  .use(requireAuth, requireOrganization)
+export const imageRoutes = new Hono<{ Variables: PropertyVariables }>()
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("photos"))
   .get("/auth", async (c) => {
     return ok(c, {
       ...imagekit.helper.getAuthenticationParameters(),

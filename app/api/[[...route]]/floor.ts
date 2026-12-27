@@ -4,8 +4,10 @@ import { Hono } from "hono";
 
 import { createFloorSchema, updateFloorSchema } from "@/features/floor/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -15,7 +17,7 @@ import { db } from "@/lib/db/db";
 import { floor } from "@/lib/db/schema";
 
 export const floorRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("rooms"))
   .get(
     "/:propertyId",
     zValidator("query", PageQuerySchema, (result) => {
@@ -63,7 +65,7 @@ export const floorRoutes = new Hono<{ Variables: PropertyVariables }>()
       const before = await db.query.floor.findFirst({
         where: {
           id: c.req.param("floorId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!before) return notFound(c, "Floor not found.");
@@ -80,7 +82,7 @@ export const floorRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.floor.findFirst({
       where: {
         id: c.req.param("floorId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
       with: { rooms: true },
     });

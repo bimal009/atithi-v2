@@ -20,6 +20,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { formatNpr } from "@/lib/format"
+import { Can } from "@/features/member/components/can"
 
 import { useDeleteVenue, useVenuePage } from "../client/use-venues"
 import { VenueFormDialog } from "../components/venue-form-dialog"
@@ -39,10 +40,12 @@ export function VenuesPage({ propertyId }: { propertyId: string }) {
   return (
     <Page>
       <PageHeader title="Venues" description="Halls and lawns for weddings, parties and meetings.">
-        <Button variant="outline" onClick={() => setEdit("new")}>
-          <PlusIcon />
-          Add venue
-        </Button>
+        <Can part="rooms">
+          <Button variant="outline" onClick={() => setEdit("new")}>
+            <PlusIcon />
+            Add venue
+          </Button>
+        </Can>
         {venues.length > 0 && (
           <Link href={`${base}/venues/bookings`} className={buttonVariants()}>
             <CalendarHeartIcon />
@@ -59,10 +62,12 @@ export function VenuesPage({ propertyId }: { propertyId: string }) {
             <EmptyTitle>Add your first venue</EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button onClick={() => setEdit("new")}>
-              <PlusIcon />
-              Add venue
-            </Button>
+            <Can part="rooms">
+              <Button onClick={() => setEdit("new")}>
+                <PlusIcon />
+                Add venue
+              </Button>
+            </Can>
           </EmptyContent>
         </Empty>
       ) : (
@@ -82,33 +87,35 @@ export function VenuesPage({ propertyId }: { propertyId: string }) {
                   Up to {venue.capacity} guests
                 </p>
               </div>
-              <div className="flex items-center justify-end gap-1 border-t pt-2.5">
-                <Button variant="ghost" size="sm" aria-label={`Edit ${venue.name}`} onClick={() => setEdit(venue.id)}>
-                  <PencilIcon />
-                  Edit
-                </Button>
-                <Separator orientation="vertical" className="h-4 self-center!" />
-                <ConfirmDialog
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  aria-label={`Delete ${venue.name}`}
-                  disabled={deleteVenue.isPending}
-                  title={`Delete ${venue.name}?`}
-                  description="The venue and its photos are removed. You cannot undo this."
-                  confirm="Delete venue"
-                  onConfirm={() =>
-                    toast.promise(deleteVenue.mutateAsync(venue.id), {
-                      loading: { title: "Deleting" },
-                      success: { title: `${venue.name} deleted`, type: "success" },
-                      error: (error: Error) => ({ title: error.message, type: "error" }),
-                    })
-                  }
-                >
-                  <Trash2Icon />
-                  Delete
-                </ConfirmDialog>
-              </div>
+              <Can part="rooms">
+                <div className="flex items-center justify-end gap-1 border-t pt-2.5">
+                  <Button variant="ghost" size="sm" aria-label={`Edit ${venue.name}`} onClick={() => setEdit(venue.id)}>
+                    <PencilIcon />
+                    Edit
+                  </Button>
+                  <Separator orientation="vertical" className="h-4 self-center!" />
+                  <ConfirmDialog
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={`Delete ${venue.name}`}
+                    disabled={deleteVenue.isPending}
+                    title={`Delete ${venue.name}?`}
+                    description="The venue and its photos are removed. You cannot undo this."
+                    confirm="Delete venue"
+                    onConfirm={() =>
+                      toast.promise(deleteVenue.mutateAsync(venue.id), {
+                        loading: { title: "Deleting" },
+                        success: { title: `${venue.name} deleted`, type: "success" },
+                        error: (error: Error) => ({ title: error.message, type: "error" }),
+                      })
+                    }
+                  >
+                    <Trash2Icon />
+                    Delete
+                  </ConfirmDialog>
+                </div>
+              </Can>
             </li>
           ))}
         </ul>

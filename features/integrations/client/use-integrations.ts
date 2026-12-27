@@ -3,15 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "@/components/ui/toast"
 
 import {
-  createApiKey,
-  createWebhook,
-  deleteApiKey,
+  connectWhatsapp,
   disconnectIntegration,
-  getApiKeys,
   getConnections,
-  getWebhooks,
   subscribeFacebookPage,
 } from "../api/integrations"
+import type { ConnectWhatsapp } from "../schema"
 
 export function useConnections(propertyId: string) {
   return useQuery({
@@ -39,34 +36,13 @@ export function useSubscribePage() {
   })
 }
 
-export function useApiKeys() {
-  return useQuery({ queryKey: ["api-keys"], queryFn: getApiKeys })
-}
-
-export function useCreateApiKey() {
+export function useConnectWhatsapp(propertyId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: createApiKey,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["api-keys"] }),
-  })
-}
-
-export function useDeleteApiKey() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: deleteApiKey,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["api-keys"] }),
-  })
-}
-
-export function useWebhooks() {
-  return useQuery({ queryKey: ["webhooks"], queryFn: getWebhooks })
-}
-
-export function useCreateWebhook() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: createWebhook,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["webhooks"] }),
+    mutationFn: (values: ConnectWhatsapp) => connectWhatsapp(propertyId, values),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["integrations"] })
+      toast.add({ title: "WhatsApp connected", type: "success" })
+    },
   })
 }

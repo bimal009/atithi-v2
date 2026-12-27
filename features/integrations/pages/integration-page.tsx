@@ -7,15 +7,14 @@ import { StatusBadge } from "@/components/shared/status-badge"
 
 import { useConnections } from "../client/use-integrations"
 import { IntegrationIcon } from "../components/integration-icon"
-import { MessengerPanel } from "../components/messenger-panel"
+import { ConnectionPanel } from "../components/connection-panel"
 import { integrationApps } from "../schema"
 
 export function IntegrationPage({ propertyId, integrationId }: { propertyId: string; integrationId: string }) {
   const { data: connections = [] } = useConnections(propertyId)
   const app = integrationApps.find((item) => item.id === integrationId)
 
-  // Only Messenger can be set up so far.
-  if (!app?.available) notFound()
+  if (!app?.available || app.id === "tiktok") notFound()
 
   const connected = connections.some((row) => row.provider === app.id && row.connected)
 
@@ -32,7 +31,7 @@ export function IntegrationPage({ propertyId, integrationId }: { propertyId: str
         }
         description={`${app.description}.`}
       />
-      <MessengerPanel propertyId={propertyId} />
+      <ConnectionPanel propertyId={propertyId} provider={app.id} />
     </Page>
   )
 }

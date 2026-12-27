@@ -3,17 +3,16 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { guestCharge, nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing";
 import {
-  activeStatuses,
-  NO_PLAN,
   paymentSchema,
   reservationFormSchema,
   statusChangeSchema,
   type ReservationStatus, reservationTabs } from "@/features/reservations/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -22,8 +21,10 @@ import { SOURCE_CHANNEL } from "@/features/reservations/schema";
 import { CHANNELS } from "@/lib/constants";
 import { formatDate, formatNpr, todayDate } from "@/lib/format";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
+import { sendReply } from "@/lib/chat/actions/reply";
+import { createReservation, findFreeRooms, isRoomTaken } from "@/lib/reservations";
 import { db } from "@/lib/db/db";
-import { guest, notification, payment, reservation, room, roomType } from "@/lib/db/schema";
+import { notification, payment, reservation, room, roomType } from "@/lib/db/schema";
 
 const nextStatuses: Record<ReservationStatus, ReservationStatus[]> = {
   Pending: ["Confirmed", "Cancelled"],
@@ -32,33 +33,6 @@ const nextStatuses: Record<ReservationStatus, ReservationStatus[]> = {
   "Checked out": [],
   Cancelled: [],
 };
-
-async function findFreeRooms(
-  client: Pick<typeof db, "query">,
-  propertyId: string,
-  checkIn: string,
-  checkOut: string,
-) {
-  const rooms = await client.query.room.findMany({
-    where: { propertyId, status: { ne: "Out of order" } },
-    orderBy: { number: "asc" },
-  });
-  const stays = await client.query.reservation.findMany({
-    where: {
-      propertyId,
-      status: { in: activeStatuses },
-      checkIn: { lt: checkOut },
-      checkOut: { gt: checkIn },
-      OR: [
-        { status: { ne: "Pending" } },
-        { holdExpiresAt: { isNull: true } },
-        { holdExpiresAt: { gt: new Date() } },
-      ],
-    },
-  });
-  const busy = new Set(stays.map((stay) => stay.roomId));
-  return rooms.filter((item) => !busy.has(item.id));
-}
 
 type Where = NonNullable<NonNullable<Parameters<typeof db.query.reservation.findMany>[0]>["where"]>;
 
@@ -72,11 +46,11 @@ const listQuery = PageQuerySchema.extend({
 
 // Without a property it lists the bookings of every property.
 async function listReservations(
-  organizationId: string,
+  access: PropertyVariables["access"],
   propertyId: string | undefined,
   query: z.infer<typeof listQuery>,
 ) {
-  const where: Where = { property: { organizationId } };
+  const where: Where = { property: access };
   if (propertyId) where.propertyId = propertyId;
   // Filters and tab counts look at every booking, but only one page is sent.
   const all = await db.query.reservation.findMany({
@@ -112,7 +86,69 @@ async function listReservations(
 }
 
 export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan)
+  // Accountants take payments but do not change bookings, so this comes before the check below.
+  .post(
+    "/:reservationId/payment",
+    requireAccess("payments"),
+    zValidator("json", paymentSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const values = c.req.valid("json");
+      const found = await db.query.reservation.findFirst({
+        where: {
+          id: c.req.param("reservationId"),
+          property: c.get("access"),
+        },
+        with: { conversation: true, property: { with: { assistant: true } } },
+      });
+      if (!found) return notFound(c, "Reservation not found.");
+
+      const row = await db.transaction(async (tx) => {
+        // Read again under a lock, so two payments cannot both pass the balance check.
+        const [current] = await tx
+          .select()
+          .from(reservation)
+          .where(eq(reservation.id, found.id))
+          .for("update");
+        if (current.status === "Cancelled" || values.amount > current.total - current.paidAmount) {
+          return null;
+        }
+        await tx.insert(payment).values({ ...values, reservationId: current.id });
+        // "Confirm bookings by itself" on the Booking assistant page.
+        const confirm =
+          current.status === "Pending" &&
+          !!found.property.assistant?.confirmBookings &&
+          !(await isRoomTaken(tx, current));
+        const [updated] = await tx
+          .update(reservation)
+          .set({
+            paidAmount: current.paidAmount + values.amount,
+            ...(confirm && { status: "Confirmed" as const, holdExpiresAt: null }),
+          })
+          .where(eq(reservation.id, current.id))
+          .returning();
+        await tx.insert(notification).values({
+          propertyId: current.propertyId,
+          kind: "payment",
+          title: "Payment recorded",
+          description: `${formatNpr(values.amount)} by ${values.method} for ${current.id}`,
+          href: `/properties/${current.propertyId}/reservations/${current.id}`,
+        });
+        return updated;
+      });
+      if (!row) return conflict(c, "This is more than the balance due.");
+      if (found.status === "Pending" && row.status === "Confirmed" && found.conversation) {
+        await sendReply(
+          found.conversation,
+          `We received ${formatNpr(values.amount)}. Your booking ${row.id} is confirmed for ${formatDate(row.checkIn, "d MMM")} to ${formatDate(row.checkOut, "d MMM")}.`,
+        );
+      }
+      return ok(c, row, "Saved.");
+    },
+  )
+  .use(requireAccess("bookings"))
   .get(
     "/",
     zValidator("query", listQuery, (result) => {
@@ -120,7 +156,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
     }),
     async (c) => {
       const query = c.req.valid("query");
-      const { rows, total, stats } = await listReservations(c.get("organization").id, undefined, query);
+      const { rows, total, stats } = await listReservations(c.get("access"), undefined, query);
       return paginated(c, rows, query, total, stats);
     },
   )
@@ -131,7 +167,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
     }),
     async (c) => {
       const query = c.req.valid("query");
-      const { rows, total, stats } = await listReservations(c.get("organization").id, c.req.param("propertyId"), query);
+      const { rows, total, stats } = await listReservations(c.get("access"), c.req.param("propertyId"), query);
       return paginated(c, rows, query, total, stats);
     },
   )
@@ -202,7 +238,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.reservation.findFirst({
       where: {
         id: c.req.param("reservationId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
       with: {
         guest: true,
@@ -219,102 +255,9 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
     zValidator("json", reservationFormSchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
-      const values = c.req.valid("json");
-      const { checkIn, checkOut } = values;
-      const today = todayDate();
-
-      const type = await db.query.roomType.findFirst({
-        where: {
-          id: values.roomTypeId,
-          propertyId,
-          property: { organizationId: c.get("organization").id },
-        },
-        with: { ratePlans: { with: { ratePlan: true } } },
-      });
-      if (!type) return notFound(c, "Room type not found.");
-      if (checkIn < today) return conflict(c, "Check-in cannot be in the past.");
-      if (stayNights(checkIn, checkOut).length > 90) {
-        return conflict(c, "Book 90 nights or fewer.");
-      }
-      if (values.adults + values.children > type.maxGuests) {
-        return conflict(c, `${type.name} sleeps ${type.maxGuests}.`);
-      }
-
-      const link = type.ratePlans.find((item) => item.ratePlanId === values.ratePlanId);
-      if (values.ratePlanId !== NO_PLAN) {
-        if (!link || !link.ratePlan.active) return notFound(c, "Rate plan not found.");
-        const problem = planProblem(link.ratePlan, checkIn, checkOut, today);
-        if (problem) return conflict(c, `${link.ratePlan.name}: ${problem}.`);
-      }
-
-      const datePrices = await db.query.roomTypePrice.findMany({
-        where: { roomTypeId: type.id, date: { gte: checkIn, lt: checkOut } },
-      });
-      const nights = nightlyPrices({
-        checkIn,
-        checkOut,
-        basePrice: type.basePrice,
-        datePrices,
-        plan: link?.ratePlan,
-        roomExtra: link?.extraPerNight,
-        extraGuests: guestCharge(type, values.adults, values.children),
-      });
-      const { serviceCharge, vat, total } = stayTotals(nights, link?.ratePlan.taxIncluded ?? false);
-
-      const row = await db.transaction(async (tx) => {
-        // The lock makes two bookings for the same room type wait for each other.
-        await tx.select().from(roomType).where(eq(roomType.id, type.id)).for("update");
-        const free = await findFreeRooms(tx, propertyId, checkIn, checkOut);
-        const picked = free.find((item) => item.roomTypeId === type.id);
-        if (!picked) return null;
-
-        const contact = {
-          name: values.guest,
-          email: values.email,
-          nationality: values.nationality,
-        };
-        const [savedGuest] = await tx
-          .insert(guest)
-          .values({ ...contact, phone: values.phone.replace(/[\s-]/g, ""), propertyId })
-          .onConflictDoUpdate({
-            target: [guest.propertyId, guest.phone],
-            // A booking without an email keeps the one we already have.
-            set: { ...contact, email: values.email || undefined },
-          })
-          .returning();
-
-        const [inserted] = await tx
-          .insert(reservation)
-          .values({
-            propertyId,
-            guestId: savedGuest.id,
-            roomTypeId: type.id,
-            roomId: picked.id,
-            checkIn,
-            checkOut,
-            adults: values.adults,
-            children: values.children,
-            source: values.source,
-            note: values.note,
-            ratePlanName: link?.ratePlan.name,
-            nightlyPrices: nights,
-            serviceCharge,
-            vat,
-            total,
-          })
-          .returning();
-        await tx.insert(notification).values({
-          propertyId,
-          kind: "booking",
-          title: "New reservation",
-          description: `${values.guest}, ${type.name}, ${formatDate(checkIn, "d MMM")} to ${formatDate(checkOut, "d MMM")}`,
-          href: `/properties/${propertyId}/reservations/${inserted.id}`,
-        });
-        return inserted;
-      });
-      if (!row) return conflict(c, `No ${type.name} room is free for these dates.`);
+      const row = await createReservation(c.get("property").id, c.req.valid("json"));
       return created(c, row);
     },
   )
@@ -328,7 +271,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
       const found = await db.query.reservation.findFirst({
         where: {
           id: c.req.param("reservationId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
         with: { room: true },
       });
@@ -345,6 +288,8 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
       }
 
       const row = await db.transaction(async (tx) => {
+        await tx.select().from(roomType).where(eq(roomType.id, found.roomTypeId)).for("update");
+        if (status === "Confirmed" && (await isRoomTaken(tx, found))) return null;
         const [updated] = await tx
           .update(reservation)
           .set({
@@ -358,50 +303,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
         }
         return updated;
       });
-      return ok(c, row, "Saved.");
-    },
-  )
-  .post(
-    "/:reservationId/payment",
-    zValidator("json", paymentSchema, (result) => {
-      if (!result.success) throw result.error;
-    }),
-    async (c) => {
-      const values = c.req.valid("json");
-      const found = await db.query.reservation.findFirst({
-        where: {
-          id: c.req.param("reservationId"),
-          property: { organizationId: c.get("organization").id },
-        },
-      });
-      if (!found) return notFound(c, "Reservation not found.");
-
-      const row = await db.transaction(async (tx) => {
-        // Read again under a lock, so two payments cannot both pass the balance check.
-        const [current] = await tx
-          .select()
-          .from(reservation)
-          .where(eq(reservation.id, found.id))
-          .for("update");
-        if (current.status === "Cancelled" || values.amount > current.total - current.paidAmount) {
-          return null;
-        }
-        await tx.insert(payment).values({ ...values, reservationId: current.id });
-        const [updated] = await tx
-          .update(reservation)
-          .set({ paidAmount: current.paidAmount + values.amount })
-          .where(eq(reservation.id, current.id))
-          .returning();
-        await tx.insert(notification).values({
-          propertyId: current.propertyId,
-          kind: "payment",
-          title: "Payment recorded",
-          description: `${formatNpr(values.amount)} by ${values.method} for ${current.id}`,
-          href: `/properties/${current.propertyId}/reservations/${current.id}`,
-        });
-        return updated;
-      });
-      if (!row) return conflict(c, "This is more than the balance due.");
+      if (!row) return conflict(c, `The hold ran out and room ${found.room.number} is booked by someone else.`);
       return ok(c, row, "Saved.");
     },
   );

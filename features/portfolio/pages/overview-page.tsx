@@ -9,20 +9,19 @@ import { BarList, TrendChart } from "@/components/shared/charts"
 import { ExportButton } from "@/components/shared/export-button"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatsCard } from "@/components/shared/stats"
-import { formatDate, formatNpr, plural } from "@/lib/format"
-import { useWaitingChats } from "@/features/inbox/client/use-inbox"
+import { formatDate, formatNpr } from "@/lib/format"
+import { WaitingChats } from "@/features/inbox/components/waiting-chats"
+import { Can } from "@/features/member/components/can"
 
 import { usePortfolio } from "../client/use-portfolio"
 import { AlertList } from "../components/alert-list"
 import { NewBookingsList } from "../components/new-bookings-list"
 import { PropertiesTodayTable } from "../components/properties-today-table"
-import { WaitingList } from "../components/waiting-list"
 
 export function OverviewPage() {
   const { data } = usePortfolio()
-  const { data: chats } = useWaitingChats({ order: "oldest", limit: "3" })
 
-  if (!data || !chats) return <PageSkeleton variant="dashboard" />
+  if (!data) return <PageSkeleton variant="dashboard" />
 
   const { properties, alerts, newBookings, forecast, sources, today } = data
   const total = (key: "rooms" | "occupied" | "arrivals" | "departures" | "revenue") =>
@@ -40,10 +39,12 @@ export function OverviewPage() {
           file="portfolio-today"
           rows={properties.map((property) => ({ Property: property.name, Rooms: property.rooms, Occupied: property.occupied, "Revenue NPR": property.revenue }))}
         />
-        <Link href="/properties?edit=new" className={buttonVariants()}>
-          <PlusIcon />
-          Add property
-        </Link>
+        <Can part="settings">
+          <Link href="/properties?edit=new" className={buttonVariants()}>
+            <PlusIcon />
+            Add property
+          </Link>
+        </Can>
       </PageHeader>
       <StatsCard
         items={[
@@ -54,17 +55,7 @@ export function OverviewPage() {
         ]}
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <SectionCard
-          title={`${plural(chats.total, "guest")} waiting for a reply`}
-          description="Longest waiting first"
-          action={
-            <Link href="/inbox" className="text-sm font-medium text-primary hover:underline">
-              Open inbox
-            </Link>
-          }
-        >
-          <WaitingList chats={chats.items} />
-        </SectionCard>
+        <WaitingChats limit={3} />
         <SectionCard title="Needs attention">
           <AlertList alerts={alerts} />
         </SectionCard>

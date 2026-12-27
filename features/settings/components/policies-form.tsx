@@ -20,7 +20,7 @@ import {
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 
 import { useSaveSettings } from "../client/use-settings"
-import { policiesSchema, type PoliciesValues } from "../schema"
+import { cancellationRules, policiesSchema, type PoliciesValues } from "../schema"
 
 export function PoliciesForm({ propertyId, values }: { propertyId: string; values: PoliciesValues }) {
   const save = useSaveSettings(propertyId)
@@ -49,11 +49,7 @@ export function PoliciesForm({ propertyId, values }: { propertyId: string; value
             control={form.control}
             name="cancellation"
             label="Policy"
-            options={[
-              { value: "Flexible", description: "Free until 48 hours before check-in, then the first night is charged." },
-              { value: "Moderate", description: "Free until 7 days before check-in, then half the stay is charged." },
-              { value: "Strict", description: "Free until 30 days before check-in, then the full stay is charged." },
-            ]}
+            options={Object.entries(cancellationRules).map(([value, description]) => ({ value, description }))}
           />
           <SelectField control={form.control} name="noShow" icon={<UserXIcon />} placeholder="Choose a charge" label="No-show charge" options={["First night", "Full stay"]} />
         </div>

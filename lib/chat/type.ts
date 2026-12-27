@@ -6,6 +6,7 @@ export const pastMessagesSchema = messageSchema.pick({
   type: true,
   role: true,
   createdAt: true,
+  transcript: true,
   replyToId: true,
   intent: true,
 });
@@ -20,6 +21,9 @@ export const roomsInfoChatResponseSchema = z.object({
   roomTypeIds: z
     .array(z.string())
     .describe("IDs of the room types mentioned, copied from the tool result"),
+  handOver: z
+    .boolean()
+    .describe("True when the reply says the team will do something or get back to the guest"),
 });
 
 export type RoomsInfoChatResponse = z.infer<typeof roomsInfoChatResponseSchema>;

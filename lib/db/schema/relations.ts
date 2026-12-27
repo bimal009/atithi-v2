@@ -33,6 +33,34 @@ export const relations = defineRelations(schema, (r) => ({
     properties: r.many.property(),
     files: r.many.file(),
     members: r.many.member(),
+    subscriptions: r.many.subscription(),
+    credits: r.many.credit(),
+    creditUsage: r.many.creditUsage(),
+  },
+  credit: {
+    organization: r.one.organization({
+      from: r.credit.organizationId,
+      to: r.organization.id,
+      optional: false,
+    }),
+  },
+  creditUsage: {
+    organization: r.one.organization({
+      from: r.creditUsage.organizationId,
+      to: r.organization.id,
+      optional: false,
+    }),
+    property: r.one.property({
+      from: r.creditUsage.propertyId,
+      to: r.property.id,
+    }),
+  },
+  subscription: {
+    organization: r.one.organization({
+      from: r.subscription.organizationId,
+      to: r.organization.id,
+      optional: false,
+    }),
   },
   member: {
     organization: r.one.organization({
@@ -43,10 +71,6 @@ export const relations = defineRelations(schema, (r) => ({
     user: r.one.user({
       from: r.member.userId,
       to: r.user.id,
-    }),
-    property: r.one.property({
-      from: r.member.propertyId,
-      to: r.property.id,
     }),
     properties: r.many.memberProperty(),
     conversations: r.many.conversation({
@@ -97,22 +121,18 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
   },
+  knowledge: {
+    property: r.one.property({
+      from: r.knowledge.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+  },
   knowledgeChunk: {
     property: r.one.property({
       from: r.knowledgeChunk.propertyId,
       to: r.property.id,
       optional: false,
-    }),
-  },
-  aiCall: {
-    property: r.one.property({
-      from: r.aiCall.propertyId,
-      to: r.property.id,
-      optional: false,
-    }),
-    message: r.one.message({
-      from: r.aiCall.messageId,
-      to: r.message.id,
     }),
   },
   property: {
@@ -142,7 +162,6 @@ export const relations = defineRelations(schema, (r) => ({
     integrations: r.many.integration(),
     conversations: r.many.conversation(),
     knowledgeChunks: r.many.knowledgeChunk(),
-    aiCalls: r.many.aiCall(),
     members: r.many.memberProperty(),
   },
   maintenanceIssue: {
@@ -155,6 +174,13 @@ export const relations = defineRelations(schema, (r) => ({
   notification: {
     property: r.one.property({
       from: r.notification.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+  },
+  quickReply: {
+    property: r.one.property({
+      from: r.quickReply.propertyId,
       to: r.property.id,
       optional: false,
     }),
@@ -309,6 +335,10 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
     payments: r.many.payment(),
+    conversation: r.one.conversation({
+      from: r.reservation.conversationId,
+      to: r.conversation.id,
+    }),
   },
   payment: {
     reservation: r.one.reservation({

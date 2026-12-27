@@ -1,15 +1,22 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, inArray, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { notificationListSchema } from "@/features/notifications/schema";
-import { requireAuth, requireOrganization, type PropertyVariables } from "@/lib/api/middleware";
+import {
+  accessTo,
+  requireAccess,
+  requireAuth,
+  requireOrganization,
+  requirePlan,
+  type PropertyVariables,
+} from "@/lib/api/middleware";
 import { ok, paginated } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
-import { notification, property } from "@/lib/db/schema";
+import { notification } from "@/lib/db/schema";
 
 export const notificationRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("overview"))
   .get(
     "/",
     zValidator("query", notificationListSchema, (result) => {
@@ -17,7 +24,14 @@ export const notificationRoutes = new Hono<{ Variables: PropertyVariables }>()
     }),
     async (c) => {
       const { page, limit, tab } = c.req.valid("query");
-      const where = { property: { organizationId: c.get("organization").id } };
+      const where = {
+        property: c.get("access"),
+        // Message notifications quote the guest, so they need the inbox permission.
+        OR: [
+          { kind: { ne: "message" as const } },
+          { property: accessTo(c.get("member"), "inbox") },
+        ],
+      };
 
       const [rows, found] = await Promise.all([
         db.query.notification.findMany({
@@ -37,13 +51,21 @@ export const notificationRoutes = new Hono<{ Variables: PropertyVariables }>()
     },
   )
   .patch("/read", async (c) => {
-    const properties = db
-      .select({ id: property.id })
-      .from(property)
-      .where(eq(property.organizationId, c.get("organization").id));
+    const properties = await db.query.property.findMany({
+      where: c.get("access"),
+      columns: { id: true },
+    });
     await db
       .update(notification)
       .set({ readAt: new Date() })
-      .where(and(isNull(notification.readAt), inArray(notification.propertyId, properties)));
+      .where(
+        and(
+          isNull(notification.readAt),
+          inArray(
+            notification.propertyId,
+            properties.map((item) => item.id),
+          ),
+        ),
+      );
     return ok(c, null, "Saved.");
   });

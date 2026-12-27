@@ -2,7 +2,7 @@ import { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
 import { PropertyRecord } from "@/features/properties/schema";
 
-import { createMessage } from "../actions/message";
+import { sendReply } from "../actions/reply";
 import { chatWithAgent } from "../ai/agent";
 import { PastMessage } from "../type";
 import { talkToHuman } from "./talk-to-human";
@@ -26,9 +26,5 @@ export const checkAvailability = async (
     assistant,
     pastMessages,
   );
-  await createMessage(
-    { type: "text", content: response.message, replyToId: null },
-    conversation.id,
-    "bot",
-  );
+  await sendReply(conversation, response.message);
 };

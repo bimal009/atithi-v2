@@ -4,7 +4,6 @@ import { memberStatuses, teamRoles } from "@/features/member/schema";
 
 import { user } from "./auth";
 import { organization } from "./organization";
-import { property } from "./property";
 
 export const teamRole = pgEnum("team_role", teamRoles);
 export const memberStatus = pgEnum("member_status", memberStatuses);
@@ -19,11 +18,12 @@ export const member = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
-    propertyId: text("property_id").references(() => property.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     email: text("email").notNull(),
     role: teamRole("role").notNull(),
     status: memberStatus("status").notNull().default("Invited"),
+    // In the invite link. It is removed when the person joins.
+    inviteToken: text("invite_token"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -32,7 +32,7 @@ export const member = pgTable(
   },
   (table) => [
     uniqueIndex("member_organizationId_email_uidx").on(table.organizationId, table.email),
+    uniqueIndex("member_inviteToken_uidx").on(table.inviteToken),
     index("member_userId_idx").on(table.userId),
-    index("member_propertyId_idx").on(table.propertyId),
   ],
 );

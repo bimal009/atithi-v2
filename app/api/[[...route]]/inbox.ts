@@ -9,11 +9,12 @@ import {
   newConversationSchema,
 } from "@/features/inbox/schema";
 import {
+  requireAccess,
   requireAuth,
-  requireMember,
-  requireMemberProperty,
+  requireOrganization,
+  requirePlan,
   requireProperty,
-  type MemberPropertyVariables,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { created, fail, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
@@ -22,17 +23,19 @@ import {
   updateConversation,
 } from "@/lib/chat/actions/conversation";
 import { createMessage } from "@/lib/chat/actions/message";
+import { fillTemplate } from "@/lib/chat/actions/template";
 import { db } from "@/lib/db/db";
 import { message, notification } from "@/lib/db/schema";
 import { CONVERSATION_STATUS } from "@/lib/core/types";
-import { decrypt } from "@/lib/encrypt";
+import { sendToChannel } from "@/lib/integrations/send";
+import { captureError } from "@/lib/posthog";
 
 type Where = NonNullable<
   NonNullable<Parameters<typeof db.query.conversation.findMany>[0]>["where"]
 >;
 
-export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
-  .use(requireAuth, requireMember)
+export const inboxRoutes = new Hono<{ Variables: PropertyVariables }>()
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("inbox"))
   .get(
     "/waiting",
     zValidator(
@@ -47,16 +50,10 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
     ),
     async (c) => {
       const { page, limit, property: name, order } = c.req.valid("query");
-      const person = c.get("member");
       const where: Where = {
         status: "waiting",
         property:
-          person.role === "Owner"
-            ? { organizationId: person.organizationId }
-            : {
-                organizationId: person.organizationId,
-                members: { memberId: person.id },
-              },
+          c.get("access"),
       };
       const all = await db.query.conversation.findMany({
         where,
@@ -105,7 +102,6 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
       },
     ),
     requireProperty,
-    requireMemberProperty,
     async (c) => {
       const { page, limit, q, status } = c.req.valid("query");
       const propertyId = c.get("property").id;
@@ -141,17 +137,11 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
     },
   )
   .get("/conversation/:conversationId", async (c) => {
-    const person = c.get("member");
     const found = await db.query.conversation.findFirst({
       where: {
         id: c.req.param("conversationId"),
         property:
-          person.role === "Owner"
-            ? { organizationId: person.organizationId }
-            : {
-                organizationId: person.organizationId,
-                members: { memberId: person.id },
-              },
+          c.get("access"),
       },
       with: {
         property: { columns: { id: true, name: true } },
@@ -170,17 +160,11 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
     }),
     async (c) => {
       const { page, limit } = c.req.valid("query");
-      const person = c.get("member");
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
           property:
-            person.role === "Owner"
-              ? { organizationId: person.organizationId }
-              : {
-                  organizationId: person.organizationId,
-                  members: { memberId: person.id },
-                },
+            c.get("access"),
         },
       });
       if (!found) {
@@ -205,7 +189,6 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
       if (!result.success) throw result.error;
     }),
     requireProperty,
-    requireMemberProperty,
     async (c) => {
       const propertyId = c.get("property").id;
       const row = await createConversation(
@@ -230,33 +213,29 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const person = c.get("member");
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
           property:
-            person.role === "Owner"
-              ? { organizationId: person.organizationId }
-              : {
-                  organizationId: person.organizationId,
-                  members: { memberId: person.id },
-                },
+            c.get("access"),
         },
-        with: { integration: true },
       });
       if (!found) {
         return notFound(c, "Conversation not found.");
       }
-      const { text } = c.req.valid("json");
-
-      if (found.channel === "messenger" && !found.integration) {
-        return fail(
-          c,
-          400,
-          "not_connected",
-          "The Facebook Page is no longer connected.",
-        );
+      const values = c.req.valid("json");
+      const template =
+        "templateId" in values
+          ? await db.query.messageTemplate.findFirst({
+              where: { id: values.templateId, propertyId: found.propertyId },
+            })
+          : undefined;
+      if ("templateId" in values && !template) {
+        return notFound(c, "Template not found.");
       }
+      const filled = template && (await fillTemplate(found, template.text));
+      const text = "text" in values ? values.text : filled!.text;
+
       const row = await createMessage(
         { type: "text", content: text, replyToId: null },
         found.id,
@@ -264,37 +243,29 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
         "processing",
       );
       let externalMessageId: string | undefined;
-      if (found.channel === "messenger" && found.integration) {
-        let problem = "Messenger could not be reached.";
-        try {
-          const res = await fetch(
-            `https://graph.facebook.com/${process.env.GRAPH_VERSION}/${found.integration.externalAccountId}/messages`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${decrypt(found.integration.accessToken)}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                recipient: { id: found.externalContactId },
-                messaging_type: "RESPONSE",
-                message: { text },
-              }),
-            },
-          );
-          const data = await res.json();
-          if (res.ok) externalMessageId = data.message_id;
-          else problem = data.error.message;
-        } catch (error) {
-          console.error(error);
-        }
-        if (!externalMessageId) {
-          await db
-            .update(message)
-            .set({ status: "failed" })
-            .where(eq(message.id, row.id));
-          return fail(c, 400, "send_failed", problem);
-        }
+      try {
+        externalMessageId = await sendToChannel(
+          found,
+          { type: "text", content: text },
+          template && filled && { ...template, values: filled.values },
+        );
+      } catch (error) {
+        captureError(error, {
+          propertyId: found.propertyId,
+          conversationId: found.id,
+        });
+        await db
+          .update(message)
+          .set({ status: "failed" })
+          .where(eq(message.id, row.id));
+        return fail(
+          c,
+          400,
+          "send_failed",
+          error instanceof Error
+            ? error.message
+            : "The message could not be sent.",
+        );
       }
       await db
         .update(message)
@@ -319,17 +290,11 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
     },
   )
   .post("/conversation/:conversationId/read", async (c) => {
-    const person = c.get("member");
     const found = await db.query.conversation.findFirst({
       where: {
         id: c.req.param("conversationId"),
         property:
-          person.role === "Owner"
-            ? { organizationId: person.organizationId }
-            : {
-                organizationId: person.organizationId,
-                members: { memberId: person.id },
-              },
+          c.get("access"),
       },
     });
     if (!found) {
@@ -347,7 +312,10 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
       .where(
         and(
           eq(notification.propertyId, found.propertyId),
-          eq(notification.href, `/properties/${found.propertyId}/inbox?chat=${found.id}`),
+          eq(
+            notification.href,
+            `/properties/${found.propertyId}/inbox?chat=${found.id}`,
+          ),
           isNull(notification.readAt),
         ),
       );
@@ -359,17 +327,11 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const person = c.get("member");
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
           property:
-            person.role === "Owner"
-              ? { organizationId: person.organizationId }
-              : {
-                  organizationId: person.organizationId,
-                  members: { memberId: person.id },
-                },
+            c.get("access"),
         },
       });
       if (!found) {

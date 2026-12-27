@@ -14,7 +14,7 @@ export function Hero() {
           A website, a room calendar and a front desk in one place, made for hotels in Nepal.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/register" className={buttonVariants({ size: "lg" })}>
+          <Link data-ph-capture-attribute-button="start_trial_hero" href="/register" className={buttonVariants({ size: "lg" })}>
             Start free trial
           </Link>
           <a href="#pricing" className={buttonVariants({ size: "lg", variant: "outline" })}>
@@ -28,7 +28,7 @@ export function Hero() {
           alt="Hi Atithi dashboard with tonight's rooms, the next seven nights and arrivals"
           width={2000}
           height={1250}
-          priority
+          preload
           sizes="(min-width: 1280px) 1200px, 95vw"
           className="w-full rounded-3xl"
         />

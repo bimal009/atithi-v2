@@ -48,7 +48,6 @@ export function parseDbError(error: unknown): DbError {
         field,
       };
     default:
-      console.error("Unexpected error", error);
       return {
         status: 500,
         error: "server_error",

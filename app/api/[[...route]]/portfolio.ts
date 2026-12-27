@@ -2,9 +2,11 @@ import { addDays, format, parseISO, subDays, subMonths } from "date-fns";
 import { Hono } from "hono";
 
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requirePlan,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
@@ -12,8 +14,8 @@ import { todayDate } from "@/lib/format";
 
 const AHEAD_DAYS = 14;
 
-export const portfolioRoutes = new Hono<{ Variables: OrganizationVariables }>()
-  .use(requireAuth, requireOrganization)
+export const portfolioRoutes = new Hono<{ Variables: PropertyVariables }>()
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("overview"))
   .get("/", async (c) => {
     const now = new Date();
     const today = todayDate();
@@ -28,7 +30,7 @@ export const portfolioRoutes = new Hono<{ Variables: OrganizationVariables }>()
     const lastYear = days.map((date) => format(subDays(parseISO(date), 364), "yyyy-MM-dd"));
 
     const properties = await db.query.property.findMany({
-      where: { organizationId: c.get("organization").id },
+      where: c.get("access"),
       with: {
         cover: true,
         rooms: { columns: { status: true } },

@@ -9,8 +9,10 @@ import {
 } from "@/features/venues/schema";
 import { removeUnusedImage } from "@/lib/api/image";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -19,7 +21,7 @@ import { db } from "@/lib/db/db";
 import { venue, venueImage } from "@/lib/db/schema";
 
 export const venueRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("rooms"))
   .get(
     "/:propertyId",
     zValidator("query", venueListSchema, (result) => {
@@ -90,7 +92,7 @@ export const venueRoutes = new Hono<{ Variables: PropertyVariables }>()
       const before = await db.query.venue.findFirst({
         where: {
           id: c.req.param("venueId"),
-          property: { organizationId },
+          property: c.get("access"),
         },
         with: { images: { with: { file: true } } },
       });
@@ -137,7 +139,7 @@ export const venueRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.venue.findFirst({
       where: {
         id: c.req.param("venueId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
       with: {
         images: { with: { file: true } },

@@ -17,7 +17,7 @@ const PERIODS: { value: BillingPeriod; label: string; note: string }[] = [
   { value: "yearly", label: "1 year", note: "for 1 year, plus VAT" },
 ]
 
-export function PlanTable({ renderAction }: { renderAction: (plan: Plan) => React.ReactNode }) {
+export function PlanTable({ renderAction }: { renderAction: (plan: Plan, period: BillingPeriod) => React.ReactNode }) {
   const [period, setPeriod] = useState<BillingPeriod>("halfYearly")
   const { note } = PERIODS.find((option) => option.value === period)!
 
@@ -51,7 +51,7 @@ export function PlanTable({ renderAction }: { renderAction: (plan: Plan) => Reac
               {formatNpr(plan[period])}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{note}</p>
-            <div className="mt-6">{renderAction(plan)}</div>
+            <div className="mt-6">{renderAction(plan, period)}</div>
             <ul className="mt-6 flex flex-col gap-3 border-t pt-6 text-sm">
               {[
                 plan.properties === 1 ? "1 property" : `${plan.properties} properties`,

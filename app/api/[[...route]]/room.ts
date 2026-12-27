@@ -3,14 +3,16 @@ import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { createRoomSchema, roomStatuses, updateRoomSchema } from "@/features/room/schema";
+import { createRoomSchema, roomStatuses, updateCleaningSchema, updateRoomSchema } from "@/features/room/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
-import { created, notFound, ok, paginated } from "@/lib/api/response";
+import { created, notFound, ok, paginated, planLimit } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { room } from "@/lib/db/schema";
@@ -18,7 +20,29 @@ import { room } from "@/lib/db/schema";
 type Where = NonNullable<NonNullable<Parameters<typeof db.query.room.findMany>[0]>["where"]>;
 
 export const roomRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan)
+  // Housekeeping changes only this, so it comes before the check below.
+  .patch(
+    "/:roomId/cleaning",
+    requireAccess("housekeeping"),
+    zValidator("json", updateCleaningSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const found = await db.query.room.findFirst({
+        where: { id: c.req.param("roomId"), property: c.get("access") },
+        columns: { id: true },
+      });
+      if (!found) return notFound(c, "Room not found.");
+      const [row] = await db
+        .update(room)
+        .set(c.req.valid("json"))
+        .where(eq(room.id, found.id))
+        .returning();
+      return ok(c, row, "Saved.");
+    },
+  )
+  .use(requireAccess("rooms"))
   .get(
     "/:propertyId",
     zValidator(
@@ -67,7 +91,7 @@ export const roomRoutes = new Hono<{ Variables: PropertyVariables }>()
         where: {
           id: values.roomTypeId,
           propertyId,
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!type) return notFound(c, "Room type not found.");
@@ -75,6 +99,13 @@ export const roomRoutes = new Hono<{ Variables: PropertyVariables }>()
         where: { id: values.floorId, propertyId },
       });
       if (!level) return notFound(c, "Floor not found.");
+
+      const { rooms } = c.get("plan")!.limits;
+      const existing = await db.query.room.findMany({
+        where: { property: { organizationId: c.get("organization").id } },
+        columns: { id: true },
+      });
+      if (existing.length >= rooms) return planLimit(c, rooms, "rooms");
 
       const [row] = await db
         .insert(room)
@@ -93,7 +124,7 @@ export const roomRoutes = new Hono<{ Variables: PropertyVariables }>()
       const before = await db.query.room.findFirst({
         where: {
           id: c.req.param("roomId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!before) return notFound(c, "Room not found.");
@@ -123,7 +154,7 @@ export const roomRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.room.findFirst({
       where: {
         id: c.req.param("roomId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
     });
     if (!found) return notFound(c, "Room not found.");

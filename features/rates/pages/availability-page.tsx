@@ -13,6 +13,7 @@ import { Page, PageHeader } from "@/components/layout/page"
 import { SearchInput } from "@/components/shared/filters"
 import { SectionCard } from "@/components/shared/section-card"
 import { TablePagination } from "@/components/shared/table-pagination"
+import { Can } from "@/features/member/components/can"
 
 import { useRoomPrices } from "../client/use-rates"
 import { PriceForm } from "../components/price-form"
@@ -90,9 +91,11 @@ export function AvailabilityPage({ propertyId }: { propertyId: string }) {
             )}
             <TablePagination page={page} total={grid.total} noun="room types" onPageChange={setPage} />
           </Card>
-          <SectionCard title="Set prices">
-            <PriceForm roomTypes={grid.items} today={today} />
-          </SectionCard>
+          <Can part="prices">
+            <SectionCard title="Set prices">
+              <PriceForm roomTypes={grid.items} today={today} />
+            </SectionCard>
+          </Can>
         </div>
       )}
     </Page>

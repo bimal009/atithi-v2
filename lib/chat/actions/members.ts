@@ -2,9 +2,21 @@ import { eq } from "drizzle-orm";
 
 import { AssistantRecord } from "@/features/assistant/schema";
 import { ConversationRecord } from "@/features/conversation/schema";
+import { PERMISSIONS } from "@/features/member/permissions";
 import { PropertyRecord } from "@/features/properties/schema";
 import { db } from "@/lib/db/db";
 import { conversation as conversationTable } from "@/lib/db/schema/conversation";
+
+export const inboxMembers = ({
+  id,
+  organizationId,
+}: Pick<PropertyRecord, "id" | "organizationId">) => ({
+  organizationId,
+  OR: [
+    { role: { ne: "Member" as const } },
+    { properties: { propertyId: id, role: { in: PERMISSIONS.inbox.view } } },
+  ],
+});
 
 export const assignMember = async (
   property: PropertyRecord,
@@ -16,9 +28,8 @@ export const assignMember = async (
     const member = await db.query.member.findFirst({
       where: {
         id,
-        organizationId: property.organizationId,
         status: "Active",
-        OR: [{ role: "Owner" }, { properties: { propertyId: property.id } }],
+        ...inboxMembers(property),
       },
       columns: { id: true },
     });
@@ -40,9 +51,8 @@ export const assignMember = async (
     if (!assigneeId) {
       const members = await db.query.member.findMany({
         where: {
-          organizationId: property.organizationId,
           status: "Active",
-          OR: [{ role: "Owner" }, { properties: { propertyId: property.id } }],
+          ...inboxMembers(property),
         },
         columns: { id: true },
         extras: {

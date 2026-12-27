@@ -89,6 +89,8 @@ export const message = pgTable(
     role: messageRole("role").notNull(),
     type: messageType("type").notNull().default("text"),
     content: text("content").notNull(),
+    // What a photo shows or a voice message says, so the assistant can read it.
+    transcript: text("transcript"),
     status: messageStatus("status").notNull().default("pending"),
     isRead: boolean("is_read").notNull().default(false),
     replyToId: uuid("reply_to_id").references((): AnyPgColumn => message.id, {

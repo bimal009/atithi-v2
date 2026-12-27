@@ -1,13 +1,22 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { createMember, deleteMember, getMembers, updateMember } from "../api/member";
+import { acceptInvite, createMember, deleteMember, getInvite, getMe, getMembers, updateMember } from "../api/member";
 import type { UpdateMember } from "../schema";
 
-export function useMembers() {
-  return useQuery({
-    queryKey: ["members", {}],
-    queryFn: () => getMembers(),
-    select: (data) => data.items,
+// Who is signed in, and what they may do.
+export function useMe() {
+  return useQuery({ queryKey: ["me"], queryFn: getMe });
+}
+
+export function useInvite(token: string) {
+  return useQuery({ queryKey: ["invite", token], queryFn: () => getInvite(token), throwOnError: false, retry: false });
+}
+
+export function useAcceptInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: acceptInvite,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me"] }),
   });
 }
 

@@ -9,6 +9,7 @@ import {
   type Message,
   type NewConversationValues,
   type QuickReplyFormValues,
+  type ReplyValues,
   type TemplateFormValues,
 } from "../schema";
 
@@ -109,6 +110,7 @@ export async function getMessages(conversationId: string, page: number) {
     status: item.status,
     type: item.type,
     text: item.content,
+    transcript: item.transcript,
     time: clock(item.createdAt),
   }));
   return { items, hasNext: body.meta.hasNext };
@@ -134,10 +136,10 @@ export async function markRead(conversationId: string) {
   return body.data
 }
 
-export async function sendMessage(conversationId: string, text: string) {
+export async function sendMessage(conversationId: string, values: ReplyValues) {
   const res = await api.inbox.conversation[":conversationId"].message.$post({
     param: { conversationId },
-    json: { text },
+    json: values,
   });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
@@ -200,6 +202,27 @@ export async function createTemplate(propertyId: string, values: TemplateFormVal
 
 export async function updateTemplate(templateId: string, values: TemplateFormValues) {
   const res = await api.reply.template[":templateId"].$patch({ param: { templateId }, json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function submitTemplate(templateId: string) {
+  const res = await api.reply.template[":templateId"].submit.$post({ param: { templateId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function deleteTemplate(templateId: string) {
+  const res = await api.reply.template[":templateId"].$delete({ param: { templateId } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function deleteQuickReply(quickReplyId: string) {
+  const res = await api.reply.quick[":quickReplyId"].$delete({ param: { quickReplyId } });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
   return body.data;

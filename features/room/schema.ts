@@ -63,3 +63,6 @@ export const updateRoomSchema = roomSchema
   .partial();
 
 export type UpdateRoom = z.infer<typeof updateRoomSchema>;
+
+export const updateCleaningSchema = roomSchema.pick({ cleaningStatus: true });
+export type UpdateCleaning = z.infer<typeof updateCleaningSchema>;

@@ -3,12 +3,12 @@ import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 
 import {
+  requireAccess,
   requireAuth,
-  requireMember,
-  requireMemberProperty,
+  requireOrganization,
+  requirePlan,
   requireProperty,
-  requireRole,
-  type MemberPropertyVariables,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { fail, forbidden, notFound, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
@@ -26,10 +26,10 @@ const cookie = {
 };
 
 export const facebookRoutes = new Hono<{
-  Variables: MemberPropertyVariables;
+  Variables: PropertyVariables;
 }>()
-  .use(requireAuth, requireMember, requireRole("Owner", "Admin"))
-  .get("/:propertyId/connect", requireProperty, requireMemberProperty, async (c) => {
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("integrations"))
+  .get("/:propertyId/connect", requireProperty, async (c) => {
     const found = c.get("property");
     const current = await db.query.integration.findFirst({
       where: { propertyId: found.id, provider: "messenger" },
@@ -75,16 +75,8 @@ export const facebookRoutes = new Hono<{
       );
     if (!code) return back("The connection was cancelled.");
 
-    const person = c.get("member");
     const found = await db.query.property.findFirst({
-      where:
-        person.role === "Owner"
-          ? { id: savedPropertyId, organizationId: person.organizationId }
-          : {
-              id: savedPropertyId,
-              organizationId: person.organizationId,
-              members: { memberId: person.id },
-            },
+      where: { AND: [{ id: savedPropertyId }, c.get("access")] },
     });
     if (!found) {
       return forbidden(c, "Only an owner or admin can connect Facebook.");
@@ -159,18 +151,12 @@ export const facebookRoutes = new Hono<{
     return back();
   })
   .post("/:integrationId/subscribe", async (c) => {
-    const person = c.get("member");
     const found = await db.query.integration.findFirst({
       where: {
         id: c.req.param("integrationId"),
         provider: "messenger",
         property:
-          person.role === "Owner"
-            ? { organizationId: person.organizationId }
-            : {
-                organizationId: person.organizationId,
-                members: { memberId: person.id },
-              },
+          c.get("access"),
       },
     });
     if (!found) {

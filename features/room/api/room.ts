@@ -2,7 +2,7 @@ import type { InferResponseType } from "hono/client";
 
 import { api } from "@/lib/api/client";
 
-import type { CreateRoom, UpdateRoom } from "../schema";
+import type { CreateRoom, UpdateCleaning, UpdateRoom } from "../schema";
 
 export type Room = Extract<
   InferResponseType<(typeof api.room)[":propertyId"]["$get"]>,
@@ -28,6 +28,13 @@ export async function updateRoom(roomId: string, values: UpdateRoom) {
     param: { roomId },
     json: values,
   });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function updateCleaning(roomId: string, values: UpdateCleaning) {
+  const res = await api.room[":roomId"].cleaning.$patch({ param: { roomId }, json: values });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
   return body.data;

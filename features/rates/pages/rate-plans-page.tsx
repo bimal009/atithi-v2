@@ -30,6 +30,7 @@ import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { formatNumber } from "@/lib/format"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { Can } from "@/features/member/components/can"
 
 import { useDeleteRatePlan, useRatePlanPage } from "../client/use-rates"
 import { mealPlanLabels, RatePlanFormDialog } from "../components/rate-plan-form-dialog"
@@ -49,10 +50,12 @@ export function RatePlansPage({ propertyId }: { propertyId: string }) {
         title="Rate plans"
         description="The deals you sell your rooms on: meals, price and booking rules."
       >
-        <Button onClick={() => setEdit("new")}>
-          <PlusIcon />
-          Add rate plan
-        </Button>
+        <Can part="prices">
+          <Button onClick={() => setEdit("new")}>
+            <PlusIcon />
+            Add rate plan
+          </Button>
+        </Can>
       </PageHeader>
 
       {!plans || !roomTypes ? (
@@ -66,10 +69,12 @@ export function RatePlansPage({ propertyId }: { propertyId: string }) {
             <EmptyTitle>Add your first rate plan</EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button onClick={() => setEdit("new")}>
-              <PlusIcon />
-              Add rate plan
-            </Button>
+            <Can part="prices">
+              <Button onClick={() => setEdit("new")}>
+                <PlusIcon />
+                Add rate plan
+              </Button>
+            </Can>
           </EmptyContent>
         </Empty>
       ) : (
@@ -112,29 +117,33 @@ export function RatePlansPage({ propertyId }: { propertyId: string }) {
                       <StatusBadge status={plan.active ? "Active" : "Paused"} />
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
-                      <Button variant="ghost" size="sm" aria-label={`Edit ${plan.name}`} onClick={() => setEdit(plan.id)}>
-                        <PencilIcon />
-                        Edit
-                      </Button>
-                      <ConfirmDialog
-                        variant="destructive"
-                        size="sm"
-                        aria-label={`Delete ${plan.name}`}
-                        disabled={deletePlan.isPending}
-                        title={`Delete ${plan.name}?`}
-                        description="The rate plan is removed. You cannot undo this."
-                        confirm="Delete plan"
-                        onConfirm={() =>
-                          toast.promise(deletePlan.mutateAsync(plan.id), {
-                            loading: { title: "Deleting" },
-                            success: { title: `${plan.name} deleted`, type: "success" },
-                            error: (error: Error) => ({ title: error.message, type: "error" }),
-                          })
-                        }
-                      >
-                        <Trash2Icon />
-                        Delete
-                      </ConfirmDialog>
+                      <Can part="prices">
+                        <Button variant="ghost" size="sm" aria-label={`Edit ${plan.name}`} onClick={() => setEdit(plan.id)}>
+                          <PencilIcon />
+                          Edit
+                        </Button>
+                      </Can>
+                      <Can part="prices">
+                        <ConfirmDialog
+                          variant="destructive"
+                          size="sm"
+                          aria-label={`Delete ${plan.name}`}
+                          disabled={deletePlan.isPending}
+                          title={`Delete ${plan.name}?`}
+                          description="The rate plan is removed. You cannot undo this."
+                          confirm="Delete plan"
+                          onConfirm={() =>
+                            toast.promise(deletePlan.mutateAsync(plan.id), {
+                              loading: { title: "Deleting" },
+                              success: { title: `${plan.name} deleted`, type: "success" },
+                              error: (error: Error) => ({ title: error.message, type: "error" }),
+                            })
+                          }
+                        >
+                          <Trash2Icon />
+                          Delete
+                        </ConfirmDialog>
+                      </Can>
                     </TableCell>
                   </TableRow>
                 ))}

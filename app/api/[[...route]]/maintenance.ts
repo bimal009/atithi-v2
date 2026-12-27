@@ -4,8 +4,10 @@ import { Hono } from "hono";
 
 import { issueFormSchema, issueListSchema, updateIssueSchema } from "@/features/maintenance/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -14,7 +16,7 @@ import { db } from "@/lib/db/db";
 import { maintenanceIssue, notification } from "@/lib/db/schema";
 
 export const maintenanceRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("housekeeping"))
   .get(
     "/property/:propertyId",
     zValidator("query", issueListSchema, (result) => {
@@ -79,7 +81,7 @@ export const maintenanceRoutes = new Hono<{ Variables: PropertyVariables }>()
       const found = await db.query.maintenanceIssue.findFirst({
         where: {
           id: c.req.param("issueId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
         columns: { id: true },
       });

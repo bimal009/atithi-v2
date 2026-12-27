@@ -1,18 +1,26 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 
-import { metaWebhookSchema } from "@/features/integrations/schema";
-import type { MessageType } from "@/lib/core/types";
+import {
+  gmailNoticeSchema,
+  gmailWebhookSchema,
+  metaWebhookSchema,
+} from "@/features/integrations/schema";
+import { receiveMessage } from "@/lib/chat/receive";
+import { TEMPLATE_STATUS, type MessageType } from "@/lib/core/types";
 import { db } from "@/lib/db/db";
+import { conversation, message, messageTemplate } from "@/lib/db/schema";
+import { googleAuth } from "@/lib/integrations/gmail";
+import { syncInbox } from "@/lib/integrations/gmail-sync";
 import { decrypt } from "@/lib/encrypt";
-import { conversation, message, notification } from "@/lib/db/schema";
+import { saveMedia } from "@/lib/media";
+import { captureError } from "@/lib/posthog";
 
 // Public: Meta calls these. The signature proves a message really came from Meta.
-function signedByMeta(body: string, header: string | undefined) {
+function signedByMeta(body: string, header = "") {
   const expected = `sha256=${createHmac("sha256", process.env.META_APP_SECRET!).update(body).digest("hex")}`;
   return (
-    !!header &&
     header.length === expected.length &&
     timingSafeEqual(Buffer.from(header), Buffer.from(expected))
   );
@@ -24,12 +32,15 @@ const attachmentTypes: Record<string, MessageType> = {
   audio: "voice",
   video: "video",
   file: "file",
+  document: "file",
   fallback: "link",
 };
 
-export const metaWebhookRoutes = new Hono()
+const graph = `https://graph.facebook.com/${process.env.GRAPH_VERSION}`;
+
+export const webhookRoutes = new Hono()
   // Meta calls this once, when the webhook address is saved in the app settings.
-  .get("/", (c) => {
+  .get("/meta", (c) => {
     const token = process.env.META_VERIFY_TOKEN;
     if (
       token &&
@@ -40,57 +51,122 @@ export const metaWebhookRoutes = new Hono()
     }
     return c.text("Forbidden", 403);
   })
-  .post("/", async (c) => {
+  // Messenger, Instagram and WhatsApp all use this one address.
+  .post("/meta", async (c) => {
     const body = await c.req.text();
     if (!signedByMeta(body, c.req.header("x-hub-signature-256"))) {
       return c.text("Forbidden", 403);
     }
     const payload = metaWebhookSchema.parse(JSON.parse(body));
-    if (payload.object !== "page") return c.text("OK");
 
+    if (payload.object === "whatsapp_business_account") {
+      for (const { field, value } of payload.entry.flatMap(
+        (entry) => entry.changes ?? [],
+      )) {
+        if (
+          field === "message_template_status_update" &&
+          value.message_template_id
+        ) {
+          const status = TEMPLATE_STATUS.safeParse(
+            value.event === "REINSTATED" ? "APPROVED" : value.event,
+          );
+          if (status.success) {
+            await db
+              .update(messageTemplate)
+              .set({
+                whatsappStatus: status.data,
+                whatsappReason:
+                  value.reason && value.reason !== "NONE" ? value.reason : null,
+              })
+              .where(eq(messageTemplate.whatsappId, value.message_template_id));
+          }
+          continue;
+        }
+        if (field !== "messages" || !value.metadata) continue;
+        const source = await db.query.integration.findFirst({
+          where: {
+            provider: "whatsapp",
+            externalAccountId: value.metadata.phone_number_id,
+          },
+        });
+        if (!source) continue;
+
+        // WhatsApp accepts a message first and says later that it could not be delivered.
+        const failed =
+          value.statuses
+            ?.filter((item) => item.status === "failed")
+            .map((item) => item.id) ?? [];
+        if (failed.length) {
+          await db
+            .update(message)
+            .set({ status: "failed" })
+            .where(
+              and(
+                inArray(message.externalMessageId, failed),
+                inArray(
+                  message.conversationId,
+                  db
+                    .select({ id: conversation.id })
+                    .from(conversation)
+                    .where(eq(conversation.integrationId, source.id)),
+                ),
+              ),
+            );
+        }
+
+        for (const item of value.messages ?? []) {
+          const media = item.image ?? item.audio ?? item.video ?? item.document;
+          const type = media ? (attachmentTypes[item.type] ?? "file") : "text";
+          let content = item.text?.body ?? media?.caption ?? `[${item.type}]`;
+          if (media) {
+            try {
+              // WhatsApp sends an id. The link behind it opens only with the token, for 5 minutes.
+              const headers = {
+                Authorization: `Bearer ${decrypt(source.accessToken)}`,
+              };
+              const res = await fetch(`${graph}/${media.id}`, { headers });
+              const { url } = (await res.json()) as { url: string };
+              content = await saveMedia(url, source.propertyId, headers);
+            } catch (error) {
+              captureError(error, { propertyId: source.propertyId });
+            }
+          }
+          await receiveMessage(source, {
+            contactId: item.from,
+            contactName: value.contacts?.find(
+              (contact) => contact.wa_id === item.from,
+            )?.profile?.name,
+            externalMessageId: item.id,
+            replyToExternalId: item.context?.id,
+            type,
+            content,
+          });
+          if (media?.caption && content !== media.caption) {
+            await receiveMessage(source, {
+              contactId: item.from,
+              externalMessageId: `${item.id}:caption`,
+              type: "text",
+              content: media.caption,
+            });
+          }
+        }
+      }
+      return c.text("OK");
+    }
+
+    if (payload.object !== "page" && payload.object !== "instagram")
+      return c.text("OK");
     for (const entry of payload.entry) {
-      const page = await db.query.integration.findFirst({
-        where: { provider: "messenger", externalAccountId: entry.id },
+      const source = await db.query.integration.findFirst({
+        where: {
+          provider: payload.object === "page" ? "messenger" : "instagram",
+          externalAccountId: entry.id,
+        },
       });
-      if (!page) continue;
+      if (!source) continue;
 
       for (const event of entry.messaging ?? []) {
         if (!event.message || event.message.is_echo) continue;
-
-        const [thread] = await db
-          .insert(conversation)
-          .values({
-            propertyId: page.propertyId,
-            channel: "messenger",
-            integrationId: page.id,
-            externalContactId: event.sender.id,
-          })
-          .onConflictDoUpdate({
-            target: [
-              conversation.propertyId,
-              conversation.channel,
-              conversation.externalContactId,
-            ],
-            set: { integrationId: page.id },
-          })
-          .returning({ id: conversation.id, contactName: conversation.contactName });
-
-        if (!thread.contactName) {
-          // Meta shares names only with apps allowed to read them.
-          const profile = await fetch(
-            `https://graph.facebook.com/${process.env.GRAPH_VERSION}/${event.sender.id}?fields=first_name,last_name`,
-            {
-              headers: { Authorization: `Bearer ${decrypt(page.accessToken)}` },
-              signal: AbortSignal.timeout(3000),
-            },
-          )
-            .then((res) => (res.ok ? res.json() : null))
-            .catch(() => null);
-          const contactName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
-          if (contactName) {
-            await db.update(conversation).set({ contactName }).where(eq(conversation.id, thread.id));
-          }
-        }
 
         const { mid, text, attachments, reply_to } = event.message;
         // One row for each Meta message, so only its first attachment is kept.
@@ -100,48 +176,54 @@ export const metaWebhookRoutes = new Hono()
         else if (text && /^https?:\/\/\S+$/.test(text)) type = "link";
         const url = attachment?.payload?.url ?? attachment?.url;
         // A shared link comes with the words around it, which are worth keeping.
-        const content = type === "text" || type === "link" ? (text ?? url) : (url ?? text);
-
-        const original = reply_to?.mid
-          ? await db.query.message.findFirst({
-              where: { conversationId: thread.id, externalMessageId: reply_to.mid },
-            })
-          : undefined;
-
-        const [saved] = await db
-          .insert(message)
-          .values({
-            conversationId: thread.id,
-            role: "guest",
-            type,
-            content: content ?? "[attachment]",
-            replyToId: original?.id,
-            externalMessageId: mid,
-          })
-          .onConflictDoNothing()
-          .returning({ id: message.id });
-        // A message Meta sends again must not reopen an answered chat.
-        if (saved) {
-          const [chat] = await db
-            .update(conversation)
-            .set({ status: "waiting", lastMessageAt: new Date() })
-            .where(eq(conversation.id, thread.id))
-            .returning({ contactName: conversation.contactName });
-
-          // One unread notification for each chat, so a burst of messages does not fill the list.
-          const href = `/properties/${page.propertyId}/inbox?chat=${thread.id}`;
-          await db
-            .delete(notification)
-            .where(and(eq(notification.propertyId, page.propertyId), eq(notification.href, href), isNull(notification.readAt)));
-          await db.insert(notification).values({
-            propertyId: page.propertyId,
-            kind: "message",
-            title: `Message from ${chat.contactName ?? "a guest"}`,
-            description: type === "text" || type === "link" ? (content ?? "") : "Sent an attachment",
-            href,
+        let content =
+          type === "text" || type === "link" ? (text ?? url) : (url ?? text);
+        if (url && content === url && type !== "link") {
+          content = await saveMedia(url, source.propertyId).catch((error) => {
+            captureError(error, { propertyId: source.propertyId });
+            return url;
           });
         }
+
+        await receiveMessage(source, {
+          contactId: event.sender.id,
+          externalMessageId: mid,
+          replyToExternalId: reply_to?.mid,
+          type,
+          content: content ?? "[attachment]",
+        });
       }
     }
+    return c.text("OK");
+  })
+  // Google Pub/Sub calls this when a connected mailbox changes. It proves who it is with a signed token.
+  .post("/gmail", async (c) => {
+    const token = c.req.header("authorization")?.replace(/^Bearer /, "") ?? "";
+    const claims = await googleAuth()
+      .verifyIdToken({
+        idToken: token,
+        audience: process.env.GMAIL_WEBHOOK_AUDIENCE!,
+      })
+      .then((ticket) => ticket.getPayload())
+      .catch(() => null);
+    if (
+      !claims?.email_verified ||
+      claims.email !== process.env.GMAIL_WEBHOOK_ACCOUNT
+    ) {
+      return c.text("Forbidden", 403);
+    }
+
+    const { message: notice } = gmailWebhookSchema.parse(await c.req.json());
+    const { emailAddress, historyId } = gmailNoticeSchema.parse(
+      JSON.parse(Buffer.from(notice.data, "base64").toString("utf8")),
+    );
+    const source = await db.query.integration.findFirst({
+      where: {
+        provider: "gmail",
+        externalAccountId: emailAddress.toLowerCase(),
+        status: "active",
+      },
+    });
+    if (source) await syncInbox(source, historyId);
     return c.text("OK");
   });

@@ -46,21 +46,11 @@ export const intentResultSchema = z.object({
 });
 
 export type IntentResult = z.infer<typeof intentResultSchema>;
-export const AI_CALL_KIND = z.enum(["classify", "embed", "chat"]);
-export type AiCallKind = z.infer<typeof AI_CALL_KIND>;
-
-export const AI_CALL_STATUS = z.enum([
-  "ok",
-  "http_error",
-  "parse_error",
-  "timeout",
-]);
-export type AiCallStatus = z.infer<typeof AI_CALL_STATUS>;
-
 export const INTEGRATION_PROVIDER = z.enum([
   "whatsapp",
   "messenger",
   "instagram",
+  "gmail",
 ]);
 export type IntegrationProvider = z.infer<typeof INTEGRATION_PROVIDER>;
 
@@ -77,6 +67,7 @@ export const CONVERSATION_CHANNEL = z.enum([
   "whatsapp",
   "messenger",
   "instagram",
+  "gmail",
 ]);
 export type ConversationChannel = z.infer<typeof CONVERSATION_CHANNEL>;
 
@@ -107,3 +98,16 @@ export type MessageStatus = z.infer<typeof MESSAGE_STATUS>;
 
 export const CONVERSATION_STATUS = z.enum(["waiting", "open", "closed"]);
 export type ConversationStatus = z.infer<typeof CONVERSATION_STATUS>;
+
+export const TEMPLATE_CATEGORY = z.enum(["utility", "marketing"]);
+export type TemplateCategory = z.infer<typeof TEMPLATE_CATEGORY>;
+
+// WhatsApp's own review of a template.
+export const TEMPLATE_STATUS = z.enum([
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "PAUSED",
+  "DISABLED",
+]);
+export type TemplateStatus = z.infer<typeof TEMPLATE_STATUS>;

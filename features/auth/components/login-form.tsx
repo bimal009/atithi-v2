@@ -12,7 +12,7 @@ import { CheckboxField, InputField } from "@/components/shared/form-fields";
 import { useLogin } from "../client/use-auth";
 import { loginSchema, type LoginValues } from "../schema";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const login = useLogin();
   const form = useForm<LoginValues>({
@@ -22,7 +22,7 @@ export function LoginForm() {
 
   const onSubmit = form.handleSubmit((values) =>
     login.mutate(values, {
-      onSuccess: () => router.push("/overview"),
+      onSuccess: () => router.push(next),
     }),
   );
 

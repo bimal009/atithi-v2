@@ -16,11 +16,14 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TwoLine } from "@/components/shared/two-line"
+import { useMe } from "@/features/member/client/use-member"
+import { isOrganizationWide } from "@/features/member/permissions"
 
 import { useProperties } from "../client/use-properties"
 
 export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
   const { data: properties = [], isPending } = useProperties()
+  const { data: me } = useMe()
   const current = properties.find((property) => property.id === propertyId)
 
   return (
@@ -94,11 +97,15 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/properties?edit=new" />}>
-          <PlusIcon />
-          Add property
-        </DropdownMenuItem>
+        {me && isOrganizationWide(me.role) && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href="/properties?edit=new" />}>
+              <PlusIcon />
+              Add property
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

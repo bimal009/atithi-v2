@@ -13,21 +13,22 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { InputField, SelectField, SwitchField, TextareaField } from "@/components/shared/form-fields"
+import { HOLD_HOURS } from "@/lib/constants"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
-import { useMembers } from "@/features/member/client/use-member"
+import { useMemberPage } from "@/features/member/client/use-member"
+import { can } from "@/features/member/permissions"
 
 import { useSaveAssistant } from "../client/use-assistant"
 import { assistantLanguages, countWords, createAssistantSchema, MAX_INSTRUCTION_WORDS, welcomeMessage, type CreateAssistant } from "../schema"
 
 export function AssistantForm({ propertyId, assistant }: { propertyId: string; assistant: CreateAssistant }) {
   const save = useSaveAssistant(propertyId)
-  const { data: members = [] } = useMembers()
-  // Invited people are listed too, because nobody can accept an invite yet.
+  const { data: members } = useMemberPage({ propertyId, limit: "100" })
   const memberNames = Object.fromEntries(
-    members
-      .filter((member) => member.role === "Owner" || member.propertyIds.includes(propertyId))
-      .map((member) => [member.id, member.name])
+    members?.items
+      .filter((member) => can(member, propertyId, "inbox"))
+      .map((member) => [member.id, member.name]) ?? []
   )
   const form = useForm<CreateAssistant>({
     resolver: zodResolver(createAssistantSchema),
@@ -63,7 +64,7 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
         <FormSection title="What it may do">
           <SwitchField control={form.control} name="answerQuestions" label="Answer questions about the property" description="Uses your room details, policies and quick replies." />
           <SwitchField control={form.control} name="checkRooms" label="Check free rooms and prices" />
-          <SwitchField control={form.control} name="holdRooms" label="Hold a room for the guest" description="For 2 hours, then released." />
+          <SwitchField control={form.control} name="holdRooms" label="Hold a room for the guest" description={`For ${HOLD_HOURS} hours, then released. Off means your team makes every booking.`} />
           <SwitchField control={form.control} name="confirmBookings" label="Confirm bookings by itself" description="Only after you record the deposit." />
           <SwitchField control={form.control} name="offerDiscounts" label="Offer discounts" />
         </FormSection>

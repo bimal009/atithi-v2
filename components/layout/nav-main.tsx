@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { useParams, usePathname } from "next/navigation"
 import { ChevronDownIcon } from "lucide-react"
 
 import {
@@ -20,10 +20,18 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 
-import type { NavGroup, NavItem } from "./nav"
+import { useMe } from "@/features/member/client/use-member"
+
+import { canOpen, type NavGroup, type NavItem } from "./nav"
 
 export function NavMain({ groups }: { groups: NavGroup[] }) {
-  return groups.map((group, index) => <Group key={group.label ?? index} group={group} />)
+  const { propertyId } = useParams<{ propertyId?: string }>()
+  const { data: me } = useMe()
+
+  return groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => !me || canOpen(item, me, propertyId)) }))
+    .filter((group) => group.items.length > 0)
+    .map((group, index) => <Group key={group.label ?? index} group={group} />)
 }
 
 function Group({ group }: { group: NavGroup }) {

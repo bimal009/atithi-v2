@@ -53,7 +53,7 @@ export const unauthorized = (c: Context, message = "Sign in first.") =>
   fail(c, 401, "unauthorized", message);
 
 export const subscriptionRequired = (c: Context) =>
-  fail(c, 402, "subscription_required", "Subscribe to continue.");
+  fail(c, 402, "subscription_required", "Your plan has ended.");
 
 export const noBusiness = (c: Context) =>
   fail(c, 400, "no_business", "Choose a business first.");
@@ -66,3 +66,10 @@ export const forbidden = (c: Context, message = "You can't do that.") =>
 
 export const conflict = (c: Context, message: string, error = "conflict") =>
   fail(c, 409, error, message);
+
+export const planLimit = (c: Context, limit: number, what: string) =>
+  conflict(
+    c,
+    `Your plan allows ${limit} ${what}. Upgrade it in Billing to add more.`,
+    "plan_limit",
+  );

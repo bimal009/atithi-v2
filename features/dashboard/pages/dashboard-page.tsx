@@ -8,7 +8,6 @@ import {
   DoorOpenIcon,
   LogInIcon,
   LogOutIcon,
-  MessageCircleIcon,
   PlusIcon,
   TagIcon,
   UsersIcon,
@@ -19,10 +18,10 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatsCard } from "@/components/shared/stats"
 import { formatDate, formatNpr, plural, todayDate } from "@/lib/format"
-import { useWaitingChats } from "@/features/inbox/client/use-inbox"
+import { WaitingChats } from "@/features/inbox/components/waiting-chats"
 import { useProperty } from "@/features/properties/client/use-properties"
-import { WaitingList } from "@/features/portfolio/components/waiting-list"
 import { RoomMap } from "@/features/room/components/room-map"
+import { Can } from "@/features/member/components/can"
 
 import { useDashboard } from "../client/use-dashboard"
 import { OccupancyCard } from "../components/occupancy-card"
@@ -33,7 +32,6 @@ export function DashboardPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const { data: property } = useProperty(propertyId)
   const { data } = useDashboard(propertyId)
-  const { data: chats } = useWaitingChats({ property: property?.name, order: "oldest", limit: "5" })
 
   if (property === null) notFound()
   if (!property || !data) return <PageSkeleton variant="dashboard" />
@@ -57,10 +55,12 @@ export function DashboardPage({ propertyId }: { propertyId: string }) {
   return (
     <Page>
       <PageHeader title={property.name} description={formatDate(today, "EEEE d MMMM yyyy")}>
-        <Link href={`${base}/reservations/new`} className={buttonVariants()}>
-          <PlusIcon />
-          New reservation
-        </Link>
+        <Can part="bookings">
+          <Link href={`${base}/reservations/new`} className={buttonVariants()}>
+            <PlusIcon />
+            New reservation
+          </Link>
+        </Can>
       </PageHeader>
       <StatsCard
         items={[
@@ -85,17 +85,7 @@ export function DashboardPage({ propertyId }: { propertyId: string }) {
       />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <OccupancyCard nights={data.nights} />
-        <SectionCard
-          icon={MessageCircleIcon}
-          title="Waiting for a reply"
-          action={
-            <Link href={`${base}/inbox`} className="text-sm font-medium text-primary hover:underline">
-              Open inbox
-            </Link>
-          }
-        >
-          <WaitingList chats={chats?.items ?? []} />
-        </SectionCard>
+        <WaitingChats property={property} limit={5} />
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <TodayTable reservations={data.today} base={base} />

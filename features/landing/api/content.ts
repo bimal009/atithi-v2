@@ -66,6 +66,6 @@ export const QUESTIONS = [
   },
   {
     question: "What happens after the 14 day trial?",
-    answer: "Choose a plan to keep your website live. You do not enter any payment details to start the trial.",
+    answer: "Choose a plan to keep working. Without one your account is locked until you pay, but nothing is deleted. You do not enter any payment details to start the trial.",
   },
 ]

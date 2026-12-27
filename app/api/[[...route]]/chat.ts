@@ -4,9 +4,11 @@ import { Hono } from "hono";
 
 import { sendChatSchema } from "@/features/message/schema";
 import {
-  MemberVariables,
+  PropertyVariables,
+  requireAccess,
   requireAuth,
-  requireMember,
+  requireOrganization,
+  requirePlan,
 } from "@/lib/api/middleware";
 import { created, notFound, paginated } from "@/lib/api/response";
 import { chat } from "@/lib/chat/chat";
@@ -15,9 +17,9 @@ import { message as messageTable } from "@/lib/db/schema";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 
 export const chatRoutes = new Hono<{
-  Variables: MemberVariables;
+  Variables: PropertyVariables;
 }>()
-  .use(requireAuth, requireMember)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("inbox"))
   .get(
     "/:conversationId",
     zValidator("query", PageQuerySchema, (result) => {
@@ -25,17 +27,11 @@ export const chatRoutes = new Hono<{
     }),
     async (c) => {
       const { page, limit } = c.req.valid("query");
-      const person = c.get("member");
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
           property:
-            person.role === "Owner"
-              ? { organizationId: person.organizationId }
-              : {
-                  organizationId: person.organizationId,
-                  members: { memberId: person.id },
-                },
+            c.get("access"),
         },
       });
       if (!found) {
@@ -60,19 +56,13 @@ export const chatRoutes = new Hono<{
       if (!result.success) throw result.error;
     }),
     async (c) => {
-      const person = c.get("member");
       const { conversationId, message, role, replyToId, type } =
         c.req.valid("json");
       const found = await db.query.conversation.findFirst({
         where: {
           id: conversationId,
           property:
-            person.role === "Owner"
-              ? { organizationId: person.organizationId }
-              : {
-                  organizationId: person.organizationId,
-                  members: { memberId: person.id },
-                },
+            c.get("access"),
         },
         with: { property: { with: { assistant: true } } },
       });

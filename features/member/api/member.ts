@@ -39,3 +39,24 @@ export async function deleteMember(memberId: string) {
   if (!body.success) throw new Error(body.message);
   return body.data;
 }
+
+export async function getMe() {
+  const res = await api.member.me.$get();
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function getInvite(token: string) {
+  const res = await api.member.invite[":token"].$get({ param: { token } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function acceptInvite(token: string) {
+  const res = await api.member.invite[":token"].$post({ param: { token } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}

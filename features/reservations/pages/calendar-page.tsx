@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { PageSkeleton } from "@/components/layout/page"
 import { FilterSelect } from "@/components/shared/filters"
 import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { Can } from "@/features/member/components/can"
 
 import { useCalendar } from "../client/use-reservations"
 import { barStyles, TapeChart } from "../components/tape-chart"
@@ -54,10 +55,12 @@ export function CalendarPage({ propertyId }: { propertyId: string }) {
             onChange={(value) => setParams({ type: value })}
             options={["All", ...roomTypes.map((item) => item.name)]}
           />
-          <Link href={`${base}/reservations/new`} className={buttonVariants()}>
-            <PlusIcon />
-            New
-          </Link>
+          <Can part="bookings">
+            <Link href={`${base}/reservations/new`} className={buttonVariants()}>
+              <PlusIcon />
+              New
+            </Link>
+          </Can>
         </div>
       </div>
       <TapeChart

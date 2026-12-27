@@ -3,8 +3,10 @@ import { Hono } from "hono";
 
 import { activeStatuses } from "@/features/reservations/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -15,7 +17,7 @@ import { todayDate } from "@/lib/format";
 const CHART_DAYS = 14;
 
 export const dashboardRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("overview"))
   .get("/property/:propertyId", requireProperty, async (c) => {
     const propertyId = c.get("property").id;
     const today = todayDate();

@@ -5,8 +5,10 @@ import { z } from "zod";
 
 import { guestFormSchema, guestSummary, noteFormSchema, vipSchema } from "@/features/guests/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -16,7 +18,7 @@ import { db } from "@/lib/db/db";
 import { guest, guestNote } from "@/lib/db/schema";
 
 export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("bookings"))
   .get(
     "/property/:propertyId",
     zValidator(
@@ -32,7 +34,7 @@ export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
     async (c) => {
       const { page, limit, q, group } = c.req.valid("query");
       const propertyId = c.req.param("propertyId");
-      const where = { propertyId, property: { organizationId: c.get("organization").id } };
+      const where = { propertyId, property: c.get("access") };
       // The group depends on the guest's stays, so it is matched here, then one page is loaded.
       const all = await db.query.guest.findMany({
         where,
@@ -58,7 +60,7 @@ export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.guest.findFirst({
       where: {
         id: c.req.param("guestId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
       with: {
         reservations: { with: { roomType: true, room: true }, orderBy: { checkIn: "desc" } },
@@ -94,7 +96,7 @@ export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
       const found = await db.query.guest.findFirst({
         where: {
           id: c.req.param("guestId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!found) return notFound(c, "Guest not found.");
@@ -116,7 +118,7 @@ export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
       const found = await db.query.guest.findFirst({
         where: {
           id: c.req.param("guestId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!found) return notFound(c, "Guest not found.");

@@ -14,7 +14,7 @@ export function PoliciesPage({ propertyId }: { propertyId: string }) {
   return (
     <SettingsShell propertyId={propertyId}
       title="Booking policies"
-      description="Saved for your records. Bookings do not apply these rules yet."
+      description="The booking assistant tells guests these rules. Charges are not made automatically."
     >
       <PoliciesForm propertyId={propertyId} values={settings.policies} />
     </SettingsShell>

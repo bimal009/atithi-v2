@@ -28,7 +28,8 @@ export async function googleLogin(callbackURL: string) {
   const { error } = await authClient.signIn.social({
     provider: "google",
     callbackURL,
-    newUserCallbackURL: "/onboarding",
+    // An invited person joins a team, so they do not set up a hotel.
+    newUserCallbackURL: callbackURL.startsWith("/invite/") ? callbackURL : "/onboarding",
     errorCallbackURL: "/login",
   });
   if (error) throw new Error(error.message || "Google login is not set up yet");

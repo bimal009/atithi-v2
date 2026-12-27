@@ -2,7 +2,8 @@ import { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
 import { PropertyRecord } from "@/features/properties/schema";
 
-import { createMessage } from "../actions/message";
+import { db } from "@/lib/db/db";
+import { sendReply } from "../actions/reply";
 import { PastMessage } from "../type";
 import { talkToHuman } from "./talk-to-human";
 import { chatWithAgent } from "../ai/agent";
@@ -26,9 +27,17 @@ export const roomInfo = async (
     assistant,
     pastMessages,
   );
-  await createMessage(
-    { type: "text", content: response.message, replyToId: null },
-    conversation.id,
-    "bot",
-  );
+  await sendReply(conversation, response.message);
+
+  const images = await db.query.roomTypeImage.findMany({
+    where: {
+      roomTypeId: { in: response.roomTypeIds },
+      position: 0,
+      roomType: { propertyId: property.id },
+    },
+    with: { file: true },
+    limit: 3,
+  });
+  for (const image of images)
+    await sendReply(conversation, image.file.url, "image");
 };

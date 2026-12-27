@@ -1,6 +1,7 @@
 import { tool, type ToolRuntime } from "langchain";
 import { z } from "zod";
 
+import { CONVERSATION_CHANNEL } from "@/lib/core/types";
 import { todayDate } from "@/lib/format";
 import { checkAvailability } from "../actions/availability";
 import { getQuote, quoteSchema } from "../actions/quote";
@@ -9,6 +10,9 @@ import { getRoomTypes, roomTypeFiltersSchema } from "../actions/roomTypes";
 export const contextSchema = z.object({
   propertyId: z.string(),
   offerDiscounts: z.boolean(),
+  conversationId: z.string(),
+  channel: CONVERSATION_CHANNEL,
+  contactId: z.string(),
 });
 
 export const getRoomTypesTool = tool(
@@ -25,7 +29,10 @@ export const getRoomTypesTool = tool(
 );
 
 export const checkAvailabilityTool = tool(
-  async ({ checkIn, checkOut, roomTypeId, ...filters }, config: ToolRuntime) => {
+  async (
+    { checkIn, checkOut, roomTypeId, ...filters },
+    config: ToolRuntime,
+  ) => {
     const { propertyId } = contextSchema.parse(config.context);
     if (checkIn < todayDate() || checkOut <= checkIn) {
       return "Those dates cannot be booked: check-in cannot be in the past, and check-out must be after it. Ask the guest for the dates again.";

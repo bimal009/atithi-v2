@@ -6,9 +6,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { CONTACT } from "@/lib/constants"
 import { formatNpr, formatNumber, plural } from "@/lib/format"
 
-import { CREDIT_PACKS, CREDIT_RATES } from "../api/plans"
+import { CREDIT_PACKS, CREDIT_RATES, TOPUP_MONTHS } from "../api/plans"
 
 const ROW = "h-12 border-0 odd:bg-muted/60 hover:bg-transparent odd:hover:bg-muted/60"
 const NAME = "rounded-l-lg px-3 font-normal whitespace-normal text-foreground"
@@ -28,7 +29,7 @@ export function CreditRates() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {CREDIT_RATES.map((rate) => (
+            {Object.values(CREDIT_RATES).map((rate) => (
               <TableRow key={rate.use} className={ROW}>
                 <TableHead scope="row" className={NAME}>{rate.use}</TableHead>
                 <TableCell className={VALUE}>{plural(rate.credits, "credit")}</TableCell>
@@ -39,7 +40,13 @@ export function CreditRates() {
       </section>
       <section className="panel px-3 pt-5 pb-3">
         <h3 className="px-3 text-base font-semibold">Need more?</h3>
-        <p className="mt-1 mb-3 px-3 text-sm text-muted-foreground">Top-up credits last 12 months. Prices are plus VAT.</p>
+        <p className="mt-1 mb-3 px-3 text-sm text-muted-foreground">
+          Top-up credits last {TOPUP_MONTHS} months. Prices are plus VAT. Message us on{" "}
+          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="font-medium text-foreground underline">
+            WhatsApp
+          </a>{" "}
+          to add them.
+        </p>
         <Table>
           <TableHeader className="sr-only">
             <TableRow>

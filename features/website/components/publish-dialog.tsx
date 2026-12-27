@@ -10,7 +10,7 @@ export function PublishDialog({ propertyId }: { propertyId: string }) {
   const save = useSaveWebsite(propertyId)
 
   return (
-    <ConfirmDialog
+    <ConfirmDialog data-ph-capture-attribute-button="publish_website"
       disabled={!website?.unpublished}
       title="Publish your website?"
       description="Your latest saved text and template are marked as published."

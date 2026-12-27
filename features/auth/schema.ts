@@ -25,7 +25,7 @@ export const resetPasswordSchema = z
   .object({ password, repeat: z.string() })
   .refine((values) => values.password === values.repeat, {
     path: ["repeat"],
-    message: "Both passwords must match",
+    error: "Both passwords must match",
   })
 
 export const changePasswordSchema = z.object({

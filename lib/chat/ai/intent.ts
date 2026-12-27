@@ -1,4 +1,5 @@
-import { AIMessage } from "@langchain/core/messages";
+import type { ConversationRecord } from "@/features/conversation/schema";
+import { captureError, traceAi } from "@/lib/posthog";
 import { PastMessage } from "../type";
 import { IntentResult, intentResultSchema } from "../../core/types";
 import { parsePastMessages } from "../helpers";
@@ -10,6 +11,7 @@ const intentModel = chatModel.withStructuredOutput(intentResultSchema, {
 export const getIntent = async (
   message: string,
   pastMessages: PastMessage[],
+  conversation: ConversationRecord,
 ): Promise<IntentResult> => {
   const context = parsePastMessages(pastMessages);
 
@@ -44,10 +46,11 @@ type (how staff should treat it):
 - general: everything else
 
 Rules:
-- - A greeting plus a hotel request takes the request's intent. A greeting plus small talk stays greeting.
+- A greeting plus a hotel request takes the request's intent. A greeting plus small talk stays greeting.
 - With several requests, choose the highest: talk_to_human, then cancel_booking, then book_room or venue_booking, then questions.
 - A request not to cancel is not cancel_booking.
 - If more than one type fits, choose the highest: important, customer, lead, general.
+- A line like [replying to bot: ...] is the older message the guest is answering. Use it to understand the new message, and never classify it.
 - Classify only the new message. Use previous messages only to understand it. A short answer to a bot question keeps the intent of that conversation.`,
         ],
         [
@@ -56,28 +59,12 @@ Rules:
         ],
       ],
       {
-        callbacks: [
-          {
-            handleLLMEnd(output) {
-              const generation = output.generations[0]?.[0];
-              if (
-                generation &&
-                "message" in generation &&
-                AIMessage.isInstance(generation.message)
-              ) {
-                console.log(
-                  "model:",
-                  generation.message.response_metadata.model_name,
-                );
-              }
-            },
-          },
-        ],
+        callbacks: traceAi("intent", conversation.propertyId, conversation.id),
       },
     );
     return result;
   } catch (error) {
-    console.error("getIntent failed", error);
+    captureError(error, { propertyId: conversation.propertyId, conversationId: conversation.id });
     return { intent: "unknown", type: "general", clarification: null };
   }
 };

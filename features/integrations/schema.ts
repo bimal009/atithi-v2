@@ -1,9 +1,11 @@
 import { z } from "zod"
 
+import type { IntegrationProvider } from "@/lib/core/types"
+
 export const integrationCategories = ["Messaging", "Email"] as const
 
 type IntegrationApp = {
-  id: "messenger" | "instagram" | "whatsapp" | "tiktok" | "email"
+  id: IntegrationProvider | "tiktok"
   name: string
   description: string
   category: (typeof integrationCategories)[number]
@@ -15,35 +17,22 @@ type IntegrationApp = {
 // The apps on offer. Whether one is connected comes from the database.
 export const integrationApps: IntegrationApp[] = [
   { id: "messenger", name: "Messenger", description: "Messages from your Facebook Page", category: "Messaging", icon: "/brands/messenger.svg", available: true },
-  { id: "instagram", name: "Instagram", description: "Direct messages and story replies", category: "Messaging", icon: "/brands/instagram.svg", available: false },
-  { id: "whatsapp", name: "WhatsApp Business", description: "Chats and approved templates", category: "Messaging", icon: "/brands/whatsapp.svg", available: false },
+  { id: "instagram", name: "Instagram", description: "Direct messages and story replies", category: "Messaging", icon: "/brands/instagram.svg", available: true },
+  { id: "whatsapp", name: "WhatsApp Business", description: "Chats with your business number", category: "Messaging", icon: "/brands/whatsapp.svg", available: true },
   { id: "tiktok", name: "TikTok", description: "Direct messages from your TikTok account", category: "Messaging", icon: "/brands/tiktok.svg", available: false },
-  { id: "email", name: "Email", description: "Send from your own address", category: "Email", icon: null, available: false },
+  { id: "gmail", name: "Gmail", description: "Read and answer guest emails in the Inbox", category: "Email", icon: null, available: true },
 ]
 
-export const apiKeySchema = z.object({
-  name: z.string().min(2, "Enter a name"),
-  access: z.enum(["Read only", "Reservations", "Full access"]),
+// Meta sends the code in the browser. The PIN protects the number on WhatsApp.
+export const connectWhatsappSchema = z.object({
+  code: z.string().min(1),
+  pin: z.string().regex(/^\d{6}$/, "Enter 6 digits"),
 })
-export type ApiKeyValues = z.infer<typeof apiKeySchema>
-export type ApiKey = ApiKeyValues & { id: string; key: string; lastUsed: string }
+export type ConnectWhatsapp = z.infer<typeof connectWhatsappSchema>
+export const whatsappPinSchema = connectWhatsappSchema.pick({ pin: true })
+export type WhatsappPin = z.infer<typeof whatsappPinSchema>
 
-export const webhookEvents = [
-  "reservation.created",
-  "reservation.checked_in",
-  "reservation.cancelled",
-  "payment.received",
-] as const
-export const webhookSchema = z.object({
-  url: z.url({ protocol: /^https$/, error: "Enter an address that starts with https://" }),
-  event: z.enum(webhookEvents),
-})
-export type WebhookValues = z.infer<typeof webhookSchema>
-export type Webhook = WebhookValues & {
-  id: string
-  recent: string
-  status: "Active" | "Retrying"
-}
+const whatsappMediaSchema = z.object({ id: z.string(), caption: z.string().optional() })
 
 // Only the parts of a Meta webhook call that are read.
 export const metaWebhookSchema = z.object({
@@ -75,6 +64,47 @@ export const metaWebhookSchema = z.object({
           })
         )
         .optional(),
+      // WhatsApp puts everything here instead.
+      changes: z
+        .array(
+          z.object({
+            field: z.string(),
+            value: z.object({
+              metadata: z.object({ phone_number_id: z.string() }).optional(),
+              contacts: z
+                .array(z.object({ wa_id: z.string().optional(), profile: z.object({ name: z.string() }).optional() }))
+                .optional(),
+              messages: z
+                .array(
+                  z.object({
+                    id: z.string(),
+                    from: z.string(),
+                    type: z.string(),
+                    context: z.object({ id: z.string().optional() }).optional(),
+                    text: z.object({ body: z.string() }).optional(),
+                    image: whatsappMediaSchema.optional(),
+                    audio: whatsappMediaSchema.optional(),
+                    video: whatsappMediaSchema.optional(),
+                    document: whatsappMediaSchema.optional(),
+                  })
+                )
+                .optional(),
+              // Sent when Meta has reviewed a message template.
+              event: z.string().optional(),
+              message_template_id: z.union([z.string(), z.number()]).transform(String).optional(),
+              reason: z.string().nullish(),
+              statuses: z.array(z.object({ id: z.string(), status: z.string() })).optional(),
+            }),
+          })
+        )
+        .optional(),
     })
   ),
+})
+
+// Google Pub/Sub wraps the notice in base64.
+export const gmailWebhookSchema = z.object({ message: z.object({ data: z.string() }) })
+export const gmailNoticeSchema = z.object({
+  emailAddress: z.string(),
+  historyId: z.union([z.string(), z.number()]).transform(String),
 })

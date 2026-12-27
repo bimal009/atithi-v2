@@ -34,6 +34,10 @@ const STATUSES = {
   Normal: "secondary",
   // general
   Active: "success",
+  Suspended: "destructive",
+  Approved: "success",
+  Rejected: "destructive",
+  Disabled: "destructive",
   Paused: "secondary",
   Draft: "secondary",
   Invited: "warning",

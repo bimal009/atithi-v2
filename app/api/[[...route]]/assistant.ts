@@ -3,27 +3,24 @@ import { Hono } from "hono";
 
 import { createAssistantSchema, defaultAssistant } from "@/features/assistant/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
 import { notFound, ok } from "@/lib/api/response";
+import { inboxMembers } from "@/lib/chat/actions/members";
 import { db } from "@/lib/db/db";
 import { assistant } from "@/lib/db/schema";
 
 export const assistantRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
-  .get("/:propertyId", async (c) => {
-    const found = await db.query.property.findFirst({
-      where: {
-        id: c.req.param("propertyId"),
-        organizationId: c.get("organization").id,
-      },
-      with: { assistant: true },
-    });
-    if (!found) return notFound(c, "Property not found.");
-    return ok(c, found.assistant ?? defaultAssistant(found.name));
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("assistant"))
+  .get("/:propertyId", requireProperty, async (c) => {
+    const { id: propertyId, name } = c.get("property");
+    const found = await db.query.assistant.findFirst({ where: { propertyId } });
+    return ok(c, found ?? defaultAssistant(name));
   })
   .put(
     "/:propertyId",
@@ -34,18 +31,12 @@ export const assistantRoutes = new Hono<{ Variables: PropertyVariables }>()
     async (c) => {
       const propertyId = c.get("property").id;
       const values = c.req.valid("json");
-      const organizationId = c.get("organization").id;
       if (values.handOverMemberId) {
         const person = await db.query.member.findFirst({
-          where: { id: values.handOverMemberId, organizationId },
-          with: { properties: { columns: { propertyId: true } } },
+          where: { id: values.handOverMemberId, ...inboxMembers(c.get("property")) },
+          columns: { id: true },
         });
-        const belongs =
-          person?.properties.some((link) => link.propertyId === propertyId) ??
-          false;
-        if (!person || (person.role !== "Owner" && !belongs)) {
-          return notFound(c, "Member not found.");
-        }
+        if (!person) return notFound(c, "Member not found.");
       }
 
       const [row] = await db

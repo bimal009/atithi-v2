@@ -4,8 +4,10 @@ import { Hono } from "hono";
 
 import { ratePlanSchema } from "@/features/rates/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -15,7 +17,7 @@ import { db } from "@/lib/db/db";
 import { ratePlan } from "@/lib/db/schema";
 
 export const ratePlanRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("prices"))
   .get(
     "/:propertyId",
     zValidator("query", PageQuerySchema, (result) => {
@@ -69,7 +71,7 @@ export const ratePlanRoutes = new Hono<{ Variables: PropertyVariables }>()
       const before = await db.query.ratePlan.findFirst({
         where: {
           id: c.req.param("ratePlanId"),
-          property: { organizationId: c.get("organization").id },
+          property: c.get("access"),
         },
       });
       if (!before) return notFound(c, "Rate plan not found.");
@@ -91,7 +93,7 @@ export const ratePlanRoutes = new Hono<{ Variables: PropertyVariables }>()
     const found = await db.query.ratePlan.findFirst({
       where: {
         id: c.req.param("ratePlanId"),
-        property: { organizationId: c.get("organization").id },
+        property: c.get("access"),
       },
     });
     if (!found) return notFound(c, "Rate plan not found.");

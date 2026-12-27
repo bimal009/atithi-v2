@@ -10,7 +10,7 @@ export function Closing() {
           Start with your rooms and a few photos
         </h2>
         <p className="mx-auto mt-4 max-w-md">Add your room types and prices, choose a design and publish your website.</p>
-        <Link
+        <Link data-ph-capture-attribute-button="start_trial_closing"
           href="/register"
           className={buttonVariants({ size: "lg", variant: "outline", className: "mt-7 text-foreground" })}
         >

@@ -4,8 +4,10 @@ import { Hono } from "hono";
 import { paymentListSchema } from "@/features/payments/schema";
 import { paymentMethods } from "@/features/reservations/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -14,7 +16,7 @@ import { db } from "@/lib/db/db";
 import { todayDate } from "@/lib/format";
 
 export const paymentRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("payments"))
   .get(
     "/property/:propertyId",
     zValidator("query", paymentListSchema, (result) => {

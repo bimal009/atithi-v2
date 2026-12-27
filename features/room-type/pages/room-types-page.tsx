@@ -26,6 +26,7 @@ import { Page, PageHeader } from "@/components/layout/page";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { formatNpr } from "@/lib/format";
+import { Can } from "@/features/member/components/can";
 
 import type { RoomType } from "../api/room-type";
 import { RoomTypeFormDialog } from "../components/room-type-form-dialog";
@@ -52,10 +53,12 @@ export function RoomTypesPage({ propertyId }: { propertyId: string }) {
         title="Room types"
         description="Prices here are the starting point for every rate plan."
       >
-        <Button onClick={() => setEditing({})}>
-          <PlusIcon />
-          Add room type
-        </Button>
+        <Can part="rooms">
+          <Button onClick={() => setEditing({})}>
+            <PlusIcon />
+            Add room type
+          </Button>
+        </Can>
       </PageHeader>
       {!roomTypes && (
         <ul
@@ -125,32 +128,34 @@ export function RoomTypesPage({ propertyId }: { propertyId: string }) {
                   </li>
                 </ul>
               </div>
-              <div className="flex items-center justify-end gap-1 border-t pt-2.5">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`Edit ${type.name}`}
-                  onClick={() => setEditing({ roomType: type })}
-                >
-                  <PencilIcon />
-                  Edit
-                </Button>
-                <Separator orientation="vertical" className="h-4 self-center!" />
-                <ConfirmDialog
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  aria-label={`Delete ${type.name}`}
-                  disabled={deleteRoomType.isPending}
-                  title={`Delete ${type.name}?`}
-                  description="The room type, its rooms and its photos are removed. You cannot undo this."
-                  confirm="Delete room type"
-                  onConfirm={() => remove(type)}
-                >
-                  <Trash2Icon />
-                  Delete
-                </ConfirmDialog>
-              </div>
+              <Can part="rooms">
+                <div className="flex items-center justify-end gap-1 border-t pt-2.5">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Edit ${type.name}`}
+                    onClick={() => setEditing({ roomType: type })}
+                  >
+                    <PencilIcon />
+                    Edit
+                  </Button>
+                  <Separator orientation="vertical" className="h-4 self-center!" />
+                  <ConfirmDialog
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={`Delete ${type.name}`}
+                    disabled={deleteRoomType.isPending}
+                    title={`Delete ${type.name}?`}
+                    description="The room type, its rooms and its photos are removed. You cannot undo this."
+                    confirm="Delete room type"
+                    onConfirm={() => remove(type)}
+                  >
+                    <Trash2Icon />
+                    Delete
+                  </ConfirmDialog>
+                </div>
+              </Can>
             </li>
           ))}
         </ul>
@@ -164,10 +169,12 @@ export function RoomTypesPage({ propertyId }: { propertyId: string }) {
             <EmptyTitle>Add your first room type</EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
-            <Button onClick={() => setEditing({})}>
-              <PlusIcon />
-              Add room type
-            </Button>
+            <Can part="rooms">
+              <Button onClick={() => setEditing({})}>
+                <PlusIcon />
+                Add room type
+              </Button>
+            </Can>
           </EmptyContent>
         </Empty>
       )}

@@ -3,8 +3,10 @@ import { Hono } from "hono";
 
 import { updateWebsiteSchema } from "@/features/website/schema";
 import {
+  requireAccess,
   requireAuth,
   requireOrganization,
+  requirePlan,
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
@@ -13,7 +15,7 @@ import { db } from "@/lib/db/db";
 import { website } from "@/lib/db/schema";
 
 export const websiteRoutes = new Hono<{ Variables: PropertyVariables }>()
-  .use(requireAuth, requireOrganization)
+  .use(requireAuth, requireOrganization, requirePlan, requireAccess("website"))
   .get("/property/:propertyId", requireProperty, async (c) => {
     const found = c.get("property");
     const saved = await db.query.website.findFirst({ where: { propertyId: found.id } });

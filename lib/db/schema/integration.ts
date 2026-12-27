@@ -17,6 +17,10 @@ export const integration = pgTable(
       .references(() => property.id, { onDelete: "cascade" }),
     provider: integrationProvider("provider").notNull(),
     externalAccountId: text("external_account_id").notNull(),
+    // Only WhatsApp has one: the business account that owns the phone number.
+    parentAccountId: text("parent_account_id"),
+    // Only Gmail has one: the last mailbox change that was read.
+    syncCursor: text("sync_cursor"),
     // The Page or account name, shown on the Integrations page.
     accountName: text("account_name"),
     accessToken: text("access_token").notNull(),

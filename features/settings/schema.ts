@@ -15,6 +15,12 @@ export const generalSchema = z.object({
   prefix: z.string().min(1, "Enter a prefix").max(4, "4 letters at most"),
 });
 
+export const cancellationRules = {
+  Flexible: "Free until 48 hours before check-in, then the first night is charged.",
+  Moderate: "Free until 7 days before check-in, then half the stay is charged.",
+  Strict: "Free until 30 days before check-in, then the full stay is charged.",
+} as const
+
 export const policiesSchema = z.object({
   cancellation: z.enum(["Flexible", "Moderate", "Strict"]),
   noShow: z.enum(["First night", "Full stay"]),

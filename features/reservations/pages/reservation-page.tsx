@@ -19,6 +19,7 @@ import { DemoButton } from "@/components/shared/demo-button"
 import { DescriptionList, PriceLines } from "@/components/shared/description-list"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { countNights, formatDate, formatNpr, plural } from "@/lib/format"
+import { Can } from "@/features/member/components/can"
 
 import { useReservation } from "../client/use-reservations"
 import { FolioTable } from "../components/folio-table"
@@ -52,7 +53,9 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
           <PrinterIcon />
           Print card
         </DemoButton>
-        <StatusActions reservation={reservation} />
+        <Can part="bookings">
+          <StatusActions reservation={reservation} />
+        </Can>
       </PageHeader>
 
       <Card className="grid gap-0 py-0 lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -83,13 +86,15 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
             ]}
           />
           <div className="flex flex-wrap gap-2">
-            <Link
-              href={`${base}/inbox`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              <MessageCircleIcon />
-              Message
-            </Link>
+            <Can part="inbox">
+              <Link
+                href={`${base}/inbox`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <MessageCircleIcon />
+                Message
+              </Link>
+            </Can>
             <Link
               href={`${base}/guests/${reservation.guestId}`}
               className={buttonVariants({ variant: "outline", size: "sm" })}
