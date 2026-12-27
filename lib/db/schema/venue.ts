@@ -1,4 +1,5 @@
 import {
+  date,
   index,
   integer,
   pgTable,
@@ -9,12 +10,15 @@ import {
   pgEnum,
 } from "drizzle-orm/pg-core";
 
-import { priceUnits } from "@/features/venues/schema";
+import { occasions, priceUnits, slots } from "@/features/venues/schema";
 
 import { file } from "./file";
 import { property } from "./property";
 
 export const priceUnitEnum = pgEnum("price_unit", priceUnits);
+
+export const occasionEnum = pgEnum("occasion", occasions);
+export const venueSlotEnum = pgEnum("venue_slot", slots);
 
 export const venue = pgTable(
   "venue",
@@ -56,5 +60,35 @@ export const venueImage = pgTable(
   (table) => [
     primaryKey({ columns: [table.venueId, table.fileId] }),
     index("venueImage_fileId_idx").on(table.fileId),
+  ],
+);
+
+export const venueBooking = pgTable(
+  "venue_booking",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => `VB-${crypto.randomUUID().slice(0, 8).toUpperCase()}`),
+    propertyId: text("property_id")
+      .notNull()
+      .references(() => property.id, { onDelete: "cascade" }),
+    venueId: text("venue_id")
+      .notNull()
+      .references(() => venue.id, { onDelete: "cascade" }),
+    customer: text("customer").notNull(),
+    phone: text("phone").notNull(),
+    occasion: occasionEnum("occasion").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    slot: venueSlotEnum("slot").notNull(),
+    guests: integer("guests").notNull(),
+    hours: integer("hours"),
+    // Priced when booked, so a later price change does not move old bookings.
+    total: integer("total").notNull(),
+    advance: integer("advance").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("venueBooking_propertyId_date_idx").on(table.propertyId, table.date),
+    index("venueBooking_venueId_date_idx").on(table.venueId, table.date),
   ],
 );

@@ -19,9 +19,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import type { Property } from "@/features/properties/api/properties"
-import type { SampleRoomType } from "@/features/room-type/schema"
+import type { RoomType } from "@/features/room-type/api/room-type"
 
-import { useSaveContent } from "../client/use-website"
+import { useSaveWebsite } from "../client/use-website"
 import { siteSections, websiteFormSchema, type WebsiteFormValues } from "../schema"
 import { BrowserFrame } from "./browser-frame"
 import { EditorPanel } from "./editor-panel"
@@ -49,14 +49,14 @@ export function WebsiteEditor({
   content: WebsiteFormValues
   domain: string
   property: Property
-  roomTypes: SampleRoomType[]
+  roomTypes: RoomType[]
 }) {
   const base = `/properties/${propertyId}`
   const [{ section, device }, setParams] = useQueryStates({
     section: parseAsStringLiteral(siteSections).withDefault("hero"),
     device: parseAsStringLiteral(["desktop", "tablet", "phone"]).withDefault("desktop"),
   })
-  const saveContent = useSaveContent()
+  const saveContent = useSaveWebsite(propertyId)
 
   const form = useForm<WebsiteFormValues>({
     resolver: zodResolver(websiteFormSchema),
@@ -65,7 +65,7 @@ export function WebsiteEditor({
   const values = useWatch({ control: form.control }) as WebsiteFormValues
 
   const onSubmit = form.handleSubmit((data) =>
-    saveContent.mutate(data, {
+    saveContent.mutate({ content: data }, {
       onSuccess: () => {
         form.reset(data)
         toast.add({ title: "Draft saved", type: "success" })
@@ -94,7 +94,7 @@ export function WebsiteEditor({
         <Button type="submit" variant="outline" disabled={!form.formState.isDirty || saveContent.isPending}>
           {form.formState.isDirty ? "Save draft" : "Saved"}
         </Button>
-        <PublishDialog />
+        <PublishDialog propertyId={propertyId} />
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <ScrollArea className="shrink-0 border-b bg-card lg:w-52 lg:border-r lg:border-b-0">

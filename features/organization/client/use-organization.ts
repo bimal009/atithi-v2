@@ -3,8 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   createOrganization,
   endSession,
-  getActivity,
-  getBilling,
   getOrganization,
   getSessions,
   updateOrganization,
@@ -30,14 +28,6 @@ export function useSaveOrganization() {
     meta: { quiet: true },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["organization"] }),
   })
-}
-
-export function useBilling() {
-  return useQuery({ queryKey: ["billing"], queryFn: getBilling })
-}
-
-export function useActivity() {
-  return useQuery({ queryKey: ["activity"], queryFn: getActivity })
 }
 
 export function useSessions() {

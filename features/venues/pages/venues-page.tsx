@@ -32,7 +32,7 @@ export function VenuesPage({ propertyId }: { propertyId: string }) {
   const deleteVenue = useDeleteVenue()
   const [edit, setEdit] = useQueryState("edit", parseAsString)
 
-  if (!venues) return <PageSkeleton />
+  if (!venues) return <PageSkeleton variant="cards" />
 
   const editing = venues.find((venue) => venue.id === edit)
 

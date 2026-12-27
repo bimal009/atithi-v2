@@ -7,16 +7,16 @@ import { PoliciesForm } from "../components/policies-form"
 import { SettingsShell } from "../components/settings-shell"
 
 export function PoliciesPage({ propertyId }: { propertyId: string }) {
-  const { data: settings } = useSettings()
+  const { data: settings } = useSettings(propertyId)
 
-  if (!settings) return <PageSkeleton />
+  if (!settings) return <PageSkeleton variant="settings" />
 
   return (
     <SettingsShell propertyId={propertyId}
       title="Booking policies"
-      description="Default rules for every rate plan. Guests see these before they pay."
+      description="Saved for your records. Bookings do not apply these rules yet."
     >
-      <PoliciesForm values={settings.policies} />
+      <PoliciesForm propertyId={propertyId} values={settings.policies} />
     </SettingsShell>
   )
 }

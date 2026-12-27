@@ -25,9 +25,9 @@ import { InputField, TextareaField } from "@/components/shared/form-fields"
 import { useAddQuickReply } from "../client/use-inbox"
 import { quickReplyFormSchema, type QuickReplyFormValues } from "../schema"
 
-export function AddQuickReplyDialog() {
+export function AddQuickReplyDialog({ propertyId }: { propertyId: string }) {
   const [open, setOpen] = useState(false)
-  const addQuickReply = useAddQuickReply()
+  const addQuickReply = useAddQuickReply(propertyId)
   const form = useForm<QuickReplyFormValues>({
     resolver: zodResolver(quickReplyFormSchema),
     defaultValues: { shortcut: "/", text: "" },

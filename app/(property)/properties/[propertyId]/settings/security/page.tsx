@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Property security" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/settings/security">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="settings" />}>
       {params.then(({ propertyId }) => (
         <SecurityPage propertyId={propertyId} />
       ))}

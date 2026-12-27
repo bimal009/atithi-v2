@@ -25,16 +25,19 @@ export const memberRoutes = new Hono<{ Variables: OrganizationVariables }>()
       PageQuerySchema.extend({
         q: z.string().trim().default(""),
         role: z.string().default("All"),
+        propertyId: z.string().optional(),
       }),
       (result) => {
         if (!result.success) throw result.error;
       },
     ),
     async (c) => {
-      const { page, limit, q, role } = c.req.valid("query");
+      const { page, limit, q, role, propertyId } = c.req.valid("query");
       const where: Where = { organizationId: c.get("organization").id };
       if (q) where.name = { ilike: `%${q}%` };
       if (role !== "All") where.role = role as typeof member.$inferSelect.role;
+      // The owner can manage every property, so they are on each one.
+      if (propertyId) where.OR = [{ role: "Owner" }, { properties: { propertyId } }];
       const rows = await db.query.member.findMany({
         where,
         with: {

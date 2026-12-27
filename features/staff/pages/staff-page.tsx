@@ -1,10 +1,7 @@
 "use client"
 
-import Link from "next/link"
-import { UserPlusIcon } from "lucide-react"
-import { parseAsString, useQueryStates } from "nuqs"
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
-import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
   Table,
@@ -18,56 +15,44 @@ import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { UserAvatar } from "@/components/shared/user-avatar"
 
-import { useStaff } from "../client/use-staff"
-import { ROLE_ACCESS, staffRoles } from "../schema"
+import { useMemberPage } from "@/features/member/client/use-member"
+import { InviteMemberDialog } from "@/features/member/components/invite-member-dialog"
+import { teamRoles } from "@/features/member/schema"
 
 export function StaffPage({ propertyId }: { propertyId: string }) {
-  const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates({
     q: parseAsString.withDefault(""),
     role: parseAsString.withDefault("All"),
+    page: parseAsInteger.withDefault(1),
   })
-  const { data: staff } = useStaff()
+  const { data: staff } = useMemberPage({ propertyId, q: params.q, role: params.role, page: String(params.page) })
 
   if (!staff) return <PageSkeleton />
 
-  const matches = staff.filter(
-    (person) =>
-      `${person.name} ${person.phone ?? ""}`.toLowerCase().includes(params.q.toLowerCase()) &&
-      (params.role === "All" || person.role === params.role)
-  )
-
   return (
     <Page>
-      <PageHeader
-        title="Staff"
-        description={`${staff.length} people can use Hi Atithi at this property. Roles decide what each person sees.`}
-      >
-        <Link href={`${base}/staff/invite`} className={buttonVariants()}>
-          <UserPlusIcon />
-          Invite staff
-        </Link>
+      <PageHeader title="Staff" description="Team members who can manage this property.">
+        <InviteMemberDialog />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput placeholder="Name or phone" value={params.q} onChange={(q) => setParams({ q })} />
-        <FilterSelect label="Role" value={params.role} onChange={(role) => setParams({ role })} options={["All", ...staffRoles]} />
+        <SearchInput placeholder="Search by name" value={params.q} onChange={(q) => setParams({ q, page: 1 })} />
+        <FilterSelect label="Role" value={params.role} onChange={(role) => setParams({ role, page: 1 })} options={["All", ...teamRoles]} />
       </div>
-      <Card className="py-0">
+      <Card className="gap-0 py-0">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Role</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Can use</TableHead>
+              <TableHead>Email</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Last active</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {matches.map((person) => (
+            {staff.items.map((person) => (
               <TableRow key={person.id}>
                 <TableCell>
                   <div className="flex items-center gap-2.5 font-medium">
@@ -76,17 +61,16 @@ export function StaffPage({ propertyId }: { propertyId: string }) {
                   </div>
                 </TableCell>
                 <TableCell>{person.role}</TableCell>
-                <TableCell className="tabular-nums">{person.phone ?? "Not added"}</TableCell>
-                <TableCell className="min-w-56 whitespace-normal text-muted-foreground">{ROLE_ACCESS[person.role].can.join(", ")}</TableCell>
+                <TableCell>{person.email}</TableCell>
                 <TableCell>
                   <StatusBadge status={person.status} />
                 </TableCell>
-                <TableCell>{person.lastActive}</TableCell>
               </TableRow>
             ))}
-            {matches.length === 0 && <TableEmpty columns={6} title="Nobody matches" onClear={() => setParams(null)} />}
+            {staff.items.length === 0 && <TableEmpty columns={4} title="Nobody matches" onClear={() => setParams(null)} />}
           </TableBody>
         </Table>
+        <TablePagination page={params.page} total={staff.total} noun="people" onPageChange={(page) => setParams({ page })} />
       </Card>
     </Page>
   )

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Building2Icon, CalendarDaysIcon, SearchIcon } from "lucide-react"
+import { Building2Icon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -18,11 +18,6 @@ import { Kbd } from "@/components/ui/kbd"
 import { TwoLine } from "@/components/shared/two-line"
 
 import { useSearchIndex } from "../client/use-search"
-
-const GROUPS = [
-  { name: "Properties", icon: Building2Icon },
-  { name: "Reservations", icon: CalendarDaysIcon },
-] as const
 
 export function CommandMenu() {
   const router = useRouter()
@@ -55,14 +50,14 @@ export function CommandMenu() {
         onClick={() => setOpen(true)}
       >
         <SearchIcon />
-        <span className="hidden flex-1 text-left md:inline">Find a guest or booking</span>
+        <span className="hidden flex-1 text-left md:inline">Find a property</span>
         <Kbd className="hidden md:inline-flex">Ctrl K</Kbd>
       </Button>
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
         title="Search"
-        description="Find a property or a reservation"
+        description="Find a property"
         className="sm:max-w-xl"
       >
         <Command
@@ -70,25 +65,21 @@ export function CommandMenu() {
             value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0
           }
         >
-          <CommandInput placeholder="Guest, booking ID or property" />
+          <CommandInput placeholder="Property name" />
           <CommandList>
             <CommandEmpty>{isPending ? "Loading" : "Nothing found."}</CommandEmpty>
-            {GROUPS.map((group) => (
-              <CommandGroup key={group.name} heading={group.name}>
-                {results
-                  .filter((result) => result.group === group.name)
-                  .map((result) => (
-                    <CommandItem
-                      key={result.id}
-                      value={`${result.title} ${result.id}`}
-                      onSelect={() => goTo(result.href)}
-                    >
-                      <group.icon />
-                      <TwoLine title={result.title} description={result.description} />
-                    </CommandItem>
-                  ))}
-              </CommandGroup>
-            ))}
+            <CommandGroup heading="Properties">
+              {results.map((result) => (
+                <CommandItem
+                  key={result.id}
+                  value={`${result.title} ${result.id}`}
+                  onSelect={() => goTo(result.href)}
+                >
+                  <Building2Icon />
+                  <TwoLine title={result.title} description={result.description} />
+                </CommandItem>
+              ))}
+            </CommandGroup>
           </CommandList>
         </Command>
       </CommandDialog>

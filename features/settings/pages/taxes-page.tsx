@@ -7,16 +7,16 @@ import { TaxesForm } from "../components/taxes-form"
 import { SettingsShell } from "../components/settings-shell"
 
 export function TaxesPage({ propertyId }: { propertyId: string }) {
-  const { data: settings } = useSettings()
+  const { data: settings } = useSettings(propertyId)
 
-  if (!settings) return <PageSkeleton />
+  if (!settings) return <PageSkeleton variant="settings" />
 
   return (
     <SettingsShell propertyId={propertyId}
       title="Taxes and fees"
-      description="Ask your accountant before changing them."
+      description="Saved for your records. Bookings still charge 10% service and 13% VAT."
     >
-      <TaxesForm values={settings.taxes} />
+      <TaxesForm propertyId={propertyId} values={settings.taxes} />
     </SettingsShell>
   )
 }

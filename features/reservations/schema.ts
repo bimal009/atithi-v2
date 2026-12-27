@@ -10,26 +10,7 @@ export const reservationStatuses = [
   "Cancelled",
 ] as const;
 
-export const reservationSchema = z.object({
-  id: z.string(),
-  propertyId: z.string(),
-  guest: z.string(),
-  phone: z.string(),
-  country: z.string(),
-  adults: z.number(),
-  children: z.number(),
-  roomType: z.string(),
-  room: z.number().nullable(),
-  checkIn: z.iso.date(),
-  checkOut: z.iso.date(),
-  channel: z.enum(Object.keys(CHANNELS) as [Channel, ...Channel[]]),
-  status: z.enum(reservationStatuses),
-  total: z.number(),
-  paidAmount: z.number(),
-});
-
-export type SampleReservation = z.infer<typeof reservationSchema>;
-export type ReservationStatus = SampleReservation["status"];
+export type ReservationStatus = (typeof reservationStatuses)[number];
 
 export const activeStatuses: ReservationStatus[] = [
   "Pending",

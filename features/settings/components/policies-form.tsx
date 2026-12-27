@@ -22,8 +22,8 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { useSaveSettings } from "../client/use-settings"
 import { policiesSchema, type PoliciesValues } from "../schema"
 
-export function PoliciesForm({ values }: { values: PoliciesValues }) {
-  const save = useSaveSettings()
+export function PoliciesForm({ propertyId, values }: { propertyId: string; values: PoliciesValues }) {
+  const save = useSaveSettings(propertyId)
   const form = useForm<PoliciesValues>({
     resolver: zodResolver(policiesSchema),
     defaultValues: values,

@@ -8,7 +8,7 @@ import {
   getVenues,
   updateVenue,
 } from "../api/venues"
-import type { VenueFormValues } from "../schema"
+import type { BookingFormValues, VenueFormValues } from "../schema"
 
 export function useVenues(propertyId: string) {
   return useQuery({
@@ -26,8 +26,12 @@ export function useVenuePage(propertyId: string, query: Parameters<typeof getVen
   })
 }
 
-export function useVenueBookings() {
-  return useQuery({ queryKey: ["venue-bookings"], queryFn: getBookings })
+export function useVenueBookings(propertyId: string, query: Parameters<typeof getBookings>[1]) {
+  return useQuery({
+    queryKey: ["venue-bookings", propertyId, query],
+    queryFn: () => getBookings(propertyId, query),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useSaveVenue(propertyId: string, venueId?: string) {
@@ -48,10 +52,10 @@ export function useDeleteVenue() {
   })
 }
 
-export function useCreateBooking() {
+export function useCreateBooking(propertyId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: createBooking,
+    mutationFn: (values: BookingFormValues) => createBooking(propertyId, values),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["venue-bookings"] }),
   })
 }

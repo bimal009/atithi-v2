@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Website templates" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/website/templates">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="cards" />}>
       {params.then(({ propertyId }) => (
         <TemplatesPage propertyId={propertyId} />
       ))}

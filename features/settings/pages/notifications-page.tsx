@@ -7,16 +7,16 @@ import { NotificationsForm } from "../components/notifications-form"
 import { SettingsShell } from "../components/settings-shell"
 
 export function NotificationsPage({ propertyId }: { propertyId: string }) {
-  const { data: settings } = useSettings()
+  const { data: settings } = useSettings(propertyId)
 
-  if (!settings) return <PageSkeleton />
+  if (!settings) return <PageSkeleton variant="settings" />
 
   return (
     <SettingsShell propertyId={propertyId}
       title="Notifications"
-      description="Your own alerts. Each person on the team sets theirs."
+      description="Saved for this property. Alerts are not sent yet."
     >
-      <NotificationsForm values={settings.notifications} />
+      <NotificationsForm propertyId={propertyId} values={settings.notifications} />
     </SettingsShell>
   )
 }

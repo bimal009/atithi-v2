@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Reservation" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/reservations/[reservationId]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       {params.then(({ propertyId, reservationId }) => (
         <ReservationPage propertyId={propertyId} reservationId={reservationId} />
       ))}

@@ -1,10 +1,8 @@
 import type { InferResponseType } from "hono/client"
 
 import { api } from "@/lib/api/client"
-import { delay } from "@/lib/delay"
 
 import type { PriceFormValues, RatePlanFormValues } from "../schema"
-import { availability } from "./data"
 
 export type RatePlan = Extract<
   InferResponseType<(typeof api)["rate-plan"][":propertyId"]["$get"]>,
@@ -39,11 +37,11 @@ export async function deleteRatePlan(ratePlanId: string) {
   return body.data
 }
 
-export async function getRoomPrices(propertyId: string, from: string, to: string) {
-  const res = await api.price[":propertyId"].$get({ param: { propertyId }, query: { from, to } })
+export async function getRoomPrices(propertyId: string, query: Parameters<(typeof api.price)[":propertyId"]["$get"]>[0]["query"]) {
+  const res = await api.price[":propertyId"].$get({ param: { propertyId }, query })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
-  return body.data
+  return { items: body.data, total: body.meta.total }
 }
 
 export async function saveRoomPrices(values: PriceFormValues) {
@@ -52,5 +50,3 @@ export async function saveRoomPrices(values: PriceFormValues) {
   if (!body.success) throw new Error(body.message)
   return body.data
 }
-
-export const getAvailability = () => delay({ ...availability })

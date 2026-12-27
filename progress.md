@@ -29,20 +29,25 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Team members                 | List and add people with a role and access to chosen properties. The organization owner can manage every property. No invite email or sign in yet |
 | Guests                       | List, search, add, profile with bookings and payments, VIP flag, staff notes                                           |
 | Reservations                 | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking     |
+| Dashboard                    | Tonight's figures, 14 night occupancy and revenue chart, waiting chats, today's stays, rooms now, room types |
+| Portfolio                    | Overview, occupancy calendar and analytics across properties |
+| Reports                      | 12 months of revenue, occupancy and rate, booking lead time, guest nationality |
+| Payments and invoices        | List with search and filters, record a payment, invoice page |
+| Housekeeping                 | Rooms by cleaning status, move to the next status. No cleaner assignment |
+| Website builder              | Template, content, booking engine, SEO and publish state are saved. Custom domains are not built       |
+| Maintenance                  | List, search, report an issue, assign, change status                                                   |
+| Venue bookings               | Book a hall, list and search                                                                           |
+| Inbox templates and replies  | Add, edit, delete, search                                                                              |
+| Notifications                | New booking, payment, venue booking, maintenance issue and guest message. Read state is shared          |
+| Settings                     | Saved per property. Policies, taxes, notifications and security are not applied yet                    |
+| Staff                        | Real members, invite dialog                                                                            |
 
-## UI only (dummy data)
+## Not built (screens show an empty state or a "not connected" message)
 
-- Overview, dashboard (except the arrivals table), analytics, reports
-- Website chatbot (public page `/chat/[propertyId]`, sample replies, iframe embed code)
-- Rooms to sell and closed dates
-- Payments, invoices, billing and plans
-- Housekeeping, maintenance, hall bookings
-- Inbox templates and quick replies, automation rules, notifications, search
-- Website builder, developer API keys and webhooks, settings
-- Staff, activity log
-- Forgot and reset password
-
-The dashboard, availability and website screens still use sample rooms and room types.
+- Billing, activity log, automation rules, custom domains
+- Sending the password reset email (needs `sendResetPassword` in `lib/auth.ts`)
+- Print card, send invoice, send payment reminders, archive property
+- Developer API keys and webhooks (integrations, unchanged)
 
 ## Database ready, screens not connected
 
@@ -53,7 +58,7 @@ Their migrations are applied.
 ## Also done
 
 - Landing page
-- Glass design across the app: colours and the `panel` and `glass` utilities are in `app/globals.css`, background pictures are `public/scene.webp` and `public/scene-soft.webp`
+- Flat white design across the app: colours and the `panel` and `glass` utilities are in `app/globals.css`
 - Dialog forms with icons and placeholders
 - shadcn ScrollArea in place of native scrollbars
 
@@ -64,13 +69,22 @@ Their migrations are applied.
 
 ## Next (suggested)
 
-1. API for assistant settings, website chat
-2. Connect the chatbot to OpenAI
-3. Availability: closed dates and rooms to sell
-4. Booking confirmation and thank-you SMS (later)
+1. Availability: closed dates and rooms to sell
+2. Booking confirmation and thank-you SMS (later)
 
 ## Change log
 
+- 2026-12-27: Guest messages show in notifications, one unread per chat, read when the chat is opened (run `pnpm db:generate && pnpm db:migrate`).
+- 2026-12-27: Guest page is wider and id segments in breadcrumbs read "Details".
+- 2026-12-27: Prices page has room type search and 10 per page. `/price` is paginated and each room type carries its date prices.
+- 2026-12-27: New reservation and new venue booking pickers have search and load 10 at a time.
+- 2026-12-27: Inner pages have a round back button, narrower layouts and skeletons shaped like each page.
+- 2026-12-27: Notifications table and bell popover (run `pnpm db:generate && pnpm db:migrate`).
+- 2026-12-27: Maintenance, venue bookings, templates, quick replies, settings, website and staff moved from sample data to the database. New tables need a migration.
+
+- 2026-12-27: Flat design across the app: white pages, bordered cards, plain sidebar and header. New dashboard layout.
+- 2026-12-27: Dashboard, portfolio, reports, payments, invoices and housekeeping read real data (`/dashboard`, `/portfolio`, `/report`, `/payment`). Sample data files for them are deleted.
+- 2026-12-27: The public website chat page, embed card and `websiteChat` setting are removed (run `pnpm db:generate && pnpm db:migrate`).
 - 2026-12-27: Room type search includes a rate plan discount only when the assistant is allowed to offer discounts.
 - 2026-12-27: Seeded 4 rate plans on the test property, linked to all 5 room types.
 - 2026-12-27: Seeded the test property with 3 more floors, 4 room types and 14 rooms.

@@ -30,14 +30,14 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
   const base = `/properties/${propertyId}`
   const { data: reservation } = useReservation(reservationId)
 
-  if (reservation === undefined) return <PageSkeleton />
+  if (reservation === undefined) return <PageSkeleton variant="detail" />
   if (reservation === null) notFound()
 
   const due = reservation.total - reservation.paidAmount
   const image = reservation.roomType.images[0]?.file.url ?? "/no-photo.svg"
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-6xl">
       <PageHeader
         back={{ href: `${base}/reservations`, label: "Reservations" }}
         title={

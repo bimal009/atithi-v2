@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Integrations" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/integrations">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="cards" />}>
       {params.then(({ propertyId }) => (
         <IntegrationsPage propertyId={propertyId} />
       ))}

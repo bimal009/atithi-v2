@@ -7,7 +7,8 @@ import {
 } from "@tanstack/react-query"
 
 import {
-  addQuickReply,
+  createQuickReply,
+  createTemplate,
   createConversation,
   getConversation,
   getMessages,
@@ -16,11 +17,11 @@ import {
   getTemplates,
   getWaitingChats,
   markRead,
-  saveTemplate,
+  updateTemplate,
   sendMessage,
   setConversationState,
 } from "../api/inbox"
-import type { NewConversationValues, TemplateFormValues } from "../schema"
+import type { NewConversationValues, QuickReplyFormValues, TemplateFormValues } from "../schema"
 
 export function useConversations(propertyId: string, query: Parameters<typeof getConversations>[1]) {
   return useQuery({
@@ -74,7 +75,10 @@ export function useMarkRead() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: markRead,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["conversations"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["conversations"] })
+      queryClient.invalidateQueries({ queryKey: ["notifications"] })
+    },
   })
 }
 
@@ -97,27 +101,35 @@ export function useSetConversationState(conversationId: string) {
   })
 }
 
-export function useTemplates() {
-  return useQuery({ queryKey: ["templates"], queryFn: getTemplates })
+export function useTemplates(propertyId: string, page: number) {
+  return useQuery({
+    queryKey: ["templates", propertyId, page],
+    queryFn: () => getTemplates(propertyId, { page: String(page) }),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useSaveTemplate(templateId: string) {
+export function useSaveTemplate(propertyId: string, templateId?: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (values: TemplateFormValues) => saveTemplate(templateId, values),
+    mutationFn: (values: TemplateFormValues) =>
+      templateId ? updateTemplate(templateId, values) : createTemplate(propertyId, values),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["templates"] }),
   })
 }
 
-export function useQuickReplies() {
-  return useQuery({ queryKey: ["quick-replies"], queryFn: getQuickReplies })
+export function useQuickReplies(propertyId: string, query: Parameters<typeof getQuickReplies>[1]) {
+  return useQuery({
+    queryKey: ["quick-replies", propertyId, query],
+    queryFn: () => getQuickReplies(propertyId, query),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useAddQuickReply() {
+export function useAddQuickReply(propertyId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: addQuickReply,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["quick-replies"] }),
+    mutationFn: (values: QuickReplyFormValues) => createQuickReply(propertyId, values),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["quick-replies"] }),
   })
 }

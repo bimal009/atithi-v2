@@ -1,6 +1,6 @@
 "use client"
 
-import { parseAsString, useQueryState } from "nuqs"
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
@@ -15,20 +15,20 @@ import {
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SearchInput } from "@/components/shared/filters"
 import { TableEmpty } from "@/components/shared/table-empty"
+import { TablePagination } from "@/components/shared/table-pagination"
 
 import { useQuickReplies } from "../client/use-inbox"
 import { AddQuickReplyDialog } from "../components/add-quick-reply-dialog"
 import { InboxTabs } from "../components/inbox-tabs"
 
 export function QuickRepliesPage({ propertyId }: { propertyId: string }) {
-  const [q, setQ] = useQueryState("q", parseAsString.withDefault(""))
-  const { data: replies } = useQuickReplies()
+  const [{ q, page }, setParams] = useQueryStates({
+    q: parseAsString.withDefault(""),
+    page: parseAsInteger.withDefault(1),
+  })
+  const { data: replies } = useQuickReplies(propertyId, { q, page: String(page) })
 
   if (!replies) return <PageSkeleton />
-
-  const matches = replies.filter((reply) =>
-    `${reply.shortcut} ${reply.text}`.toLowerCase().includes(q.toLowerCase())
-  )
 
   return (
     <Page>
@@ -36,21 +36,20 @@ export function QuickRepliesPage({ propertyId }: { propertyId: string }) {
         title="Quick replies"
         description="Short answers to common questions. Pick one from the reply box."
       >
-        <AddQuickReplyDialog />
+        <AddQuickReplyDialog propertyId={propertyId} />
       </PageHeader>
       <InboxTabs propertyId={propertyId} />
-      <SearchInput placeholder="Search replies" value={q} onChange={(value) => setQ(value)} />
-      <Card className="py-0">
+      <SearchInput placeholder="Search replies" value={q} onChange={(value) => setParams({ q: value, page: 1 })} />
+      <Card className="gap-0 py-0">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Shortcut</TableHead>
               <TableHead>Reply</TableHead>
-              <TableHead className="text-right">Used this month</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {matches.map((reply) => (
+            {replies.items.map((reply) => (
               <TableRow key={reply.shortcut}>
                 <TableCell>
                   <Badge variant="accent" className="font-mono">
@@ -58,12 +57,12 @@ export function QuickRepliesPage({ propertyId }: { propertyId: string }) {
                   </Badge>
                 </TableCell>
                 <TableCell className="min-w-72 whitespace-normal">{reply.text}</TableCell>
-                <TableCell className="text-right tabular-nums">{reply.used}</TableCell>
               </TableRow>
             ))}
-            {matches.length === 0 && <TableEmpty columns={3} title="No replies match" />}
+            {replies.items.length === 0 && <TableEmpty columns={2} title={q ? "No replies match" : "No quick replies yet"} />}
           </TableBody>
         </Table>
+        <TablePagination page={page} total={replies.total} noun="replies" onPageChange={(value) => setParams({ page: value })} />
       </Card>
     </Page>
   )

@@ -72,7 +72,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-12! rounded-2xl! border-input/40 shadow-none!">
+      <InputGroup className="h-12! rounded-xl! border-input/40 shadow-none!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(

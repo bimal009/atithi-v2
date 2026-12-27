@@ -23,10 +23,10 @@ import { useQuickReplies, useSendMessage } from "../client/use-inbox"
 import { messageFormSchema, type MessageFormValues } from "../schema"
 import { inboxParams } from "../search-params"
 
-export function MessageComposer({ conversationId }: { conversationId: string }) {
+export function MessageComposer({ conversationId, propertyId }: { conversationId: string; propertyId: string }) {
   const [, setParams] = useQueryStates(inboxParams)
   const sendMessage = useSendMessage(conversationId)
-  const { data: quickReplies = [] } = useQuickReplies()
+  const { data: quickReplies } = useQuickReplies(propertyId, { limit: "100" })
   const form = useForm<MessageFormValues>({
     resolver: zodResolver(messageFormSchema),
     defaultValues: { text: "" },
@@ -64,7 +64,8 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
                     Quick reply
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-80">
-                    {quickReplies.map((reply) => (
+                    {quickReplies?.items.length === 0 && <DropdownMenuItem disabled>No quick replies yet</DropdownMenuItem>}
+                    {quickReplies?.items.map((reply) => (
                       <DropdownMenuItem
                         key={reply.shortcut}
                         onClick={() => form.setValue("text", reply.text)}

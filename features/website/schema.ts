@@ -28,8 +28,10 @@ export const websiteFormSchema = z.object({
 
 export type WebsiteFormValues = z.infer<typeof websiteFormSchema>
 
+export const templateIds = ["haven", "courtyard", "riverbank", "lodge"] as const
+
 export type WebsiteTemplate = {
-  id: string
+  id: (typeof templateIds)[number]
   name: string
   description: string
 }
@@ -58,3 +60,16 @@ export const domainSchema = z.object({
 })
 
 export type DomainValues = z.infer<typeof domainSchema>
+
+export const websiteSchema = z.object({
+  template: z.enum(templateIds),
+  content: websiteFormSchema,
+  bookingEngine: bookingEngineSchema,
+  seo: seoSchema,
+})
+
+export const updateWebsiteSchema = websiteSchema.partial().extend({
+  publish: z.boolean().optional(),
+})
+
+export type UpdateWebsite = z.infer<typeof updateWebsiteSchema>

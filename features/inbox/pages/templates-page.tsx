@@ -1,7 +1,9 @@
 "use client"
 
-import { parseAsString, useQueryState } from "nuqs"
+import { PlusIcon } from "lucide-react"
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
   Table,
@@ -13,6 +15,8 @@ import {
 } from "@/components/ui/table"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 import { SectionCard } from "@/components/shared/section-card"
+import { TableEmpty } from "@/components/shared/table-empty"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { formatDate } from "@/lib/format"
 
 import { useTemplates } from "../client/use-inbox"
@@ -20,61 +24,72 @@ import { InboxTabs } from "../components/inbox-tabs"
 import { TemplateForm } from "../components/template-form"
 
 export function TemplatesPage({ propertyId }: { propertyId: string }) {
-  const [templateId, setTemplateId] = useQueryState(
-    "template",
-    parseAsString.withDefault("arrival-details")
-  )
-  const { data: templates } = useTemplates()
+  const [{ template: templateId, page }, setParams] = useQueryStates({
+    template: parseAsString,
+    page: parseAsInteger.withDefault(1),
+  })
+  const { data: templates } = useTemplates(propertyId, page)
 
   if (!templates) return <PageSkeleton />
 
-  const selected = templates.find((template) => template.id === templateId) ?? templates[0]
+  const selected =
+    templateId === "new"
+      ? undefined
+      : (templates.items.find((template) => template.id === templateId) ?? templates.items[0])
 
   return (
     <Page>
       <PageHeader
         title="Message templates"
-        description="Longer messages with guest details filled in. Used by staff and by automation."
-      />
+        description="Longer messages your team can reuse."
+      >
+        <Button onClick={() => setParams({ template: "new" })}>
+          <PlusIcon />
+          New template
+        </Button>
+      </PageHeader>
       <InboxTabs propertyId={propertyId} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <Card className="py-0">
+        <Card className="gap-0 py-0">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Template</TableHead>
-                <TableHead>Channels</TableHead>
-                <TableHead className="text-right">Used</TableHead>
                 <TableHead>Updated</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {templates.map((template) => (
+              {templates.items.map((template) => (
                 <TableRow
                   key={template.id}
-                  data-state={template.id === selected.id ? "selected" : undefined}
+                  data-state={template.id === selected?.id ? "selected" : undefined}
                 >
                   <TableCell>
                     <button
                       type="button"
                       className="font-medium hover:underline"
-                      onClick={() => setTemplateId(template.id)}
+                      onClick={() => setParams({ template: template.id })}
                     >
                       {template.name}
                     </button>
                   </TableCell>
-                  <TableCell>{template.channels}</TableCell>
-                  <TableCell className="text-right tabular-nums">{template.used}</TableCell>
                   <TableCell className="tabular-nums">
-                    {formatDate(template.updated, "d MMM yyyy")}
+                    {formatDate(template.updatedAt, "d MMM yyyy")}
                   </TableCell>
                 </TableRow>
               ))}
+              {templates.items.length === 0 && <TableEmpty columns={2} title="No templates yet" />}
             </TableBody>
           </Table>
+          <TablePagination page={page} total={templates.total} noun="templates" onPageChange={(value) => setParams({ page: value, template: null })} />
         </Card>
-        <SectionCard title="Edit template">
-          <TemplateForm key={selected.id} template={selected} />
+        <SectionCard title={selected ? "Edit template" : "New template"}>
+          <TemplateForm
+            key={selected?.id ?? "new"}
+            propertyId={propertyId}
+            template={selected}
+            onCreated={(id) => setParams({ template: id })}
+          />
         </SectionCard>
       </div>
     </Page>

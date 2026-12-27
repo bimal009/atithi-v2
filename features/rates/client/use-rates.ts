@@ -3,7 +3,6 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import {
   createRatePlan,
   deleteRatePlan,
-  getAvailability,
   getRatePlans,
   getRoomPrices,
   saveRoomPrices,
@@ -49,15 +48,13 @@ export function useDeleteRatePlan() {
   })
 }
 
-export function useAvailability() {
-  return useQuery({ queryKey: ["availability"], queryFn: getAvailability })
-}
-
-export function useRoomPrices(propertyId: string, from: string, to: string) {
+export function useRoomPrices(propertyId: string, query: Parameters<typeof getRoomPrices>[1]) {
   return useQuery({
-    queryKey: ["room-prices", propertyId, from, to],
-    queryFn: () => getRoomPrices(propertyId, from, to),
-    enabled: from !== "" && to !== "",
+    queryKey: ["room-prices", propertyId, query],
+    queryFn: () => getRoomPrices(propertyId, query),
+    // An empty roomTypeId means no room is chosen yet.
+    enabled: query.from !== "" && query.to !== "" && query.roomTypeId !== "",
+    placeholderData: keepPreviousData,
   })
 }
 

@@ -17,7 +17,7 @@ export function SettingsShell({
   const base = `/properties/${propertyId}`
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-5xl">
       <PageHeader title={title} description={description} />
       <LinkTabs
         items={[

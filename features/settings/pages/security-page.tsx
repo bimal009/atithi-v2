@@ -7,16 +7,16 @@ import { SecurityForm } from "../components/security-form"
 import { SettingsShell } from "../components/settings-shell"
 
 export function SecurityPage({ propertyId }: { propertyId: string }) {
-  const { data: settings } = useSettings()
+  const { data: settings } = useSettings(propertyId)
 
-  if (!settings) return <PageSkeleton />
+  if (!settings) return <PageSkeleton variant="settings" />
 
   return (
     <SettingsShell propertyId={propertyId}
       title="Property security"
-      description="Protects guest details and money at this property."
+      description="Saved for later. These rules are not enforced yet."
     >
-      <SecurityForm values={settings.security} />
+      <SecurityForm propertyId={propertyId} values={settings.security} />
     </SettingsShell>
   )
 }

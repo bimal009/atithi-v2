@@ -1,6 +1,6 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import {
   ChartContainer,
@@ -40,16 +40,16 @@ export function TrendChart({ data, config, format, className }: ChartProps) {
   const keys = Object.keys(config)
   return (
     <ChartContainer config={config} className={cn("aspect-auto h-64 w-full", className)}>
-      <LineChart data={data} accessibilityLayer margin={{ right: 12 }}>
+      <AreaChart data={data} accessibilityLayer margin={{ right: 12 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
         <YAxis tickLine={false} axisLine={false} width={48} tickFormatter={format} />
         <ChartTooltip content={<ChartTooltipContent />} />
         {keys.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
         {keys.map((key) => (
-          <Line key={key} dataKey={key} stroke={`var(--color-${key})`} strokeWidth={2} dot={false} type="monotone" isAnimationActive={false} />
+          <Area key={key} dataKey={key} stroke={`var(--color-${key})`} strokeWidth={2} fill={`var(--color-${key})`} fillOpacity={0.08} type="monotone" isAnimationActive={false} />
         ))}
-      </LineChart>
+      </AreaChart>
     </ChartContainer>
   )
 }

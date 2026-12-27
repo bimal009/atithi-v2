@@ -20,10 +20,10 @@ export function NewVenueBookingPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const { data: venues } = useVenues(propertyId)
 
-  if (!venues) return <PageSkeleton />
+  if (!venues) return <PageSkeleton variant="form" />
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-6xl">
       <PageHeader
         back={{ href: `${base}/venues/bookings`, label: "Venue bookings" }}
         title="New venue booking"

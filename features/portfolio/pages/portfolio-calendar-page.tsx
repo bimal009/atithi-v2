@@ -17,7 +17,7 @@ import { TwoLine } from "@/components/shared/two-line"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-import { useOccupancy } from "../client/use-portfolio"
+import { usePortfolio } from "../client/use-portfolio"
 
 const LEVELS = [
   { label: "Under 60%", min: 0, className: "bg-accent" },
@@ -26,20 +26,14 @@ const LEVELS = [
   { label: "95% or more", min: 95, className: "bg-primary text-primary-foreground" },
 ]
 
-const events = [
-  { date: "25 Dec", title: "Christmas", description: "High demand in Pokhara and Kathmandu" },
-  { date: "30 Dec", title: "Tamu Lhosar", description: "Public holiday, Pokhara fills early" },
-  { date: "31 Dec", title: "New Year street festival", description: "Lakeside, Pokhara" },
-]
-
 export function PortfolioCalendarPage() {
-  const { data } = useOccupancy()
+  const { data } = usePortfolio()
 
   if (!data) return <PageSkeleton />
 
-  const fullNights = data.rows
-    .flatMap(({ property, sold }) =>
-      sold.map((count, index) => ({
+  const fullNights = data.properties
+    .flatMap((property) =>
+      property.sold.map((count, index) => ({
         property,
         date: data.days[index],
         left: property.rooms - count,
@@ -71,13 +65,13 @@ export function PortfolioCalendarPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.rows.map(({ property, sold }) => (
+            {data.properties.map((property) => (
               <TableRow key={property.id} className="hover:bg-transparent">
                 <TableCell>
                   <TwoLine title={property.name} description={`${property.rooms} rooms`} />
                 </TableCell>
-                {sold.map((count, index) => {
-                  const share = Math.round((count / property.rooms) * 100)
+                {property.sold.map((count, index) => {
+                  const share = property.rooms ? Math.round((count / property.rooms) * 100) : 0
                   const level = LEVELS.findLast((item) => share >= item.min)!
                   return (
                     <TableCell key={data.days[index]} className="px-0.5 last:pr-3">
@@ -107,49 +101,37 @@ export function PortfolioCalendarPage() {
           ))}
         </div>
       </Card>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <SectionCard title="Events and holidays">
-          <ul className="flex flex-col gap-3 text-sm">
-            {events.map((event) => (
-              <li key={event.title} className="flex gap-3">
-                <span className="w-14 shrink-0 text-muted-foreground tabular-nums">{event.date}</span>
-                <TwoLine title={event.title} description={event.description} />
-              </li>
-            ))}
-          </ul>
-        </SectionCard>
-        <SectionCard title="Nearly full nights" flush>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Night</TableHead>
-                <TableHead>Property</TableHead>
-                <TableHead className="text-right">Rooms left</TableHead>
-                <TableHead>
-                  <span className="sr-only">Action</span>
-                </TableHead>
+      <SectionCard title="Nearly full nights" flush>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Night</TableHead>
+              <TableHead>Property</TableHead>
+              <TableHead className="text-right">Rooms left</TableHead>
+              <TableHead>
+                <span className="sr-only">Action</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {fullNights.map((night) => (
+              <TableRow key={night.property.id + night.date}>
+                <TableCell>{formatDate(night.date, "EEE d MMM")}</TableCell>
+                <TableCell>{night.property.name}</TableCell>
+                <TableCell className="text-right tabular-nums">{night.left}</TableCell>
+                <TableCell className="text-right">
+                  <Link
+                    href={`/properties/${night.property.id}/availability`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Adjust price
+                  </Link>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {fullNights.map((night) => (
-                <TableRow key={night.property.id + night.date}>
-                  <TableCell>{formatDate(night.date, "EEE d MMM")}</TableCell>
-                  <TableCell>{night.property.name}</TableCell>
-                  <TableCell className="text-right tabular-nums">{night.left}</TableCell>
-                  <TableCell className="text-right">
-                    <Link
-                      href={`/properties/${night.property.id}/availability`}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      Adjust price
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </SectionCard>
-      </div>
+            ))}
+          </TableBody>
+        </Table>
+      </SectionCard>
     </Page>
   )
 }

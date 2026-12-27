@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { metaWebhookSchema } from "@/features/integrations/schema";
 import type { MessageType } from "@/lib/core/types";
 import { db } from "@/lib/db/db";
 import { decrypt } from "@/lib/encrypt";
-import { conversation, message } from "@/lib/db/schema";
+import { conversation, message, notification } from "@/lib/db/schema";
 
 // Public: Meta calls these. The signature proves a message really came from Meta.
 function signedByMeta(body: string, header: string | undefined) {
@@ -122,10 +122,24 @@ export const metaWebhookRoutes = new Hono()
           .returning({ id: message.id });
         // A message Meta sends again must not reopen an answered chat.
         if (saved) {
-          await db
+          const [chat] = await db
             .update(conversation)
             .set({ status: "waiting", lastMessageAt: new Date() })
-            .where(eq(conversation.id, thread.id));
+            .where(eq(conversation.id, thread.id))
+            .returning({ contactName: conversation.contactName });
+
+          // One unread notification for each chat, so a burst of messages does not fill the list.
+          const href = `/properties/${page.propertyId}/inbox?chat=${thread.id}`;
+          await db
+            .delete(notification)
+            .where(and(eq(notification.propertyId, page.propertyId), eq(notification.href, href), isNull(notification.readAt)));
+          await db.insert(notification).values({
+            propertyId: page.propertyId,
+            kind: "message",
+            title: `Message from ${chat.contactName ?? "a guest"}`,
+            description: type === "text" || type === "link" ? (content ?? "") : "Sent an attachment",
+            href,
+          });
         }
       }
     }

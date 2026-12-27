@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Notifications" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/settings/notifications">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="settings" />}>
       {params.then(({ propertyId }) => (
         <NotificationsPage propertyId={propertyId} />
       ))}

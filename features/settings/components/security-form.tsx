@@ -13,8 +13,8 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { useSaveSettings } from "../client/use-settings"
 import { securitySchema, type SecurityValues } from "../schema"
 
-export function SecurityForm({ values }: { values: SecurityValues }) {
-  const save = useSaveSettings()
+export function SecurityForm({ propertyId, values }: { propertyId: string; values: SecurityValues }) {
+  const save = useSaveSettings(propertyId)
   const form = useForm<SecurityValues>({
     resolver: zodResolver(securitySchema),
     defaultValues: values,

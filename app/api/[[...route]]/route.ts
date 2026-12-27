@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "@/lib/errors";
 import { assistantRoutes } from "./assistant";
 import { authRoutes } from "./auth";
 import { chatRoutes } from "./chat";
+import { dashboardRoutes } from "./dashboard";
 import { floorRoutes } from "./floor";
 import { guestRoutes } from "./guest";
 import { imageRoutes } from "./image";
@@ -16,6 +17,15 @@ import { facebookRoutes } from "./integrations/facebook";
 import { metaWebhookRoutes } from "./webhook";
 import { memberRoutes } from "./member";
 import { organizationRoutes } from "./organization";
+import { portfolioRoutes } from "./portfolio";
+import { reportRoutes } from "./report";
+import { websiteRoutes } from "./website";
+import { settingsRoutes } from "./settings";
+import { replyRoutes } from "./reply";
+import { venueBookingRoutes } from "./venue-booking";
+import { maintenanceRoutes } from "./maintenance";
+import { notificationRoutes } from "./notification";
+import { paymentRoutes } from "./payment";
 import { priceRoutes } from "./price";
 import { propertyRoutes } from "./property";
 import { roomRoutes } from "./room";
@@ -44,6 +54,16 @@ const routes = app
   .route("/price", priceRoutes)
   .route("/reservation", reservationRoutes)
   .route("/guest", guestRoutes)
+  .route("/payment", paymentRoutes)
+  .route("/dashboard", dashboardRoutes)
+  .route("/portfolio", portfolioRoutes)
+  .route("/report", reportRoutes)
+  .route("/website", websiteRoutes)
+  .route("/settings", settingsRoutes)
+  .route("/reply", replyRoutes)
+  .route("/venue-booking", venueBookingRoutes)
+  .route("/maintenance", maintenanceRoutes)
+  .route("/notification", notificationRoutes)
   .route("/member", memberRoutes)
   .route("/assistant", assistantRoutes)
   .route("/integrations/facebook", facebookRoutes)

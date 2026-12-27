@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { CalendarHeartIcon, PartyPopperIcon, PlusIcon } from "lucide-react"
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -22,23 +23,26 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
+import { SearchInput } from "@/components/shared/filters"
+import { TableEmpty } from "@/components/shared/table-empty"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { TwoLine } from "@/components/shared/two-line"
 import { formatDate, formatNpr, plural } from "@/lib/format"
 
 import { useVenueBookings, useVenues } from "../client/use-venues"
-import { venueTotal } from "../schema"
 
 export function VenueBookingsPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
+  const [params, setParams] = useQueryStates({
+    q: parseAsString.withDefault(""),
+    page: parseAsInteger.withDefault(1),
+  })
   const { data: venues } = useVenues(propertyId)
-  const { data: bookings } = useVenueBookings()
+  const { data: bookings } = useVenueBookings(propertyId, { q: params.q, page: String(params.page) })
 
   if (!venues || !bookings) return <PageSkeleton />
 
-  const rows = bookings.flatMap((booking) => {
-    const venue = venues.find((item) => item.id === booking.venueId)
-    return venue ? [{ booking, venue }] : []
-  })
+  const empty = bookings.total === 0 && !params.q
 
   const newBooking = (
     <Link href={`${base}/venues/bookings/new`} className={buttonVariants()}>
@@ -50,9 +54,9 @@ export function VenueBookingsPage({ propertyId }: { propertyId: string }) {
   return (
     <Page>
       <PageHeader title="Venue bookings" description="Weddings, parties and meetings, soonest first.">
-        {rows.length > 0 && newBooking}
+        {!empty && newBooking}
       </PageHeader>
-      {rows.length === 0 ? (
+      {empty ? (
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -76,6 +80,8 @@ export function VenueBookingsPage({ propertyId }: { propertyId: string }) {
           </EmptyContent>
         </Empty>
       ) : (
+        <>
+        <SearchInput placeholder="Customer, phone, venue or ID" value={params.q} onChange={(q) => setParams({ q, page: 1 })} />
         <Card className="gap-0 py-0">
           <Table>
             <TableHeader>
@@ -90,29 +96,29 @@ export function VenueBookingsPage({ propertyId }: { propertyId: string }) {
               </TableRow>
             </TableHeader>
             <TableBody className="tabular-nums">
-              {rows.map(({ booking, venue }) => {
-                const total = venueTotal(venue, booking)
-                return (
+              {bookings.items.map((booking) => (
                   <TableRow key={booking.id}>
                     <TableCell>
                       <TwoLine title={booking.customer} description={`${booking.occasion}, +977 ${booking.phone}`} />
                     </TableCell>
-                    <TableCell>{venue.name}</TableCell>
+                    <TableCell>{booking.venue.name}</TableCell>
                     <TableCell>
                       <TwoLine title={formatDate(booking.date, "d MMM yyyy")} description={booking.hours ? `${booking.slot}, ${plural(booking.hours, "hour")}` : booking.slot} />
                     </TableCell>
                     <TableCell className="text-right">{booking.guests}</TableCell>
-                    <TableCell className="text-right">{formatNpr(total)}</TableCell>
+                    <TableCell className="text-right">{formatNpr(booking.total)}</TableCell>
                     <TableCell className="text-right">{formatNpr(booking.advance)}</TableCell>
                     <TableCell className="text-right font-semibold">
-                      {formatNpr(Math.max(0, total - booking.advance))}
+                      {formatNpr(Math.max(0, booking.total - booking.advance))}
                     </TableCell>
                   </TableRow>
-                )
-              })}
+              ))}
+              {bookings.items.length === 0 && <TableEmpty columns={7} title="No bookings match" onClear={() => setParams(null)} />}
             </TableBody>
           </Table>
+          <TablePagination page={params.page} total={bookings.total} noun="bookings" onPageChange={(page) => setParams({ page })} />
         </Card>
+        </>
       )}
     </Page>
   )

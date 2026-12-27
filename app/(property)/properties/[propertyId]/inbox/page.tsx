@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Inbox" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/inbox">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="inbox" />}>
       {params.then(({ propertyId }) => (
         <InboxPage propertyId={propertyId} />
       ))}

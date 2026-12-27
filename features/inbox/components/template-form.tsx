@@ -11,25 +11,38 @@ import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { InputField, TextareaField } from "@/components/shared/form-fields"
 
+import type { getTemplates } from "../api/inbox"
 import { useSaveTemplate } from "../client/use-inbox"
 import {
   templateFormSchema,
-  type MessageTemplate,
   type TemplateFormValues,
 } from "../schema"
 
+type MessageTemplate = Awaited<ReturnType<typeof getTemplates>>["items"][number]
+
 const variables = ["guest_name", "room_type", "check_in_time", "balance_due", "map_link"]
 
-export function TemplateForm({ template }: { template: MessageTemplate }) {
-  const saveTemplate = useSaveTemplate(template.id)
+export function TemplateForm({
+  propertyId,
+  template,
+  onCreated,
+}: {
+  propertyId: string
+  template?: MessageTemplate
+  onCreated: (templateId: string) => void
+}) {
+  const saveTemplate = useSaveTemplate(propertyId, template?.id)
   const form = useForm<TemplateFormValues>({
     resolver: zodResolver(templateFormSchema),
-    defaultValues: { name: template.name, text: template.text },
+    defaultValues: { name: template?.name ?? "", text: template?.text ?? "" },
   })
 
   const onSubmit = form.handleSubmit((values) =>
     saveTemplate.mutate(values, {
-      onSuccess: () => toast.add({ title: "Template saved", type: "success" }),
+      onSuccess: (saved) => {
+        toast.add({ title: "Template saved", type: "success" })
+        onCreated(saved.id)
+      },
     })
   )
 

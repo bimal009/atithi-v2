@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Booking policies" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/settings/policies">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="settings" />}>
       {params.then(({ propertyId }) => (
         <PoliciesPage propertyId={propertyId} />
       ))}

@@ -19,7 +19,7 @@ export function IntegrationsPage({ propertyId }: { propertyId: string }) {
   const { data: connections, error } = useConnections(propertyId)
 
   if (error) return <p className="m-auto text-sm text-muted-foreground">{error.message}</p>
-  if (!connections) return <PageSkeleton />
+  if (!connections) return <PageSkeleton variant="cards" />
 
   return (
     <Page>

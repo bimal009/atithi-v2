@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { PageQuerySchema } from "@/lib/types/schema/responses"
+
 import type { Channel } from "@/lib/constants"
 import { CONVERSATION_STATUS, type MessageStatus, type MessageType } from "@/lib/core/types"
 
@@ -58,12 +60,6 @@ export const templateFormSchema = z.object({
 })
 
 export type TemplateFormValues = z.infer<typeof templateFormSchema>
-export type MessageTemplate = TemplateFormValues & {
-  id: string
-  channels: string
-  used: number
-  updated: string
-}
 
 export const quickReplyFormSchema = z.object({
   shortcut: z
@@ -73,4 +69,7 @@ export const quickReplyFormSchema = z.object({
 })
 
 export type QuickReplyFormValues = z.infer<typeof quickReplyFormSchema>
-export type QuickReply = QuickReplyFormValues & { used: number }
+export const replyListSchema = PageQuerySchema.extend({
+  q: z.string().trim().default(""),
+})
+

@@ -1,8 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { delay } from "@/lib/delay";
-
-import { roomTypes } from "../api/data";
 import {
   createRoomType,
   deleteRoomType,
@@ -10,14 +7,6 @@ import {
   updateRoomType,
 } from "../api/room-type";
 import type { RoomTypeFormValues } from "../schema";
-
-// For the screens that still run on sample data.
-export function useSampleRoomTypes() {
-  return useQuery({
-    queryKey: ["sample-room-types"],
-    queryFn: () => delay(roomTypes),
-  });
-}
 
 export function useRoomTypes(propertyId: string) {
   return useQuery({

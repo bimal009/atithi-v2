@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Invoice" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/invoices/[invoiceId]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="document" />}>
       {params.then(({ propertyId, invoiceId }) => (
         <InvoicePage propertyId={propertyId} invoiceId={invoiceId} />
       ))}

@@ -20,16 +20,17 @@ import { TableEmpty } from "@/components/shared/table-empty"
 import { TwoLine } from "@/components/shared/two-line"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { formatNumber, plural, todayDate } from "@/lib/format"
-import type { ReservationRow } from "@/features/reservations/api/reservations"
 import { SOURCE_CHANNEL } from "@/features/reservations/schema"
 
+import type { Dashboard } from "../api/dashboard"
+
 const TABS = {
-  Arriving: (item: ReservationRow) =>
+  Arriving: (item: Dashboard["today"][number]) =>
     item.checkIn === todayDate() && item.status === "Confirmed",
-  Leaving: (item: ReservationRow) =>
+  Leaving: (item: Dashboard["today"][number]) =>
     item.checkOut === todayDate() && item.status === "Checked in",
-  "In house": (item: ReservationRow) => item.status === "Checked in",
-  Requests: (item: ReservationRow) => item.status === "Pending",
+  "In house": (item: Dashboard["today"][number]) => item.status === "Checked in",
+  Requests: (item: Dashboard["today"][number]) => item.status === "Pending",
 }
 
 const tabNames = ["Arriving", "Leaving", "In house", "Requests"] as const
@@ -38,7 +39,7 @@ export function TodayTable({
   reservations,
   base,
 }: {
-  reservations: ReservationRow[]
+  reservations: Dashboard["today"]
   base: string
 }) {
   const [tab, setTab] = useQueryState(

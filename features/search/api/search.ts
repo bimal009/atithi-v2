@@ -7,7 +7,6 @@ export async function getSearchIndex() {
   const results: SearchResult[] = [
     ...properties.map((item) => ({
       id: item.id,
-      group: "Properties" as const,
       title: item.name,
       description: `${item.type}, ${item.province}`,
       href: `/properties/${item.id}`,

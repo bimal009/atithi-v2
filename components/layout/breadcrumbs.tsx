@@ -27,6 +27,8 @@ const NAMED = ["guests", "room-types"]
 
 const toLabel = (segment: string, parent?: string) => {
   if (LABELS[segment]) return LABELS[segment]
+  // Ids are not names.
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(segment)) return "Details"
   if (/^[A-Z]/.test(segment)) return segment
   const words = segment.replaceAll("-", " ")
   if (parent && NAMED.includes(parent)) {

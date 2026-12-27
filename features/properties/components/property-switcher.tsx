@@ -29,7 +29,7 @@ export function PropertySwitcher({ propertyId }: { propertyId?: string }) {
         render={
           <SidebarMenuButton
             size="lg"
-            className="gap-2 bg-white/70 px-2 ring-1 ring-sidebar-border ring-inset"
+            className="gap-2 bg-white px-2 ring-1 ring-sidebar-border ring-inset"
           />
         }
       >

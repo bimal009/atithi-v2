@@ -1,8 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import { BanknoteIcon } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldTitle } from "@/components/ui/field"
@@ -34,6 +35,13 @@ export function PriceForm({
     },
   })
 
+  const selected = useWatch({ control: form.control, name: "roomTypeId" })
+  // Kept so the chosen room type stays listed when a search or page hides it.
+  const [kept, setKept] = useState(roomTypes[0])
+  const shown = roomTypes.find((type) => type.id === selected)
+  if (shown && shown !== kept) setKept(shown)
+  const options = shown ? roomTypes : [kept, ...roomTypes]
+
   const submit = (values: PriceFormValues) =>
     save.mutate(values, {
       onSuccess: () => toast.add({ title: "Prices saved", type: "success" }),
@@ -45,23 +53,26 @@ export function PriceForm({
         control={form.control}
         name="roomTypeId"
         label="Room type"
-        options={roomTypes.map((type) => type.id)}
-        labels={Object.fromEntries(roomTypes.map((type) => [type.id, type.name]))}
+        options={options.map((type) => type.id)}
+        labels={Object.fromEntries(options.map((type) => [type.id, type.name]))}
       />
-      <DateField control={form.control} name="from" label="From" />
-      <DateField control={form.control} name="to" label="To" />
+      <div className="grid grid-cols-2 gap-3">
+        <DateField control={form.control} name="from" label="From" />
+        <DateField control={form.control} name="to" label="To" />
+      </div>
       <Controller
         control={form.control}
         name="weekdays"
         render={({ field }) => (
           <Field>
             <FieldTitle>Only on</FieldTitle>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-7 gap-1">
               {days.map((day, index) => (
                 <Button
                   key={day}
                   type="button"
                   size="sm"
+                  className="px-0"
                   variant={field.value.includes(index) ? "default" : "outline"}
                   aria-pressed={field.value.includes(index)}
                   onClick={() =>

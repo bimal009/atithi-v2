@@ -56,7 +56,7 @@ function Group({ group }: { group: NavGroup }) {
                 <SidebarMenuButton
                   isActive={isActive(item)}
                   tooltip={item.title}
-                  className="data-active:bg-primary data-active:text-primary-foreground data-active:hover:bg-primary data-active:hover:text-primary-foreground"
+                  className="data-active:[&_svg]:text-primary"
                   render={
                     <Link href={item.href} onClick={() => setOpenMobile(false)} />
                   }

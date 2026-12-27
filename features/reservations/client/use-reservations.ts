@@ -7,7 +7,6 @@ import {
 
 import {
   createReservation,
-  getAllReservations,
   getCalendar,
   getFreeRooms,
   getReservation,
@@ -23,13 +22,6 @@ export function useReservations(propertyId: string | null, filters: ReservationF
     queryKey: ["reservations", propertyId, filters],
     queryFn: () => getReservations(propertyId, filters),
     placeholderData: keepPreviousData,
-  })
-}
-
-export function useAllReservations(propertyId: string) {
-  return useQuery({
-    queryKey: ["reservations", propertyId, "all"],
-    queryFn: () => getAllReservations(propertyId),
   })
 }
 
@@ -49,10 +41,11 @@ export function useCalendar(propertyId: string, query: Parameters<typeof getCale
   })
 }
 
-export function useFreeRooms(propertyId: string, checkIn: string, checkOut: string) {
+export function useFreeRooms(propertyId: string, checkIn: string, checkOut: string, q: string) {
   return useQuery({
-    queryKey: ["reservations", propertyId, "free-rooms", checkIn, checkOut],
-    queryFn: () => getFreeRooms(propertyId, checkIn, checkOut),
+    queryKey: ["reservations", propertyId, "free-rooms", checkIn, checkOut, q],
+    queryFn: () => getFreeRooms(propertyId, checkIn, checkOut, q),
+    placeholderData: keepPreviousData,
     enabled: checkIn !== "" && checkOut > checkIn,
   })
 }
@@ -89,6 +82,7 @@ export function useTakePayment(reservationId: string) {
   return useMutation({
     mutationFn: (values: PaymentValues) => takePayment(reservationId, values),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payments"] })
       queryClient.invalidateQueries({ queryKey: ["reservations"] })
       queryClient.invalidateQueries({ queryKey: ["reservation", reservationId] })
       queryClient.invalidateQueries({ queryKey: ["guests"] })

@@ -143,12 +143,3 @@ export type UpdateRoomType = z.infer<typeof updateRoomTypeSchema>;
 
 export const roomTypeFormSchema = createRoomTypeSchema;
 export type RoomTypeFormValues = CreateRoomType;
-
-export type SampleRoomType = Omit<
-  RoomTypeFormValues,
-  "imageIds" | "maxChildren" | "ratePlans"
-> & {
-  id: string;
-  image: string;
-  numbers: number[];
-};

@@ -40,7 +40,7 @@ export function RoomsPage({ propertyId }: { propertyId: string }) {
   // Set while the dialog is open. Without a room it adds a new one.
   const [editing, setEditing] = useState<{ room?: Room }>()
 
-  if (!rooms || !roomTypes || !floors) return <PageSkeleton />
+  if (!rooms || !roomTypes || !floors) return <PageSkeleton variant="cards" />
 
   const matches = rooms.items
   const filtered = q !== "" || [type, floor, status].some((value) => value !== "All")

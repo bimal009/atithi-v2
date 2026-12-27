@@ -11,9 +11,11 @@ import {
   UserIcon,
 } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { addDays, format, parseISO } from "date-fns"
+import { useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -33,6 +35,7 @@ import {
   FieldTitle,
 } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/components/ui/toast"
 import { PriceLines } from "@/components/shared/description-list"
 import {
@@ -41,6 +44,7 @@ import {
   SelectField,
   TextareaField,
 } from "@/components/shared/form-fields"
+import { SearchInput } from "@/components/shared/filters"
 import { formatDate, formatNpr, formatNumber, plural, todayDate } from "@/lib/format"
 import type { RatePlan } from "@/features/rates/api/rates"
 import { useRoomPrices } from "@/features/rates/client/use-rates"
@@ -86,13 +90,15 @@ export function ReservationForm({
 
   const values = useWatch({ control: form.control }) as ReservationFormValues
   const { checkIn, checkOut } = values
-  const { data: free } = useFreeRooms(propertyId, checkIn, checkOut)
-  const { data: priceData } = useRoomPrices(propertyId, checkIn, checkOut)
-  const datePrices = priceData?.prices ?? []
+  const [search, setSearch] = useState("")
+  const { data: free, isLoading: loadingRooms } = useFreeRooms(propertyId, checkIn, checkOut, search)
+  const { data: priced } = useRoomPrices(propertyId, { from: checkIn, to: checkOut, roomTypeId: values.roomTypeId })
   const roomTypes = free?.roomTypes ?? []
   const freeRooms = free?.rooms
 
-  const roomType = roomTypes.find((type) => type.id === values.roomTypeId)
+  // Kept so the price stays when a search hides the chosen room type.
+  const [picked, setPicked] = useState<(typeof roomTypes)[number]>()
+  const roomType = roomTypes.find((type) => type.id === values.roomTypeId) ?? picked
   const plans = ratePlans.filter(
     (plan) => plan.active && plan.roomTypes.some((item) => item.roomTypeId === values.roomTypeId)
   )
@@ -105,7 +111,7 @@ export function ReservationForm({
         checkIn,
         checkOut,
         basePrice: roomType.basePrice,
-        datePrices: datePrices.filter((item) => item.roomTypeId === roomType.id),
+        datePrices: priced?.items.find((item) => item.id === roomType.id)?.prices ?? [],
         plan,
         roomExtra: plan?.roomTypes.find((item) => item.roomTypeId === roomType.id)?.extraPerNight,
         extraGuests,
@@ -156,6 +162,10 @@ export function ReservationForm({
             <CardDescription>Price per night, before tax</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
+            {/* Enter in the search box must not submit the booking. */}
+            <div onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}>
+              <SearchInput placeholder="Search room types" value={search} onChange={setSearch} />
+            </div>
             <Controller
               control={form.control}
               name="roomTypeId"
@@ -163,12 +173,16 @@ export function ReservationForm({
                 <Field data-invalid={fieldState.invalid}>
                   <RadioGroup
                     aria-label="Room type"
+                    className="grid gap-3 lg:grid-cols-2"
                     value={field.value}
                     onValueChange={(value) => {
                       field.onChange(value)
+                      setPicked(roomTypes.find((type) => type.id === value))
                       form.setValue("ratePlanId", NO_PLAN)
                     }}
                   >
+                    {loadingRooms &&
+                      Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-17 w-full" />)}
                     {roomTypes.map((type) => {
                       const free = freeRooms?.filter((room) => room.roomTypeId === type.id).length ?? 0
                       return (
@@ -197,6 +211,16 @@ export function ReservationForm({
                       )
                     })}
                   </RadioGroup>
+                  {free && roomTypes.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {search ? "No room type matches." : "No room types yet. "}
+                      {!search && (
+                        <Link href={`${base}/room-types`} className="font-medium text-foreground underline">
+                          Add one first
+                        </Link>
+                      )}
+                    </p>
+                  )}
                   <FieldError className="text-xs" errors={[fieldState.error]} />
                 </Field>
               )}

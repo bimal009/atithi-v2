@@ -3,34 +3,27 @@
 import { toast } from "@/components/ui/toast"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 
-import { usePublishWebsite, useWebsite } from "../client/use-website"
+import { useSaveWebsite, useWebsite } from "../client/use-website"
 
-export function PublishDialog() {
-  const { data: website } = useWebsite()
-  const publish = usePublishWebsite()
-  const changes = website?.changes ?? []
+export function PublishDialog({ propertyId }: { propertyId: string }) {
+  const { data: website } = useWebsite(propertyId)
+  const save = useSaveWebsite(propertyId)
 
   return (
     <ConfirmDialog
-      disabled={changes.length === 0}
-      title={`Publish ${changes.length} changes?`}
-      description={`They go live on ${website?.domain} in about a minute.`}
-      details={
-        <ul className="list-disc pl-5 text-sm">
-          {changes.map((change) => (
-            <li key={change}>{change}</li>
-          ))}
-        </ul>
-      }
+      disabled={!website?.unpublished}
+      title="Publish your website?"
+      description="Your latest saved text and template are marked as published."
       confirm="Publish now"
       confirmVariant="default"
       onConfirm={() =>
-        publish.mutate(undefined, {
-          onSuccess: () => toast.add({ title: "Website published", type: "success" }),
-        })
+        save.mutate(
+          { publish: true },
+          { onSuccess: () => toast.add({ title: "Website published", type: "success" }) },
+        )
       }
     >
-      {changes.length === 0 ? "Published" : "Publish"}
+      {website?.unpublished ? "Publish" : "Published"}
     </ConfirmDialog>
   )
 }

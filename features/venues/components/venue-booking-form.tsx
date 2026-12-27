@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import {
@@ -34,11 +35,12 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { toast } from "@/components/ui/toast"
 import { PriceLines } from "@/components/shared/description-list"
+import { SearchInput } from "@/components/shared/filters"
 import { DateField, InputField, SelectField } from "@/components/shared/form-fields"
 import { formatDate, formatNpr, plural } from "@/lib/format"
 
 import type { Venue } from "../api/venues"
-import { useCreateBooking } from "../client/use-venues"
+import { useCreateBooking, useVenuePage } from "../client/use-venues"
 import {
   bookingFormSchema,
   occasions,
@@ -50,7 +52,7 @@ import {
 export function VenueBookingForm({ propertyId, venues }: { propertyId: string; venues: Venue[] }) {
   const router = useRouter()
   const base = `/properties/${propertyId}`
-  const create = useCreateBooking()
+  const create = useCreateBooking(propertyId)
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
@@ -63,14 +65,20 @@ export function VenueBookingForm({ propertyId, venues }: { propertyId: string; v
   })
 
   const values = useWatch({ control: form.control })
-  const venue = venues.find((item) => item.id === values.venueId)
+  const [search, setSearch] = useState("")
+  // With no search this is the request the page already made.
+  const { data: found } = useVenuePage(propertyId, search ? { q: search } : {})
+  const options = found?.items ?? venues
+  // Kept so the price stays when a search hides the chosen hall.
+  const [picked, setPicked] = useState(venues.length === 1 ? venues[0] : undefined)
+  const venue = options.find((item) => item.id === values.venueId) ?? picked
   const guests = values.guests || 0
   const advance = values.advance || 0
   const total = venue ? venueTotal(venue, { guests, hours: values.hours || undefined }) : 0
   const timed = venue?.priceUnit === "Per hour" || venue?.priceUnit === "Per 6 hours"
 
   const onSubmit = form.handleSubmit((data) =>
-    create.mutate({ venue: venues.find((item) => item.id === data.venueId)!, values: data }, {
+    create.mutate(data, {
       onSuccess: () => {
         toast.add({ title: `Hall booked for ${data.customer}`, type: "success" })
         router.push(`${base}/venues/bookings`)
@@ -89,14 +97,26 @@ export function VenueBookingForm({ propertyId, venues }: { propertyId: string; v
           <CardHeader>
             <CardTitle>Choose a venue</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-4">
+            {/* Enter in the search box must not submit the booking. */}
+            <div onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}>
+              <SearchInput placeholder="Search venues" value={search} onChange={setSearch} />
+            </div>
             <Controller
               control={form.control}
               name="venueId"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <RadioGroup aria-label="Venue" value={field.value} onValueChange={field.onChange}>
-                    {venues.map((item) => (
+                  <RadioGroup
+                    aria-label="Venue"
+                    className="grid gap-3 lg:grid-cols-2"
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                      setPicked(options.find((item) => item.id === value))
+                    }}
+                  >
+                    {options.map((item) => (
                       <FieldLabel key={item.id} htmlFor={item.id}>
                         <Field orientation="horizontal">
                           <RadioGroupItem id={item.id} value={item.id} />
@@ -119,6 +139,7 @@ export function VenueBookingForm({ propertyId, venues }: { propertyId: string; v
                       </FieldLabel>
                     ))}
                   </RadioGroup>
+                  {options.length === 0 && <p className="text-sm text-muted-foreground">No venue matches.</p>}
                   <FieldError errors={[fieldState.error]} />
                 </Field>
               )}

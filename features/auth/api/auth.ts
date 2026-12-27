@@ -1,5 +1,4 @@
 import { authClient } from "@/lib/auth";
-import { delay } from "@/lib/delay";
 
 import type {
   ChangePasswordValues,
@@ -41,10 +40,26 @@ export async function logout() {
     throw new Error(error.message || "Something went wrong. Try again.");
 }
 
-export const forgotPassword = (values: ForgotPasswordValues) =>
-  delay({ email: values.email });
-export const resetPassword = (values: ResetPasswordValues) =>
-  delay({ ok: values.password.length > 0 });
+// Sending needs `sendResetPassword` in auth.ts. Until then Better Auth returns its own error.
+export async function forgotPassword({ email }: ForgotPasswordValues) {
+  const { error } = await authClient.requestPasswordReset({
+    email,
+    redirectTo: "/reset-password",
+  });
+  if (error)
+    throw new Error(error.message || "Something went wrong. Try again.");
+  return { email };
+}
+
+export async function resetPassword({ password }: ResetPasswordValues) {
+  const { error } = await authClient.resetPassword({
+    newPassword: password,
+    token: new URLSearchParams(window.location.search).get("token") ?? "",
+  });
+  if (error)
+    throw new Error(error.message || "Something went wrong. Try again.");
+  return true;
+}
 
 export async function changePassword({ current, next }: ChangePasswordValues) {
   const { error } = await authClient.changePassword({

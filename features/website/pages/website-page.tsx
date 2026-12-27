@@ -5,12 +5,12 @@ import { PencilIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { BarList } from "@/components/shared/charts"
 import { PriceLines } from "@/components/shared/description-list"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { useProperty } from "@/features/properties/client/use-properties"
-import { useSampleRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { formatDate } from "@/lib/format"
 
 import { websiteTemplates } from "../api/website"
 import { useWebsite } from "../client/use-website"
@@ -21,11 +21,11 @@ import { WebsiteTabs } from "../components/website-tabs"
 
 export function WebsitePage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
-  const { data: website } = useWebsite()
+  const { data: website } = useWebsite(propertyId)
   const { data: property } = useProperty(propertyId)
-  const { data: roomTypes } = useSampleRoomTypes()
+  const { data: roomTypes } = useRoomTypes(propertyId)
 
-  if (!website || !property || !roomTypes) return <PageSkeleton />
+  if (!website || !property || !roomTypes) return <PageSkeleton variant="cards" />
 
   return (
     <Page>
@@ -33,10 +33,10 @@ export function WebsitePage({ propertyId }: { propertyId: string }) {
         title={
           <>
             Website
-            <StatusBadge status="Live" />
+            <StatusBadge status={website.publishedAt ? "Live" : "Draft"} />
           </>
         }
-        description={`${website.domain}, last published ${website.lastPublished}.`}
+        description={website.publishedAt ? `Last published ${formatDate(website.publishedAt, "d MMMM")}.` : "Not published yet."}
       >
         <Link href={`${base}/website/editor`} className={buttonVariants()}>
           <PencilIcon />
@@ -45,26 +45,17 @@ export function WebsitePage({ propertyId }: { propertyId: string }) {
       </PageHeader>
       <WebsiteTabs propertyId={propertyId} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <BrowserFrame url={website.domain}>
+        <BrowserFrame url={property.name}>
           <SitePreview content={website.content} property={property} roomTypes={roomTypes} />
         </BrowserFrame>
         <div className="flex flex-col gap-5">
-          <SectionCard title={`${website.changes.length} changes not published`}>
+          <SectionCard title={website.unpublished ? "Changes not published" : "Up to date"}>
             <div className="flex flex-col items-start gap-4">
-              {website.changes.length > 0 ? (
-                <ul className="list-disc pl-5">
-                  {website.changes.map((change) => (
-                    <li key={change}>{change}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground">Guests see the latest version.</p>
-              )}
-              <PublishDialog />
+              <p className="text-muted-foreground">
+                The public website address is not available yet. This preview shows what guests will see.
+              </p>
+              <PublishDialog propertyId={propertyId} />
             </div>
-          </SectionCard>
-          <SectionCard title="Last 30 days" description="6,214 visitors">
-            <BarList items={website.visits} />
           </SectionCard>
           <SectionCard title="Setup">
             <PriceLines
@@ -73,7 +64,7 @@ export function WebsitePage({ propertyId }: { propertyId: string }) {
                   "Template",
                   websiteTemplates.find((template) => template.id === website.template)?.name,
                 ],
-                ["Domain", "Connected"],
+                ["Domain", "Not connected"],
                 ["Payments", "Taken at the property"],
               ]}
             />

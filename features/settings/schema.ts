@@ -1,6 +1,8 @@
-import { z } from "zod"
+import { z } from "zod";
 
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 14:00")
+const time = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 14:00");
 
 export const generalSchema = z.object({
   name: z.string().min(2, "Enter the property name"),
@@ -11,7 +13,7 @@ export const generalSchema = z.object({
   checkIn: time,
   checkOut: time,
   prefix: z.string().min(1, "Enter a prefix").max(4, "4 letters at most"),
-})
+});
 
 export const policiesSchema = z.object({
   cancellation: z.enum(["Flexible", "Moderate", "Strict"]),
@@ -20,16 +22,16 @@ export const policiesSchema = z.object({
   deposit: z.number("Enter a number").min(0).max(100, "100% at most"),
   releaseAfter: z.number("Enter a number").min(1, "At least 1 hour"),
   houseRules: z.string().max(500),
-})
+});
 
 export const taxesSchema = z.object({
   serviceCharge: z.number("Enter a number").min(0).max(100),
   vat: z.number("Enter a number").min(0).max(100),
   display: z.enum(["With tax on the website", "Before tax on the website"]),
-  vatNumber: z.string().regex(/^[\d ]{9,11}$/, "Nine digits"),
-})
+  vatNumber: z.string().regex(/^([\d ]{9,11})?$/, "Nine digits"),
+});
 
-export const alertChannels = ["inApp", "email", "whatsapp"] as const
+export const alertChannels = ["inApp", "email", "whatsapp"] as const;
 
 export const notificationsSchema = z.object({
   alerts: z.array(
@@ -38,10 +40,10 @@ export const notificationsSchema = z.object({
       inApp: z.boolean(),
       email: z.boolean(),
       whatsapp: z.boolean(),
-    })
+    }),
   ),
   quietTime: z.boolean(),
-})
+});
 
 export const securitySchema = z.object({
   twoStep: z.boolean(),
@@ -52,18 +54,29 @@ export const securitySchema = z.object({
   pinForExport: z.boolean(),
   hideIdPhotos: z.boolean(),
   hidePhones: z.boolean(),
-})
+});
 
-export type GeneralValues = z.infer<typeof generalSchema>
-export type PoliciesValues = z.infer<typeof policiesSchema>
-export type TaxesValues = z.infer<typeof taxesSchema>
-export type NotificationsValues = z.infer<typeof notificationsSchema>
-export type SecurityValues = z.infer<typeof securitySchema>
+export const settingsSchema = z.object({
+  general: generalSchema,
+  policies: policiesSchema,
+  taxes: taxesSchema,
+  notifications: notificationsSchema,
+  security: securitySchema,
+});
 
-export type Settings = {
-  general: GeneralValues
-  policies: PoliciesValues
-  taxes: TaxesValues
-  notifications: NotificationsValues
-  security: SecurityValues
-}
+export const updateSettingsSchema = settingsSchema.partial();
+
+export const staySchema = generalSchema.pick({
+  invoiceDates: true,
+  checkIn: true,
+  checkOut: true,
+  prefix: true,
+});
+
+export type GeneralValues = z.infer<typeof generalSchema>;
+export type PoliciesValues = z.infer<typeof policiesSchema>;
+export type TaxesValues = z.infer<typeof taxesSchema>;
+export type NotificationsValues = z.infer<typeof notificationsSchema>;
+export type SecurityValues = z.infer<typeof securitySchema>;
+export type StayValues = z.infer<typeof staySchema>;
+export type Settings = z.infer<typeof settingsSchema>;

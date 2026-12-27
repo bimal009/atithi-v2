@@ -7,6 +7,7 @@ import {
   FlagIcon,
   MapPinIcon,
   TextIcon,
+  UserIcon,
   WrenchIcon,
 } from "lucide-react"
 import { useForm } from "react-hook-form"
@@ -27,12 +28,12 @@ import { InputField, SelectField, TextareaField } from "@/components/shared/form
 import { useCreateIssue } from "../client/use-maintenance"
 import { issueFormSchema, priorities, type IssueFormValues } from "../schema"
 
-export function ReportIssueDialog() {
+export function ReportIssueDialog({ propertyId }: { propertyId: string }) {
   const [open, setOpen] = useState(false)
-  const createIssue = useCreateIssue()
+  const createIssue = useCreateIssue(propertyId)
   const form = useForm<IssueFormValues>({
     resolver: zodResolver(issueFormSchema),
-    defaultValues: { title: "", place: "", priority: "Normal", description: "" },
+    defaultValues: { title: "", place: "", priority: "Normal", description: "", assignee: "" },
   })
 
   const onSubmit = form.handleSubmit((values) =>
@@ -59,6 +60,7 @@ export function ReportIssueDialog() {
           <InputField control={form.control} name="title" icon={<WrenchIcon />} placeholder="Hot water is not working" label="What is wrong?" />
           <InputField control={form.control} name="place" icon={<MapPinIcon />} label="Where?" placeholder="Room 209" />
           <SelectField control={form.control} name="priority" icon={<FlagIcon />} placeholder="Choose a priority" label="Priority" options={priorities} />
+          <InputField control={form.control} name="assignee" icon={<UserIcon />} label="Assigned to (optional)" placeholder="Name of the person or company" />
           <TextareaField control={form.control} name="description" icon={<TextIcon />} placeholder="When it started and what you already tried." label="Details (optional)" />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>

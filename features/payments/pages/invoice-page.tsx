@@ -18,32 +18,36 @@ import { DemoButton } from "@/components/shared/demo-button"
 import { DescriptionList, PriceLines } from "@/components/shared/description-list"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { formatDate, formatNpr, formatNumber } from "@/lib/format"
+import { useOrganization } from "@/features/organization/client/use-organization"
 import { useProperty } from "@/features/properties/client/use-properties"
-
-import { invoiceTotals } from "../api/payments"
-import { useInvoice } from "../client/use-payments"
+import { useReservation } from "@/features/reservations/client/use-reservations"
 
 export function InvoicePage({ propertyId, invoiceId }: { propertyId: string; invoiceId: string }) {
   const base = `/properties/${propertyId}`
-  const { data: invoice } = useInvoice(invoiceId)
+  const { data: invoice } = useReservation(invoiceId)
   const { data: property } = useProperty(propertyId)
+  const { data: organization } = useOrganization()
 
   if (invoice === null) notFound()
-  if (!invoice || !property) return <PageSkeleton />
+  if (!invoice || !property || !organization) return <PageSkeleton variant="document" />
 
-  const { subtotal, service, vat, total } = invoiceTotals(invoice)
+  const subtotal = invoice.total - invoice.serviceCharge - invoice.vat
+  const status =
+    invoice.status === "Cancelled"
+      ? "Cancelled"
+      : invoice.paidAmount >= invoice.total ? "Paid" : invoice.paidAmount > 0 ? "Partial" : "Unpaid"
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-3xl">
       <PageHeader
         back={{ href: `${base}/invoices`, label: "Invoices" }}
         title={
           <>
             {invoice.id}
-            <StatusBadge status={invoice.status} />
+            <StatusBadge status={status} />
           </>
         }
-        description={`Issued to ${invoice.billedTo}.`}
+        description={`Issued to ${invoice.guest.name}.`}
       >
         <Button variant="outline" onClick={() => window.print()}>
           <PrinterIcon />
@@ -59,65 +63,64 @@ export function InvoicePage({ propertyId, invoiceId }: { propertyId: string; inv
           <div>
             <p className="text-lg font-semibold">{property.name}</p>
             <p className="mt-1 text-muted-foreground">
-              Pandey Hospitality Group Pvt. Ltd.
+              {organization.name}
               <br />
               {property.address}
               <br />
-              +977 {property.phone}
+              {property.phone}
               <br />
-              VAT 609 482 175
+              PAN {organization.panNumber}
             </p>
           </div>
           <div className="sm:text-right">
-            <p className="text-xl font-semibold">Tax invoice</p>
+            <p className="text-xl font-semibold">Invoice</p>
             <p className="mt-1 tabular-nums">{invoice.id}</p>
             <p className="text-muted-foreground tabular-nums">
-              {formatDate(invoice.issuedOn, "d MMMM yyyy")}
+              {formatDate(invoice.createdAt, "d MMMM yyyy")}
             </p>
           </div>
         </div>
         <DescriptionList
           className="sm:grid-cols-3"
           items={[
-            ["Billed to", invoice.billedTo],
-            ["Address", invoice.address],
-            ["Booking", invoice.reservationId],
+            ["Billed to", invoice.guest.name],
+            ["Phone", invoice.guest.phone],
+            ["Booking", invoice.id],
           ]}
         />
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Night</TableHead>
               <TableHead>Description</TableHead>
-              <TableHead className="text-right">Nights</TableHead>
-              <TableHead className="text-right">Rate</TableHead>
               <TableHead className="text-right">Amount</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="tabular-nums">
-            <TableRow>
-              <TableCell>{invoice.roomType}, room only</TableCell>
-              <TableCell className="text-right">{invoice.nights}</TableCell>
-              <TableCell className="text-right">{formatNumber(invoice.rate)}</TableCell>
-              <TableCell className="text-right">{formatNumber(subtotal)}</TableCell>
-            </TableRow>
+            {invoice.nightlyPrices.map((night) => (
+              <TableRow key={night.date}>
+                <TableCell>{formatDate(night.date, "d MMM yyyy")}</TableCell>
+                <TableCell>
+                  {invoice.roomType.name}, {invoice.ratePlanName ?? "room only"}
+                </TableCell>
+                <TableCell className="text-right">{formatNumber(night.price)}</TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
         <div className="ml-auto w-full max-w-xs">
           <PriceLines
             items={[
               ["Subtotal", formatNumber(subtotal)],
-              ["Service charge 10%", formatNumber(service)],
-              ["VAT 13%", formatNumber(vat)],
+              ["Service charge", formatNumber(invoice.serviceCharge)],
+              ["VAT", formatNumber(invoice.vat)],
             ]}
-            total={["Total", formatNpr(total)]}
+            total={["Total", formatNpr(invoice.total)]}
           />
           <PriceLines
             items={[
-              ["Paid", formatNumber(invoice.paid)],
-              [
-                "Balance",
-                formatNumber(invoice.status === "Refunded" ? 0 : total - invoice.paid),
-              ],
+              ["Paid", formatNumber(invoice.paidAmount)],
+              ["Balance", formatNumber(invoice.total - invoice.paidAmount)],
             ]}
           />
         </div>

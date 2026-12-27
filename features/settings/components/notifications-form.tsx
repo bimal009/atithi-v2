@@ -21,8 +21,8 @@ import { alertChannels, notificationsSchema, type NotificationsValues } from "..
 
 const LABELS = { inApp: "In app", email: "Email", whatsapp: "WhatsApp" }
 
-export function NotificationsForm({ values }: { values: NotificationsValues }) {
-  const save = useSaveSettings()
+export function NotificationsForm({ propertyId, values }: { propertyId: string; values: NotificationsValues }) {
+  const save = useSaveSettings(propertyId)
   const form = useForm<NotificationsValues>({
     resolver: zodResolver(notificationsSchema),
     defaultValues: values,

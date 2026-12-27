@@ -8,16 +8,16 @@ import { GeneralForm } from "../components/general-form"
 import { SettingsShell } from "../components/settings-shell"
 
 export function GeneralPage({ propertyId }: { propertyId: string }) {
-  const { data: settings } = useSettings()
+  const { data: settings } = useSettings(propertyId)
 
-  if (!settings) return <PageSkeleton />
+  if (!settings) return <PageSkeleton variant="settings" />
 
   return (
     <SettingsShell propertyId={propertyId}
       title="General settings"
-      description="Changes appear on your website and invoices."
+      description="Your property details and daily timings."
     >
-      <GeneralForm values={settings.general} />
+      <GeneralForm propertyId={propertyId} values={settings.general} />
       <ArchiveProperty name={settings.general.name} />
     </SettingsShell>
   )

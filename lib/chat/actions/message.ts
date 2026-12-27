@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import {
   CreateMessage,
@@ -9,7 +9,7 @@ import {
 } from "@/features/message/schema";
 import type { MessageRole, MessageStatus } from "@/lib/core/types";
 import { db } from "../../db/db";
-import { conversation, message } from "../../db/schema";
+import { conversation, message, notification } from "../../db/schema";
 import { getConversation } from "./conversation";
 import { FALLBACK_MESSAGE } from "../helpers";
 
@@ -40,10 +40,25 @@ export const createMessage = async (
           isRead: role !== "guest",
         })
         .returning();
-      await tx
+      const [chat] = await tx
         .update(conversation)
         .set({ lastMessageAt: newMessage.createdAt })
-        .where(eq(conversation.id, conversationId));
+        .where(eq(conversation.id, conversationId))
+        .returning({ propertyId: conversation.propertyId, contactName: conversation.contactName });
+      if (role === "guest") {
+        // One unread notification for each chat, so a burst of messages does not fill the list.
+        const href = `/properties/${chat.propertyId}/inbox?chat=${conversationId}`;
+        await tx
+          .delete(notification)
+          .where(and(eq(notification.propertyId, chat.propertyId), eq(notification.href, href), isNull(notification.readAt)));
+        await tx.insert(notification).values({
+          propertyId: chat.propertyId,
+          kind: "message",
+          title: `Message from ${chat.contactName ?? "a guest"}`,
+          description: newMessage.type === "text" || newMessage.type === "link" ? newMessage.content : "Sent an attachment",
+          href,
+        });
+      }
       return newMessage;
     });
   } catch (error) {

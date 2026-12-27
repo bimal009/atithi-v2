@@ -19,14 +19,14 @@ export function InboxPage({ propertyId }: { propertyId: string }) {
   const { data: opened } = useConversation(data && chat && !onPage ? chat : null)
 
   if (!data) {
-    return error ? <p className="m-auto text-sm text-muted-foreground">{error.message}</p> : <PageSkeleton />
+    return error ? <p className="m-auto text-sm text-muted-foreground">{error.message}</p> : <PageSkeleton variant="inbox" />
   }
 
   // On a phone the list shows first. On larger screens the first chat opens by itself.
   const active = onPage ?? (chat ? opened : data.items[0])
 
   return (
-    <div className="flex h-[calc(100svh-5.75rem)] flex-col m-3 overflow-hidden panel">
+    <div className="flex h-[calc(100svh-5rem)] flex-col m-3 overflow-hidden panel">
       <h1 className="sr-only">Inbox</h1>
       <div className="border-b p-3">
         <InboxTabs propertyId={propertyId} />

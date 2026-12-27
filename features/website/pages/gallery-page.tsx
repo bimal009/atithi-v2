@@ -1,85 +1,83 @@
 "use client"
 
 import Image from "next/image"
-import { UploadIcon } from "lucide-react"
-import { parseAsString, useQueryStates } from "nuqs"
+import Link from "next/link"
+import { parseAsString, useQueryState } from "nuqs"
 
+import { buttonVariants } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { DemoButton } from "@/components/shared/demo-button"
-import { PriceLines } from "@/components/shared/description-list"
-import { SectionCard } from "@/components/shared/section-card"
-import { cn } from "@/lib/utils"
+import { useProperty } from "@/features/properties/client/use-properties"
+import { useRoomTypes } from "@/features/room-type/client/use-room-type"
+import { useVenues } from "@/features/venues/client/use-venues"
+import { plural } from "@/lib/format"
 
-import { useGallery } from "../client/use-website"
 import { WebsiteTabs } from "../components/website-tabs"
 
+const albums = ["All", "Property", "Rooms", "Halls"]
+
 export function GalleryPage({ propertyId }: { propertyId: string }) {
-  const [{ album, photo: photoId }, setParams] = useQueryStates({
-    album: parseAsString.withDefault("All"),
-    photo: parseAsString,
-  })
-  const { data: photos } = useGallery()
+  const base = `/properties/${propertyId}`
+  const [album, setAlbum] = useQueryState("album", parseAsString.withDefault("All"))
+  const { data: property } = useProperty(propertyId)
+  const { data: roomTypes } = useRoomTypes(propertyId)
+  const { data: venues } = useVenues(propertyId)
 
-  if (!photos) return <PageSkeleton />
+  if (!property || !roomTypes || !venues) return <PageSkeleton variant="cards" />
 
+  const photos = [
+    ...(property.cover ? [{ id: property.cover.id, src: property.cover.url, title: property.name, album: "Property" }] : []),
+    ...roomTypes.flatMap((type) =>
+      type.images.map(({ file }) => ({ id: file.id, src: file.url, title: type.name, album: "Rooms" })),
+    ),
+    ...venues.flatMap((venue) =>
+      venue.images.map(({ file }) => ({ id: file.id, src: file.url, title: venue.name, album: "Halls" })),
+    ),
+  ]
   const items = photos.filter((photo) => album === "All" || photo.album === album)
-  const selected = items.find((photo) => photo.id === photoId) ?? items[0]
 
   return (
     <Page>
-      <PageHeader title="Gallery" description={`${photos.length} photos on your website.`}>
-        <DemoButton variant="default">
-          <UploadIcon />
-          Upload photos
-        </DemoButton>
-      </PageHeader>
+      <PageHeader title="Gallery" description={`${plural(photos.length, "photo")} from your property, room types and venues.`} />
       <WebsiteTabs propertyId={propertyId} />
-      <Tabs value={album} onValueChange={(value) => setParams({ album: value, photo: null })}>
+      <Tabs value={album} onValueChange={(value) => setAlbum(value)}>
         <TabsList>
-          {["All", "Rooms", "Outside"].map((name) => (
+          {albums.map((name) => (
             <TabsTrigger key={name} value={name} className="px-3">
               {name}
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      {items.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>No photos yet</EmptyTitle>
+            <EmptyDescription>Photos you add to room types and venues show here.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Link href={`${base}/room-types`} className={buttonVariants()}>
+              Go to room types
+            </Link>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
           {items.map((photo) => (
             <li key={photo.id}>
-              <button type="button" className="w-full text-left" onClick={() => setParams({ photo: photo.id })}>
-                <Image
-                  src={photo.src}
-                  alt={photo.title}
-                  width={600}
-                  height={400}
-                  className={cn(
-                    "aspect-3/2 w-full rounded-xl object-cover",
-                    photo.id === selected?.id && "ring-2 ring-primary ring-offset-2"
-                  )}
-                />
-                <span className="mt-1.5 block text-xs text-muted-foreground">{photo.title}</span>
-              </button>
+              <Image src={photo.src} alt={photo.title} width={600} height={400} className="aspect-3/2 w-full rounded-xl object-cover" />
+              <span className="mt-1.5 block text-xs text-muted-foreground">{photo.title}</span>
             </li>
           ))}
         </ul>
-        {selected && (
-          <SectionCard title={selected.title}>
-            <div className="flex flex-col gap-4">
-              <Image
-                src={selected.src}
-                alt={selected.title}
-                width={640}
-                height={426}
-                className="aspect-3/2 w-full rounded-lg object-cover"
-              />
-              <PriceLines items={[["Album", selected.album]]} />
-              <DemoButton variant="destructive">Delete photo</DemoButton>
-            </div>
-          </SectionCard>
-        )}
-      </div>
+      )}
     </Page>
   )
 }

@@ -6,6 +6,7 @@ import { ArrowLeftIcon, CheckIcon, ClockIcon } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Message, MessageContent, MessageFooter } from "@/components/ui/message"
 import { TwoLine } from "@/components/shared/two-line"
 import { UserAvatar } from "@/components/shared/user-avatar"
@@ -79,6 +80,13 @@ export function ConversationThread({
               {error ? error.message : "No messages yet"}
             </p>
           )}
+          {!messages && !error && (
+            <div role="status" aria-label="Loading messages" className="flex flex-col gap-4">
+              <Skeleton className="h-10 w-1/2" />
+              <Skeleton className="h-10 w-2/5 self-end" />
+              <Skeleton className="h-10 w-1/3" />
+            </div>
+          )}
           {hasNextPage && (
             <Button variant="outline" size="sm" className="self-center" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
               Load earlier messages
@@ -110,7 +118,7 @@ export function ConversationThread({
           ))}
         </div>
       </ScrollArea>
-      <MessageComposer key={conversation.id} conversationId={conversation.id} />
+      <MessageComposer key={conversation.id} conversationId={conversation.id} propertyId={conversation.propertyId} />
     </div>
   )
 }

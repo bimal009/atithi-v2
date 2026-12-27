@@ -7,12 +7,14 @@ import { UserMenu } from "./user-menu"
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-3 z-20 mx-3 mt-3 flex h-14 shrink-0 items-center gap-2 rounded-full glass bg-white/75 pr-2.5 pl-4 md:gap-3">
-      <SidebarTrigger className="-ml-1.5" />
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-3 md:gap-3 md:px-5">
+      <SidebarTrigger />
       <Breadcrumbs />
       <CommandMenu />
-      <NotificationsPopover />
-      <UserMenu />
+      <div className="flex items-center justify-end gap-2 md:flex-1">
+        <NotificationsPopover />
+        <UserMenu />
+      </div>
     </header>
   )
 }

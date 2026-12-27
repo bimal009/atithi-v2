@@ -7,18 +7,18 @@ import { BookingEngineForm } from "../components/booking-engine-form"
 import { WebsiteTabs } from "../components/website-tabs"
 
 export function BookingEnginePage({ propertyId }: { propertyId: string }) {
-  const { data: website } = useWebsite()
+  const { data: website } = useWebsite(propertyId)
 
-  if (!website) return <PageSkeleton />
+  if (!website) return <PageSkeleton variant="form" />
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-6xl">
       <PageHeader
         title="Booking engine"
         description="Controls what guests see when they book on your own website."
       />
       <WebsiteTabs propertyId={propertyId} />
-      <BookingEngineForm settings={website.bookingEngine} />
+      <BookingEngineForm propertyId={propertyId} settings={website.bookingEngine} />
     </Page>
   )
 }

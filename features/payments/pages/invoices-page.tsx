@@ -17,42 +17,44 @@ import { ExportButton } from "@/components/shared/export-button"
 import { FilterSelect, SearchInput } from "@/components/shared/filters"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
+import { TablePagination } from "@/components/shared/table-pagination"
 import { formatDate, formatNumber } from "@/lib/format"
 
-import { invoiceTotals } from "../api/payments"
-import { useInvoices } from "../client/use-payments"
+import { useReservations } from "@/features/reservations/client/use-reservations"
+
 import { invoiceStatuses } from "../schema"
 import { invoiceParams } from "../search-params"
 
 export function InvoicesPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const [params, setParams] = useQueryStates(invoiceParams)
-  const { data: invoices } = useInvoices()
+  const { data } = useReservations(propertyId, {
+    tab: "All",
+    q: params.q,
+    source: "All",
+    payment: params.status,
+    property: "All",
+    page: params.page,
+  })
 
-  if (!invoices) return <PageSkeleton />
-
-  const matches = invoices.filter(
-    (invoice) =>
-      `${invoice.id} ${invoice.billedTo}`.toLowerCase().includes(params.q.toLowerCase()) &&
-      (params.status === "All" || invoice.status === params.status)
-  )
+  if (!data) return <PageSkeleton />
 
   return (
     <Page>
       <PageHeader
         title="Invoices"
-        description="Numbered in order for fiscal year 2083/84. An issued invoice cannot be edited, only credited."
+        description="One for every booking, with its booking number."
       >
         <ExportButton
           file="invoices"
-          rows={matches.map((invoice) => ({ Invoice: invoice.id, "Billed to": invoice.billedTo, Status: invoice.status }))}
+          rows={data.items.map((item) => ({ Invoice: item.id, "Billed to": item.guest.name, Total: item.total, Paid: item.paidAmount }))}
         />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput placeholder="Invoice number or name" value={params.q} onChange={(q) => setParams({ q })} />
-        <FilterSelect label="Status" value={params.status} onChange={(status) => setParams({ status })} options={["All", ...invoiceStatuses]} />
+        <SearchInput placeholder="Invoice number or name" value={params.q} onChange={(q) => setParams({ q, page: 1 })} />
+        <FilterSelect label="Status" value={params.status} onChange={(status) => setParams({ status, page: 1 })} options={["All", ...invoiceStatuses]} />
       </div>
-      <Card className="py-0">
+      <Card className="gap-0 py-0">
         <Table>
           <TableHeader>
             <TableRow>
@@ -64,26 +66,31 @@ export function InvoicesPage({ propertyId }: { propertyId: string }) {
             </TableRow>
           </TableHeader>
           <TableBody className="tabular-nums">
-            {matches.map((invoice) => (
-              <TableRow key={invoice.id}>
+            {data.items.map((item) => (
+              <TableRow key={item.id}>
                 <TableCell>
-                  <Link href={`${base}/invoices/${invoice.id}`} className="font-medium text-primary hover:underline">
-                    {invoice.id}
+                  <Link href={`${base}/invoices/${item.id}`} className="font-medium text-primary hover:underline">
+                    {item.id}
                   </Link>
                 </TableCell>
-                <TableCell>{invoice.billedTo}</TableCell>
-                <TableCell>{formatDate(invoice.issuedOn, "d MMM yyyy")}</TableCell>
+                <TableCell>{item.guest.name}</TableCell>
+                <TableCell>{formatDate(item.createdAt, "d MMM yyyy")}</TableCell>
                 <TableCell>
-                  <StatusBadge status={invoice.status} />
+                  <StatusBadge
+                    status={
+                      item.status === "Cancelled"
+                        ? "Cancelled"
+                        : item.paidAmount >= item.total ? "Paid" : item.paidAmount > 0 ? "Partial" : "Unpaid"
+                    }
+                  />
                 </TableCell>
-                <TableCell className="text-right">
-                  {formatNumber(invoiceTotals(invoice).total)}
-                </TableCell>
+                <TableCell className="text-right">{formatNumber(item.total)}</TableCell>
               </TableRow>
             ))}
-            {matches.length === 0 && <TableEmpty columns={5} title="No invoices match" onClear={() => setParams(null)} />}
+            {data.items.length === 0 && <TableEmpty columns={5} title="No invoices match" onClear={() => setParams(null)} />}
           </TableBody>
         </Table>
+        <TablePagination page={params.page} total={data.total} noun="invoices" onPageChange={(page) => setParams({ page })} />
       </Card>
     </Page>
   )

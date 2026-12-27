@@ -128,8 +128,13 @@ export const relations = defineRelations(schema, (r) => ({
     roomTypes: r.many.roomType(),
     floors: r.many.floor(),
     venues: r.many.venue(),
+    settings: r.one.propertySettings({
+      from: r.property.id,
+      to: r.propertySettings.propertyId,
+    }),
     ratePlans: r.many.ratePlan(),
     rooms: r.many.room(),
+    reservations: r.many.reservation(),
     assistant: r.one.assistant({
       from: r.property.id,
       to: r.assistant.propertyId,
@@ -140,6 +145,27 @@ export const relations = defineRelations(schema, (r) => ({
     aiCalls: r.many.aiCall(),
     members: r.many.memberProperty(),
   },
+  maintenanceIssue: {
+    property: r.one.property({
+      from: r.maintenanceIssue.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+  },
+  notification: {
+    property: r.one.property({
+      from: r.notification.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+  },
+  messageTemplate: {
+    property: r.one.property({
+      from: r.messageTemplate.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
+  },
   venue: {
     property: r.one.property({
       from: r.venue.propertyId,
@@ -147,6 +173,14 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
     images: r.many.venueImage(),
+    bookings: r.many.venueBooking(),
+  },
+  venueBooking: {
+    venue: r.one.venue({
+      from: r.venueBooking.venueId,
+      to: r.venue.id,
+      optional: false,
+    }),
   },
   ratePlan: {
     property: r.one.property({

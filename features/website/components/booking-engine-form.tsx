@@ -17,13 +17,13 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
 import { formatNpr, formatNumber } from "@/lib/format"
 
-import { useSaveBookingEngine } from "../client/use-website"
+import { useSaveWebsite } from "../client/use-website"
 import { bookingEngineSchema, type BookingEngineValues } from "../schema"
 
 const STAY = 12800
 
-export function BookingEngineForm({ settings }: { settings: BookingEngineValues }) {
-  const save = useSaveBookingEngine()
+export function BookingEngineForm({ propertyId, settings }: { propertyId: string; settings: BookingEngineValues }) {
+  const save = useSaveWebsite(propertyId)
   const form = useForm<BookingEngineValues>({
     resolver: zodResolver(bookingEngineSchema),
     defaultValues: settings,
@@ -35,7 +35,7 @@ export function BookingEngineForm({ settings }: { settings: BookingEngineValues 
   const total = STAY - discountAmount + taxes
 
   const onSubmit = form.handleSubmit((values) =>
-    save.mutate(values, {
+    save.mutate({ bookingEngine: values }, {
       onSuccess: () => toast.add({ title: "Settings saved", type: "success" }),
     })
   )

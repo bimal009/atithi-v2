@@ -1,13 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { createRoom, deleteRoom, getRooms, updateRoom } from "../api/room";
-import { getSampleRooms } from "../api/sample";
 import type { CreateRoom } from "../schema";
-
-// For the screens that still run on sample data.
-export function useSampleRooms() {
-  return useQuery({ queryKey: ["sample-rooms"], queryFn: getSampleRooms });
-}
 
 export function useRooms(propertyId: string) {
   return useQuery({

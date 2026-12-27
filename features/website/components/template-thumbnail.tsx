@@ -20,7 +20,7 @@ function Photo({ name, className }: { name: string; className: string }) {
 function Header() {
   return (
     <div className="flex h-20 items-center justify-between px-10">
-      <span className="text-lg font-semibold">Himalayan Retreat</span>
+      <span className="text-lg font-semibold">Your hotel</span>
       <span className="flex gap-7">
         <span>Rooms</span>
         <span>Dining</span>
@@ -87,7 +87,7 @@ const LAYOUTS: Record<string, { theme: string; content: React.ReactNode }> = {
     theme: "slate",
     content: (
       <div className="text-center">
-        <p className="pt-9 text-lg font-semibold">Himalayan Retreat</p>
+        <p className="pt-9 text-lg font-semibold">Your hotel</p>
         <p className="px-24 pt-6 text-5xl leading-tight font-semibold tracking-tight">
           Quiet rooms near Phewa Lake
         </p>

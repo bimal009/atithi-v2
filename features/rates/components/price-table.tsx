@@ -11,11 +11,9 @@ import { formatDate, formatNumber } from "@/lib/format"
 export function PriceTable({
   roomTypes,
   dates,
-  prices,
 }: {
-  roomTypes: { id: string; name: string; basePrice: number }[]
+  roomTypes: { id: string; name: string; basePrice: number; prices: { date: string; price: number }[] }[]
   dates: string[]
-  prices: { roomTypeId: string; date: string; price: number }[]
 }) {
   return (
     <Table>
@@ -35,7 +33,7 @@ export function PriceTable({
           <TableRow key={type.id}>
             <TableCell className="font-medium">{type.name}</TableCell>
             {dates.map((date) => {
-              const set = prices.find((item) => item.roomTypeId === type.id && item.date === date)
+              const set = type.prices.find((item) => item.date === date)
               return (
                 <TableCell
                   key={date}

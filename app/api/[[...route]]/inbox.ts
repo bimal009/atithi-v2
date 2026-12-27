@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -23,7 +23,7 @@ import {
 } from "@/lib/chat/actions/conversation";
 import { createMessage } from "@/lib/chat/actions/message";
 import { db } from "@/lib/db/db";
-import { message } from "@/lib/db/schema";
+import { message, notification } from "@/lib/db/schema";
 import { CONVERSATION_STATUS } from "@/lib/core/types";
 import { decrypt } from "@/lib/encrypt";
 
@@ -340,6 +340,16 @@ export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
       .set({ isRead: true })
       .where(
         and(eq(message.conversationId, found.id), eq(message.isRead, false)),
+      );
+    await db
+      .update(notification)
+      .set({ readAt: new Date() })
+      .where(
+        and(
+          eq(notification.propertyId, found.propertyId),
+          eq(notification.href, `/properties/${found.propertyId}/inbox?chat=${found.id}`),
+          isNull(notification.readAt),
+        ),
       );
     return ok(c, { id: found.id }, "Read.");
   })

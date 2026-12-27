@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { MAX_VENUE_IMAGES } from "@/lib/constants"
+import { PageQuerySchema } from "@/lib/types/schema/responses"
 
 export const priceUnits = [
   "Per plate",
@@ -63,7 +64,18 @@ export const bookingFormSchema = z.object({
 export type VenueFormValues = z.infer<typeof createVenueSchema>
 export type BookingFormValues = z.infer<typeof bookingFormSchema>
 
-export type VenueBooking = BookingFormValues & { id: string }
+export const venueListSchema = PageQuerySchema.extend({ q: z.string().trim().default("") })
+
+export const venueBookingSchema = bookingFormSchema.extend({
+  id: z.string(),
+  propertyId: z.string(),
+  total: z.number().int(),
+  createdAt: z.date(),
+})
+
+export const bookingListSchema = PageQuerySchema.extend({
+  q: z.string().trim().default(""),
+})
 
 /** The hall charge. Only plates, people and hours are counted, the rest is one price. */
 export function venueTotal(

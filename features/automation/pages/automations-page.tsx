@@ -1,62 +1,27 @@
-"use client"
+import { ZapIcon } from "lucide-react"
 
-import Link from "next/link"
-
-import { Card } from "@/components/ui/card"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
-import { StatusBadge } from "@/components/shared/status-badge"
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import { Page, PageHeader } from "@/components/layout/page"
 
-import { useAutomations } from "../client/use-automation"
-
-export function AutomationsPage({ propertyId }: { propertyId: string }) {
-  const base = `/properties/${propertyId}`
-  const { data: automations } = useAutomations()
-
-  if (!automations) return <PageSkeleton />
-
+export function AutomationsPage() {
   return (
     <Page>
-      <PageHeader title="Automation" description="Messages and tasks that run on their own." />
-      <Card className="py-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Automation</TableHead>
-              <TableHead>Starts when</TableHead>
-              <TableHead>Sends by</TableHead>
-              <TableHead className="text-right">Runs this month</TableHead>
-              <TableHead>Result</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {automations.map((automation) => (
-              <TableRow key={automation.id}>
-                <TableCell>
-                  <Link href={`${base}/automation/${automation.id}`} className="font-medium hover:underline">
-                    {automation.name}
-                  </Link>
-                </TableCell>
-                <TableCell>{automation.trigger}</TableCell>
-                <TableCell>{automation.sendBy}</TableCell>
-                <TableCell className="text-right tabular-nums">{automation.runs}</TableCell>
-                <TableCell>{automation.result}</TableCell>
-                <TableCell>
-                  <StatusBadge status={automation.status} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+      <PageHeader title="Automation" description="Messages sent on their own before, during and after a stay." />
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <ZapIcon />
+          </EmptyMedia>
+          <EmptyTitle>Automation is not running yet</EmptyTitle>
+          <EmptyDescription>Booking confirmations and reminders will show here once sending is connected.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     </Page>
   )
 }

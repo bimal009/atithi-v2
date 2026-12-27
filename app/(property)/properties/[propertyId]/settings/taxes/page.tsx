@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Taxes and fees" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/settings/taxes">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="settings" />}>
       {params.then(({ propertyId }) => (
         <TaxesPage propertyId={propertyId} />
       ))}

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Property overview" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="dashboard" />}>
       {params.then(({ propertyId }) => (
         <DashboardPage propertyId={propertyId} />
       ))}

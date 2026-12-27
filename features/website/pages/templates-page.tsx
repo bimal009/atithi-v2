@@ -10,16 +10,16 @@ import { toast } from "@/components/ui/toast"
 import { Page, PageHeader, PageSkeleton } from "@/components/layout/page"
 
 import { websiteTemplates } from "../api/website"
-import { useChangeTemplate, useWebsite } from "../client/use-website"
+import { useSaveWebsite, useWebsite } from "../client/use-website"
 import { TemplateThumbnail } from "../components/template-thumbnail"
 import { WebsiteTabs } from "../components/website-tabs"
 
 export function TemplatesPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
-  const { data: website } = useWebsite()
-  const changeTemplate = useChangeTemplate()
+  const { data: website } = useWebsite(propertyId)
+  const save = useSaveWebsite(propertyId)
 
-  if (!website) return <PageSkeleton />
+  if (!website) return <PageSkeleton variant="cards" />
 
   return (
     <Page>
@@ -60,9 +60,9 @@ export function TemplatesPage({ propertyId }: { propertyId: string }) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={changeTemplate.isPending}
+                      disabled={save.isPending}
                       onClick={() =>
-                        changeTemplate.mutate(template.id, {
+                        save.mutate({ template: template.id }, {
                           onSuccess: () =>
                             toast.add({ title: `${template.name} is now in use`, type: "success" }),
                         })

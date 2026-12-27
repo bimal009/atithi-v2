@@ -12,10 +12,10 @@ export function AssistantPage({ propertyId }: { propertyId: string }) {
   
 
 
-  if (!assistant) return <PageSkeleton />
+  if (!assistant) return <PageSkeleton variant="form" />
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-6xl">
       <PageHeader
         title={
           <>

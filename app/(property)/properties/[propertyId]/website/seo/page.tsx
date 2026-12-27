@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "SEO" }
 
 export default function Page({ params }: PageProps<"/properties/[propertyId]/website/seo">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="form" />}>
       {params.then(({ propertyId }) => (
         <SeoPage propertyId={propertyId} />
       ))}

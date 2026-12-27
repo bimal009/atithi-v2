@@ -1,15 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { createIssue, getIssues, resolveIssue } from "../api/maintenance"
+import { createIssue, getIssues, updateIssue } from "../api/maintenance"
+import type { IssueFormValues } from "../schema"
 
-export function useIssues() {
-  return useQuery({ queryKey: ["issues"], queryFn: getIssues })
+export function useIssues(propertyId: string, query: Parameters<typeof getIssues>[1]) {
+  return useQuery({
+    queryKey: ["issues", propertyId, query],
+    queryFn: () => getIssues(propertyId, query),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useCreateIssue() {
+export function useCreateIssue(propertyId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: createIssue,
+    mutationFn: (values: IssueFormValues) => createIssue(propertyId, values),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["issues"] }),
   })
 }
@@ -17,7 +22,7 @@ export function useCreateIssue() {
 export function useResolveIssue() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: resolveIssue,
+    mutationFn: (issueId: string) => updateIssue(issueId, { status: "Resolved" }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["issues"] }),
   })
 }

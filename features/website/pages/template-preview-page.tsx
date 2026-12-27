@@ -8,14 +8,14 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 
 import { websiteTemplates } from "../api/website"
-import { useChangeTemplate } from "../client/use-website"
+import { useSaveWebsite } from "../client/use-website"
 import { BrowserFrame } from "../components/browser-frame"
 import { TemplateThumbnail } from "../components/template-thumbnail"
 
 export function TemplatePreviewPage({ propertyId, templateId }: { propertyId: string; templateId: string }) {
   const router = useRouter()
   const base = `/properties/${propertyId}`
-  const changeTemplate = useChangeTemplate()
+  const save = useSaveWebsite(propertyId)
   const template = websiteTemplates.find((item) => item.id === templateId)
 
   if (!template) notFound()
@@ -32,9 +32,9 @@ export function TemplatePreviewPage({ propertyId, templateId }: { propertyId: st
           Preview with your own content. Nothing has changed yet.
         </p>
         <Button
-          disabled={changeTemplate.isPending}
+          disabled={save.isPending}
           onClick={() =>
-            changeTemplate.mutate(template.id, {
+            save.mutate({ template: template.id }, {
               onSuccess: () => {
                 toast.add({ title: `${template.name} is now in use`, type: "success" })
                 router.push(`${base}/website`)

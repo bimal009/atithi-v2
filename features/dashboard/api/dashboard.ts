@@ -1,15 +1,15 @@
-import { delay } from "@/lib/delay"
+import type { InferResponseType } from "hono/client"
 
-import type { Night } from "../schema"
+import { api } from "@/lib/api/client"
 
-const nights: Night[] = [
-  { date: "2026-12-23", sold: 31, free: 9, rate: 9800 },
-  { date: "2026-12-24", sold: 34, free: 6, rate: 9800 },
-  { date: "2026-12-25", sold: 37, free: 3, rate: 11200 },
-  { date: "2026-12-26", sold: 38, free: 2, rate: 11200 },
-  { date: "2026-12-27", sold: 38, free: 2, rate: 9800 },
-  { date: "2026-12-28", sold: 37, free: 3, rate: 9800 },
-  { date: "2026-12-29", sold: 40, free: 0, rate: 12500 },
-]
+export type Dashboard = Extract<
+  InferResponseType<(typeof api.dashboard.property)[":propertyId"]["$get"]>,
+  { success: true }
+>["data"]
 
-export const getNextNights = () => delay(nights)
+export async function getDashboard(propertyId: string) {
+  const res = await api.dashboard.property[":propertyId"].$get({ param: { propertyId } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}

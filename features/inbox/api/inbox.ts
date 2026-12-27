@@ -1,7 +1,6 @@
 import type { InferResponseType } from "hono/client";
 
 import { api } from "@/lib/api/client";
-import { delay } from "@/lib/delay";
 import { todayDate } from "@/lib/format";
 
 import {
@@ -12,8 +11,6 @@ import {
   type QuickReplyFormValues,
   type TemplateFormValues,
 } from "../schema";
-
-import { quickReplies, templates } from "./data";
 
 type Row = Extract<
   InferResponseType<(typeof api.inbox)[":propertyId"]["$get"]>,
@@ -184,17 +181,43 @@ export async function getWaitingChats(
   return { items, total: body.meta.total, counts };
 }
 
-export const getTemplates = () => delay(templates.map((item) => ({ ...item })));
-
-export function saveTemplate(templateId: string, values: TemplateFormValues) {
-  const template = templates.find((item) => item.id === templateId)!;
-  return delay(Object.assign(template, values, { updated: "2026-12-23" }));
+export async function getTemplates(
+  propertyId: string,
+  query: NonNullable<Parameters<(typeof api.reply.template)[":propertyId"]["$get"]>[0]>["query"],
+) {
+  const res = await api.reply.template[":propertyId"].$get({ param: { propertyId }, query });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return { items: body.data, total: body.meta.total };
 }
 
-export const getQuickReplies = () => delay([...quickReplies]);
+export async function createTemplate(propertyId: string, values: TemplateFormValues) {
+  const res = await api.reply.template[":propertyId"].$post({ param: { propertyId }, json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
 
-export function addQuickReply(values: QuickReplyFormValues) {
-  const reply = { ...values, used: 0 };
-  quickReplies.unshift(reply);
-  return delay(reply);
+export async function updateTemplate(templateId: string, values: TemplateFormValues) {
+  const res = await api.reply.template[":templateId"].$patch({ param: { templateId }, json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+export async function getQuickReplies(
+  propertyId: string,
+  query: NonNullable<Parameters<(typeof api.reply.quick)[":propertyId"]["$get"]>[0]>["query"],
+) {
+  const res = await api.reply.quick[":propertyId"].$get({ param: { propertyId }, query });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return { items: body.data, total: body.meta.total };
+}
+
+export async function createQuickReply(propertyId: string, values: QuickReplyFormValues) {
+  const res = await api.reply.quick[":propertyId"].$post({ param: { propertyId }, json: values });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  return body.data;
 }

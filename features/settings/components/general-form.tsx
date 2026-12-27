@@ -20,8 +20,8 @@ import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { useSaveSettings } from "../client/use-settings"
 import { generalSchema, type GeneralValues } from "../schema"
 
-export function GeneralForm({ values }: { values: GeneralValues }) {
-  const save = useSaveSettings()
+export function GeneralForm({ propertyId, values }: { propertyId: string; values: GeneralValues }) {
+  const save = useSaveSettings(propertyId)
   const form = useForm<GeneralValues>({
     resolver: zodResolver(generalSchema),
     defaultValues: values,

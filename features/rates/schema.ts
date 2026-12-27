@@ -64,10 +64,3 @@ export const priceFormSchema = z
   })
 
 export type PriceFormValues = z.infer<typeof priceFormSchema>
-
-export type AvailabilityDay = {
-  date: string
-  free: number
-  price: number
-  minNights: number
-}

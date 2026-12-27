@@ -33,13 +33,13 @@ export function GuestPage({ propertyId, guestId }: { propertyId: string; guestId
   const { data: guest } = useGuest(guestId)
   const setVip = useSetGuestVip(guestId)
 
-  if (guest === undefined) return <PageSkeleton />
+  if (guest === undefined) return <PageSkeleton variant="detail" />
   if (guest === null) notFound()
 
   const summary = guestSummary(guest)
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-7xl">
       <PageHeader
         back={{ href: `${base}/guests`, label: "Guests" }}
         title={

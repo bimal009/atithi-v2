@@ -1,18 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { getHousekeeping, updateCleaningStatus } from "../api/housekeeping"
-import type { CleaningStatus } from "../schema"
+import { updateRoom } from "@/features/room/api/room"
+import type { UpdateRoom } from "@/features/room/schema"
 
-export function useHousekeeping() {
-  return useQuery({ queryKey: ["housekeeping"], queryFn: getHousekeeping })
-}
-
-export function useUpdateCleaningStatus() {
+export function useUpdateCleaningStatus(roomId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (values: { room: number; status: CleaningStatus }) =>
-      updateCleaningStatus(values.room, values.status),
+    mutationFn: (values: Pick<UpdateRoom, "cleaningStatus">) => updateRoom(roomId, values),
+    // The dashboard query, which this screen reads, sits under "reservations".
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["housekeeping"] }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["reservations"] }),
+        queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+      ]),
   })
 }

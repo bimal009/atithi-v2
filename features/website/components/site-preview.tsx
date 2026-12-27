@@ -3,7 +3,7 @@ import Image from "next/image"
 import { formatNpr } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Property } from "@/features/properties/api/properties"
-import type { SampleRoomType } from "@/features/room-type/schema"
+import type { RoomType } from "@/features/room-type/api/room-type"
 
 import type { SiteSection, WebsiteFormValues } from "../schema"
 
@@ -20,7 +20,7 @@ export function SitePreview({
 }: {
   content: WebsiteFormValues
   property: Property
-  roomTypes: SampleRoomType[]
+  roomTypes: RoomType[]
   selected?: SiteSection
 }) {
   const section = (name: SiteSection) =>
@@ -74,7 +74,7 @@ export function SitePreview({
             {roomTypes.slice(0, 3).map((type) => (
               <div key={type.id}>
                 <Image
-                  src={type.image}
+                  src={type.images[0]?.file.url ?? "/no-photo.svg"}
                   alt={type.name}
                   width={600}
                   height={400}

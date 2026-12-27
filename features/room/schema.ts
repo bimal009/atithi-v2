@@ -63,13 +63,3 @@ export const updateRoomSchema = roomSchema
   .partial();
 
 export type UpdateRoom = z.infer<typeof updateRoomSchema>;
-
-export type SampleRoom = {
-  number: number;
-  floor: number;
-  roomTypeId: string;
-  status: RoomStatus;
-  cleaningStatus: CleaningStatus;
-  note?: string;
-  closedUntil?: string;
-};

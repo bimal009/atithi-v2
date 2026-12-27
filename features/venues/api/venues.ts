@@ -1,9 +1,8 @@
 import type { InferResponseType } from "hono/client"
 
 import { api } from "@/lib/api/client"
-import { delay } from "@/lib/delay"
 
-import type { BookingFormValues, VenueBooking, VenueFormValues } from "../schema"
+import type { BookingFormValues, VenueFormValues } from "../schema"
 
 export type Venue = Extract<
   InferResponseType<(typeof api.venue)[":propertyId"]["$get"]>,
@@ -38,29 +37,16 @@ export async function deleteVenue(venueId: string) {
   return body.data
 }
 
-const bookings: VenueBooking[] = []
+export async function getBookings(propertyId: string, query: NonNullable<Parameters<(typeof api)["venue-booking"]["property"][":propertyId"]["$get"]>[0]>["query"]) {
+  const res = await api["venue-booking"].property[":propertyId"].$get({ param: { propertyId }, query })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return { items: body.data, total: body.meta.total }
+}
 
-export const getBookings = () =>
-  delay([...bookings].sort((a, b) => a.date.localeCompare(b.date)))
-
-export async function createBooking({ venue, values }: { venue: Venue; values: BookingFormValues }) {
-  if (values.guests > venue.capacity) {
-    throw new Error(`${venue.name} holds ${venue.capacity} guests`)
-  }
-  if ((venue.priceUnit === "Per hour" || venue.priceUnit === "Per 6 hours") && !values.hours) {
-    throw new Error("Enter the hours")
-  }
-  const clash = bookings.some(
-    (item) =>
-      item.venueId === values.venueId &&
-      item.date === values.date &&
-      (item.slot === values.slot ||
-        item.slot === "Full day" ||
-        values.slot === "Full day")
-  )
-  if (clash) throw new Error(`${venue.name} is already booked at that time`)
-
-  const created = { ...values, id: `VB-${101 + bookings.length}` }
-  bookings.push(created)
-  return delay(created)
+export async function createBooking(propertyId: string, values: BookingFormValues) {
+  const res = await api["venue-booking"].property[":propertyId"].$post({ param: { propertyId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
 }

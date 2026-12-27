@@ -13,12 +13,13 @@ import {
 } from "@/components/ui/table"
 import { TwoLine } from "@/components/shared/two-line"
 import { formatNpr } from "@/lib/format"
-import type { PortfolioProperty } from "../schema"
 
-const sum = (properties: PortfolioProperty[], key: "rooms" | "occupied" | "arrivals" | "departures" | "revenue") =>
+import type { Portfolio } from "../api/portfolio"
+
+const sum = (properties: Portfolio["properties"], key: "rooms" | "occupied" | "arrivals" | "departures" | "revenue") =>
   properties.reduce((total, property) => total + property[key], 0)
 
-export function PropertiesTodayTable({ properties }: { properties: PortfolioProperty[] }) {
+export function PropertiesTodayTable({ properties }: { properties: Portfolio["properties"] }) {
   const occupancy = Math.round((sum(properties, "occupied") / (sum(properties, "rooms") || 1)) * 100)
   const averageRate = Math.round(
     properties.reduce((total, property) => total + property.averageRate * property.occupied, 0) /

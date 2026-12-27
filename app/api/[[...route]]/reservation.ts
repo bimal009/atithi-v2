@@ -20,10 +20,10 @@ import {
 import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
 import { SOURCE_CHANNEL } from "@/features/reservations/schema";
 import { CHANNELS } from "@/lib/constants";
-import { todayDate } from "@/lib/format";
+import { formatDate, formatNpr, todayDate } from "@/lib/format";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
-import { guest, payment, reservation, room, roomType } from "@/lib/db/schema";
+import { guest, notification, payment, reservation, room, roomType } from "@/lib/db/schema";
 
 const nextStatuses: Record<ReservationStatus, ReservationStatus[]> = {
   Pending: ["Confirmed", "Cancelled"],
@@ -139,7 +139,11 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
     "/free-rooms/:propertyId",
     zValidator(
       "query",
-      z.object({ checkIn: z.iso.date(), checkOut: z.iso.date() }),
+      PageQuerySchema.pick({ limit: true }).extend({
+        checkIn: z.iso.date(),
+        checkOut: z.iso.date(),
+        q: z.string().trim().default(""),
+      }),
       (result) => {
         if (!result.success) throw result.error;
       },
@@ -147,12 +151,13 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
     requireProperty,
     async (c) => {
       const propertyId = c.get("property").id;
-      const { checkIn, checkOut } = c.req.valid("query");
+      const { checkIn, checkOut, q, limit } = c.req.valid("query");
 
       const rooms = await findFreeRooms(db, propertyId, checkIn, checkOut);
-      // Not paged: the picker shows every room type with its free rooms.
+      // The picker shows a few room types and searches for the rest.
       const roomTypes = await db.query.roomType.findMany({
-        where: { propertyId },
+        where: { propertyId, name: { ilike: `%${q}%` } },
+        limit,
         with: { images: { with: { file: true }, orderBy: { position: "asc" } } },
         orderBy: { createdAt: "asc" },
       });
@@ -300,6 +305,13 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
             total,
           })
           .returning();
+        await tx.insert(notification).values({
+          propertyId,
+          kind: "booking",
+          title: "New reservation",
+          description: `${values.guest}, ${type.name}, ${formatDate(checkIn, "d MMM")} to ${formatDate(checkOut, "d MMM")}`,
+          href: `/properties/${propertyId}/reservations/${inserted.id}`,
+        });
         return inserted;
       });
       if (!row) return conflict(c, `No ${type.name} room is free for these dates.`);
@@ -380,6 +392,13 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
           .set({ paidAmount: current.paidAmount + values.amount })
           .where(eq(reservation.id, current.id))
           .returning();
+        await tx.insert(notification).values({
+          propertyId: current.propertyId,
+          kind: "payment",
+          title: "Payment recorded",
+          description: `${formatNpr(values.amount)} by ${values.method} for ${current.id}`,
+          href: `/properties/${current.propertyId}/reservations/${current.id}`,
+        });
         return updated;
       });
       if (!row) return conflict(c, "This is more than the balance due.");

@@ -1,10 +1,11 @@
 import { zValidator } from "@hono/zod-validator";
-import { eq } from "drizzle-orm";
+import { and, eq, ilike } from "drizzle-orm";
 import { Hono } from "hono";
 
 import {
   createVenueSchema,
   updateVenueSchema,
+  venueListSchema,
 } from "@/features/venues/schema";
 import { removeUnusedImage } from "@/lib/api/image";
 import {
@@ -13,8 +14,7 @@ import {
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
-import { created, notFound, ok, paginated } from "@/lib/api/response";
-import { PageQuerySchema } from "@/lib/types/schema/responses";
+import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
 import { venue, venueImage } from "@/lib/db/schema";
 
@@ -22,16 +22,16 @@ export const venueRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
-    zValidator("query", PageQuerySchema, (result) => {
+    zValidator("query", venueListSchema, (result) => {
       if (!result.success) throw result.error;
     }),
     requireProperty,
     async (c) => {
-      const { page, limit } = c.req.valid("query");
+      const { page, limit, q } = c.req.valid("query");
       const propertyId = c.get("property").id;
 
       const rows = await db.query.venue.findMany({
-        where: { propertyId },
+        where: { propertyId, name: { ilike: `%${q}%` } },
         with: {
           images: { with: { file: true }, orderBy: { position: "asc" } },
         },
@@ -39,7 +39,7 @@ export const venueRoutes = new Hono<{ Variables: PropertyVariables }>()
         limit,
         offset: (page - 1) * limit,
       });
-      const total = await db.$count(venue, eq(venue.propertyId, propertyId));
+      const total = await db.$count(venue, and(eq(venue.propertyId, propertyId), ilike(venue.name, `%${q}%`)));
       return paginated(c, rows, { page, limit }, total);
     },
   )
@@ -139,9 +139,13 @@ export const venueRoutes = new Hono<{ Variables: PropertyVariables }>()
         id: c.req.param("venueId"),
         property: { organizationId: c.get("organization").id },
       },
-      with: { images: { with: { file: true } } },
+      with: {
+        images: { with: { file: true } },
+        bookings: { columns: { id: true }, limit: 1 },
+      },
     });
     if (!found) return notFound(c, "Venue not found.");
+    if (found.bookings.length > 0) return conflict(c, "This venue has bookings.");
 
     await db.delete(venue).where(eq(venue.id, found.id));
     for (const image of found.images) await removeUnusedImage(image.file);

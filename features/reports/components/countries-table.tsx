@@ -7,16 +7,16 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-export function CountriesTable({
-  countries,
-}: {
-  countries: { country: string; nights: number; average: string; share: string }[]
-}) {
+import type { Report } from "../api/reports"
+
+export function CountriesTable({ countries }: { countries: Report["countries"] }) {
+  const total = countries.reduce((sum, row) => sum + row.nights, 0)
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Country</TableHead>
+          <TableHead>Nationality</TableHead>
           <TableHead className="text-right">Nights</TableHead>
           <TableHead className="text-right">Average stay</TableHead>
           <TableHead className="text-right">Share</TableHead>
@@ -27,8 +27,8 @@ export function CountriesTable({
           <TableRow key={row.country}>
             <TableCell>{row.country}</TableCell>
             <TableCell className="text-right">{row.nights}</TableCell>
-            <TableCell className="text-right">{row.average}</TableCell>
-            <TableCell className="text-right">{row.share}</TableCell>
+            <TableCell className="text-right">{(row.nights / row.stays).toFixed(1)} nights</TableCell>
+            <TableCell className="text-right">{Math.round((row.nights / total) * 100)}%</TableCell>
           </TableRow>
         ))}
       </TableBody>

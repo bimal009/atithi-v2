@@ -14,11 +14,11 @@ import { InputField, SwitchField, TextareaField } from "@/components/shared/form
 import { FormCard, FormSection } from "@/components/shared/form-sections"
 import { SectionCard } from "@/components/shared/section-card"
 
-import { useSaveSeo } from "../client/use-website"
+import { useSaveWebsite } from "../client/use-website"
 import { seoSchema, type SeoValues } from "../schema"
 
-export function SeoForm({ seo, domain }: { seo: SeoValues; domain: string }) {
-  const save = useSaveSeo()
+export function SeoForm({ propertyId, seo, domain }: { propertyId: string; seo: SeoValues; domain: string }) {
+  const save = useSaveWebsite(propertyId)
   const form = useForm<SeoValues>({
     resolver: zodResolver(seoSchema),
     defaultValues: seo,
@@ -27,7 +27,7 @@ export function SeoForm({ seo, domain }: { seo: SeoValues; domain: string }) {
   const [title, description] = useWatch({ control: form.control, name: ["title", "description"] })
 
   const onSubmit = form.handleSubmit((values) =>
-    save.mutate(values, {
+    save.mutate({ seo: values }, {
       onSuccess: () => toast.add({ title: "Changes saved", type: "success" }),
     })
   )

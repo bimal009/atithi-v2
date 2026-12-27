@@ -21,18 +21,6 @@ export type ReservationDetail = Extract<
 >["data"];
 
 export type ReservationFilters = inferParserType<typeof reservationParams>;
-export async function getAllReservations(propertyId: string | null) {
-  const res = await (propertyId
-    ? api.reservation.property[":propertyId"].$get({
-        param: { propertyId },
-        query: {},
-      })
-    : api.reservation.$get({ query: {} }));
-  const body = await res.json();
-  if (!body.success) throw new Error(body.message);
-  return body.data;
-}
-
 export async function getReservations(propertyId: string | null, filters: ReservationFilters) {
   const query = { ...filters, page: String(filters.page) }
   const res = await (propertyId
@@ -58,10 +46,11 @@ export async function getFreeRooms(
   propertyId: string,
   checkIn: string,
   checkOut: string,
+  q: string,
 ) {
   const res = await api.reservation["free-rooms"][":propertyId"].$get({
     param: { propertyId },
-    query: { checkIn, checkOut },
+    query: { checkIn, checkOut, q },
   });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);

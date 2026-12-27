@@ -19,8 +19,8 @@ import { taxesSchema, type TaxesValues } from "../schema"
 
 const ROOM = 6400
 
-export function TaxesForm({ values }: { values: TaxesValues }) {
-  const save = useSaveSettings()
+export function TaxesForm({ propertyId, values }: { propertyId: string; values: TaxesValues }) {
+  const save = useSaveSettings(propertyId)
   const form = useForm<TaxesValues>({
     resolver: zodResolver(taxesSchema),
     defaultValues: values,

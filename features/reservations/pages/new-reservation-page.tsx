@@ -9,10 +9,10 @@ export function NewReservationPage({ propertyId }: { propertyId: string }) {
   const base = `/properties/${propertyId}`
   const { data: ratePlans } = useRatePlans(propertyId)
 
-  if (!ratePlans) return <PageSkeleton />
+  if (!ratePlans) return <PageSkeleton variant="form" />
 
   return (
-    <Page>
+    <Page className="mx-auto max-w-6xl">
       <PageHeader
         back={{ href: `${base}/reservations`, label: "Reservations" }}
         title="New reservation"

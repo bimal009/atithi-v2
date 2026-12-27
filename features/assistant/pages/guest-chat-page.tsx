@@ -49,7 +49,7 @@ export function GuestChatPage({ propertyId }: { propertyId: string }) {
   }
 
   return (
-    <div className="m-3 flex h-[calc(100svh-5.75rem)] flex-col overflow-hidden panel">
+    <div className="m-3 flex h-[calc(100svh-5rem)] flex-col overflow-hidden panel">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <div>
           <h1 className="text-base font-semibold">Test chat</h1>

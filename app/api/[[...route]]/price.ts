@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, ilike, inArray } from "drizzle-orm";
 import { eachDayOfInterval, format, getDay, parseISO } from "date-fns";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -11,9 +11,10 @@ import {
   requireProperty,
   type PropertyVariables,
 } from "@/lib/api/middleware";
-import { notFound, ok } from "@/lib/api/response";
+import { notFound, ok, paginated } from "@/lib/api/response";
+import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
-import { roomTypePrice } from "@/lib/db/schema";
+import { roomType, roomTypePrice } from "@/lib/db/schema";
 
 export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
@@ -21,7 +22,12 @@ export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
     "/:propertyId",
     zValidator(
       "query",
-      z.object({ from: z.iso.date(), to: z.iso.date() }),
+      PageQuerySchema.extend({
+        from: z.iso.date(),
+        to: z.iso.date(),
+        q: z.string().trim().default(""),
+        roomTypeId: z.string().optional(),
+      }),
       (result) => {
         if (!result.success) throw result.error;
       },
@@ -29,17 +35,29 @@ export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
     requireProperty,
     async (c) => {
       const propertyId = c.get("property").id;
-      const { from, to } = c.req.valid("query");
+      const { from, to, q, roomTypeId, page, limit } = c.req.valid("query");
 
-      const roomTypes = await db.query.roomType.findMany({
-        where: { propertyId },
+      const rows = await db.query.roomType.findMany({
+        where: {
+          propertyId,
+          name: { ilike: `%${q}%` },
+          ...(roomTypeId && { id: roomTypeId }),
+        },
         columns: { id: true, name: true, basePrice: true },
-        orderBy: { createdAt: "asc" },
+        with: { prices: { where: { date: { gte: from, lte: to } } } },
+        orderBy: { createdAt: "asc", id: "asc" },
+        limit,
+        offset: (page - 1) * limit,
       });
-      const prices = await db.query.roomTypePrice.findMany({
-        where: { date: { gte: from, lte: to }, roomType: { propertyId } },
-      });
-      return ok(c, { roomTypes, prices });
+      const total = await db.$count(
+        roomType,
+        and(
+          eq(roomType.propertyId, propertyId),
+          ilike(roomType.name, `%${q}%`),
+          roomTypeId ? eq(roomType.id, roomTypeId) : undefined,
+        ),
+      );
+      return paginated(c, rows, { page, limit }, total);
     },
   )
   .put(
