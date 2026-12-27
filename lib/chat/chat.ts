@@ -140,7 +140,13 @@ export const processIntent = async (
       await bookRoom(conversation);
       break;
     case "check_availability":
-      await checkAvailability(conversation);
+      await checkAvailability(
+        conversation,
+        property,
+        assistant,
+        message,
+        pastMessages,
+      );
       break;
     case "check_price":
       await checkPrice(conversation);

@@ -112,11 +112,3 @@ export const getRoomTypes = async (
     },
   });
 };
-
-export const getRoomTypeById = async (id: string) => {
-  return db.query.roomType.findFirst({
-    where: {
-      id,
-    },
-  });
-};

@@ -9,6 +9,7 @@ export const checkAvailability = async (
   checkIn: string,
   checkOut: string,
   filters: Partial<RoomTypeFilters> = {},
+  roomTypeId?: string,
 ) => {
   const children = filters.children ?? 0;
   const guests = (filters.adults ?? 0) + children;
@@ -17,6 +18,7 @@ export const checkAvailability = async (
   return db.query.room.findMany({
     where: {
       propertyId,
+      roomTypeId: roomTypeId ?? EmptyFilter,
       status: { ne: "Out of order" },
       NOT: {
         reservations: {
