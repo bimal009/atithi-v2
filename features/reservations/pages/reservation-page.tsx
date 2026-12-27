@@ -33,7 +33,7 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
   if (reservation === undefined) return <PageSkeleton />
   if (reservation === null) notFound()
 
-  const due = reservation.total - reservation.paid
+  const due = reservation.total - reservation.paidAmount
   const image = reservation.roomType.images[0]?.file.url ?? "/no-photo.svg"
 
   return (
@@ -116,7 +116,7 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
             <CardTitle>Payment</CardTitle>
             <CardAction>
               <StatusBadge
-                status={due <= 0 ? "Paid" : reservation.paid ? "Partial" : "Unpaid"}
+                status={due <= 0 ? "Paid" : reservation.paidAmount ? "Partial" : "Unpaid"}
               />
             </CardAction>
           </CardHeader>
@@ -124,7 +124,7 @@ export function ReservationPage({ propertyId, reservationId }: { propertyId: str
             <PriceLines
               items={[
                 ["Total", formatNpr(reservation.total)],
-                ["Paid", formatNpr(reservation.paid)],
+                ["Paid", formatNpr(reservation.paidAmount)],
               ]}
               total={["Balance due", formatNpr(due)]}
             />

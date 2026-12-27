@@ -103,7 +103,7 @@ export function ReservationForm({
     ? nightlyPrices({
         checkIn,
         checkOut,
-        rate: roomType.rate,
+        basePrice: roomType.basePrice,
         datePrices: datePrices.filter((item) => item.roomTypeId === roomType.id),
         plan,
         fixedPrice: plan?.roomTypes.find((item) => item.roomTypeId === roomType.id)?.price,
@@ -188,7 +188,7 @@ export function ReservationForm({
                               </FieldDescription>
                             </FieldContent>
                             <span className="shrink-0 text-sm font-medium tabular-nums">
-                              {formatNumber(type.rate)}
+                              {formatNumber(type.basePrice)}
                             </span>
                           </Field>
                         </FieldLabel>

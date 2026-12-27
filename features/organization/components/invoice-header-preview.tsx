@@ -10,7 +10,7 @@ export function InvoiceHeaderPreview({ organization }: { organization: UpdateOrg
         <p className="mt-1 text-muted-foreground">{organization.address}</p>
         <p className="text-muted-foreground">{organization.phone}</p>
         <p className="break-words text-muted-foreground">{organization.email}</p>
-        <p className="mt-3 border-t pt-3 tabular-nums">PAN {organization.pan}</p>
+        <p className="mt-3 border-t pt-3 tabular-nums">PAN {organization.panNumber}</p>
       </div>
     </SectionCard>
   )

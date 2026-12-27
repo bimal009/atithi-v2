@@ -86,7 +86,7 @@ export function ReservationsTable({
             <TableCell className="text-right tabular-nums">
               {item.status === "Cancelled"
                 ? "-"
-                : formatNumber(item.total - item.paid)}
+                : formatNumber(item.total - item.paidAmount)}
             </TableCell>
           </TableRow>
         ))}

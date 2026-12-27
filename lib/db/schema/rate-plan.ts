@@ -8,12 +8,16 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { cancelFees, mealPlans } from "@/features/rates/schema";
 
 import { property } from "./property";
 import { roomType } from "./room-type";
+
+export const mealPlanEnum = pgEnum("meal_plan", mealPlans);
+export const cancelFeeEnum = pgEnum("cancel_fee", cancelFees);
 
 export const ratePlan = pgTable(
   "rate_plan",
@@ -27,9 +31,9 @@ export const ratePlan = pgTable(
     name: text("name").notNull(),
     description: text("description").notNull().default(""),
     active: boolean("active").notNull().default(true),
-    mealPlan: text("meal_plan", { enum: mealPlans }).notNull().default("EP"),
+    mealPlan: mealPlanEnum("meal_plan").notNull().default("EP"),
 
-    extraPrice: integer("extra_price").notNull().default(0),
+    extraPerNight: integer("extra_per_night").notNull().default(0),
     discountPercent: integer("discount_percent").notNull().default(0),
     taxIncluded: boolean("tax_included").notNull().default(false),
 
@@ -43,10 +47,10 @@ export const ratePlan = pgTable(
 
     refundable: boolean("refundable").notNull().default(true),
     freeCancelHours: integer("free_cancel_hours"),
-    lateCancelFee: text("late_cancel_fee", { enum: cancelFees })
+    lateCancelFee: cancelFeeEnum("late_cancel_fee")
       .notNull()
       .default("first_night"),
-    noShowFee: text("no_show_fee", { enum: cancelFees })
+    noShowFee: cancelFeeEnum("no_show_fee")
       .notNull()
       .default("first_night"),
     depositPercent: integer("deposit_percent").notNull().default(0),

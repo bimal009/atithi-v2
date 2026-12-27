@@ -5,11 +5,14 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { nationalities } from "@/features/reservations/schema";
 
 import { property } from "./property";
+
+export const nationalityEnum = pgEnum("nationality", nationalities);
 
 export const guest = pgTable(
   "guest",
@@ -23,7 +26,7 @@ export const guest = pgTable(
     name: text("name").notNull(),
     phone: text("phone").notNull(),
     email: text("email").notNull().default(""),
-    nationality: text("nationality", { enum: nationalities }).notNull(),
+    nationality: nationalityEnum("nationality").notNull(),
     vip: boolean("vip").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

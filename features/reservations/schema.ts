@@ -26,7 +26,7 @@ export const reservationSchema = z.object({
   channel: z.enum(Object.keys(CHANNELS) as [Channel, ...Channel[]]),
   status: z.enum(reservationStatuses),
   total: z.number(),
-  paid: z.number(),
+  paidAmount: z.number(),
 })
 
 export type SampleReservation = z.infer<typeof reservationSchema>

@@ -105,7 +105,7 @@ export function RoomTypesPage({ propertyId }: { propertyId: string }) {
                   </h2>
                   <p className="text-sm text-muted-foreground">
                     <span className="text-base font-bold text-foreground tabular-nums">
-                      {formatNpr(type.rate)}
+                      {formatNpr(type.basePrice)}
                     </span>{" "}
                     per night
                   </p>
@@ -117,7 +117,7 @@ export function RoomTypesPage({ propertyId }: { propertyId: string }) {
                   </li>
                   <li className="flex items-center gap-2">
                     <RulerIcon className="size-4 shrink-0" />
-                    {type.size} sq m
+                    {type.sizeSqM} sq m
                   </li>
                   <li className="flex items-center gap-2">
                     <UsersIcon className="size-4 shrink-0" />

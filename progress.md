@@ -71,6 +71,8 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-27: A guest who is still unclear after being asked is handed to the team again (type error fixed).
+- 2026-12-27: Renamed unclear columns (basePrice, nightlyPrices, paidAmount, panNumber and others) and moved fixed lists to Postgres enums, except in auth.
 - 2026-12-27: Least-busy assignment counts each member's conversations with a subquery.
 - 2026-12-27: Member list and save check properties in the routes that use them.
 - 2026-12-27: Property routes load the property once, and member access is checked in the same query as the conversation or connection.

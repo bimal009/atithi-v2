@@ -5,7 +5,7 @@ import { SERVICE_CHARGE_RATE, VAT_RATE } from "@/lib/constants"
 // The booking form shows these numbers and the API saves them, so both use this file.
 
 type Plan = {
-  extraPrice: number
+  extraPerNight: number
   discountPercent: number
   taxIncluded: boolean
   minNights: number
@@ -28,23 +28,23 @@ export function stayNights(checkIn: string, checkOut: string) {
 export function nightlyPrices({
   checkIn,
   checkOut,
-  rate,
+  basePrice,
   datePrices,
   plan,
   fixedPrice,
 }: {
   checkIn: string
   checkOut: string
-  rate: number
+  basePrice: number
   datePrices: { date: string; price: number }[]
   plan?: Plan
   // The rate plan's own price for this room type.
   fixedPrice?: number | null
 }) {
   return stayNights(checkIn, checkOut).map((date) => {
-    const base = datePrices.find((item) => item.date === date)?.price ?? rate
+    const base = datePrices.find((item) => item.date === date)?.price ?? basePrice
     if (!plan) return { date, price: base }
-    const planPrice = Math.round(((base + plan.extraPrice) * (100 - plan.discountPercent)) / 100)
+    const planPrice = Math.round(((base + plan.extraPerNight) * (100 - plan.discountPercent)) / 100)
     return { date, price: fixedPrice ?? planPrice }
   })
 }

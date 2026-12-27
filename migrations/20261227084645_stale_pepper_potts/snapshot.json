@@ -1,0 +1,299 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "329a917a-c4d8-49c6-9fe7-e787e25f04f1",
+  "prevIds": [
+    "3efbac4b-2392-4077-9204-b92121620839"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "file",
+        "file_id"
+      ],
+      "writes": [
+        "s|col|public.file.file_id",
+        "n|col|public.file.file_id",
+        "s|col|public.file.imagekit_file_id",
+        "n|col|public.file.imagekit_file_id"
+      ],
+      "reads": [
+        "n|tbl|public.file",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization",
+        "pan"
+      ],
+      "writes": [
+        "s|col|public.organization.pan",
+        "n|col|public.organization.pan",
+        "s|col|public.organization.pan_number",
+        "n|col|public.organization.pan_number"
+      ],
+      "reads": [
+        "n|tbl|public.organization",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization",
+        "size"
+      ],
+      "writes": [
+        "s|col|public.organization.size",
+        "n|col|public.organization.size",
+        "s|col|public.organization.property_count",
+        "n|col|public.organization.property_count"
+      ],
+      "reads": [
+        "n|tbl|public.organization",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "size"
+      ],
+      "writes": [
+        "s|col|public.room_type.size",
+        "n|col|public.room_type.size",
+        "s|col|public.room_type.size_sq_m",
+        "n|col|public.room_type.size_sq_m"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "rate"
+      ],
+      "writes": [
+        "s|col|public.room_type.rate",
+        "n|col|public.room_type.rate",
+        "s|col|public.room_type.base_price",
+        "n|col|public.room_type.base_price"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "extra_adult"
+      ],
+      "writes": [
+        "s|col|public.room_type.extra_adult",
+        "n|col|public.room_type.extra_adult",
+        "s|col|public.room_type.extra_adult_price",
+        "n|col|public.room_type.extra_adult_price"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "child"
+      ],
+      "writes": [
+        "s|col|public.room_type.child",
+        "n|col|public.room_type.child",
+        "s|col|public.room_type.child_price",
+        "n|col|public.room_type.child_price"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "extra_price"
+      ],
+      "writes": [
+        "s|col|public.rate_plan.extra_price",
+        "n|col|public.rate_plan.extra_price",
+        "s|col|public.rate_plan.extra_per_night",
+        "n|col|public.rate_plan.extra_per_night"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reservation",
+        "nights"
+      ],
+      "writes": [
+        "s|col|public.reservation.nights",
+        "n|col|public.reservation.nights",
+        "s|col|public.reservation.nightly_prices",
+        "n|col|public.reservation.nightly_prices"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reservation",
+        "paid"
+      ],
+      "writes": [
+        "s|col|public.reservation.paid",
+        "n|col|public.reservation.paid",
+        "s|col|public.reservation.paid_amount",
+        "n|col|public.reservation.paid_amount"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room",
+        "cleaning"
+      ],
+      "writes": [
+        "s|col|public.room.cleaning",
+        "n|col|public.room.cleaning",
+        "s|col|public.room.cleaning_status",
+        "n|col|public.room.cleaning_status"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"file\",\"file_id\"]",
+      "set": {
+        "name": "imagekit_file_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"organization\",\"pan\"]",
+      "set": {
+        "name": "pan_number"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"organization\",\"size\"]",
+      "set": {
+        "name": "property_count"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"room_type\",\"size\"]",
+      "set": {
+        "name": "size_sq_m"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"room_type\",\"rate\"]",
+      "set": {
+        "name": "base_price"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"room_type\",\"extra_adult\"]",
+      "set": {
+        "name": "extra_adult_price"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"room_type\",\"child\"]",
+      "set": {
+        "name": "child_price"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"extra_price\"]",
+      "set": {
+        "name": "extra_per_night"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"reservation\",\"nights\"]",
+      "set": {
+        "name": "nightly_prices"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"reservation\",\"paid\"]",
+      "set": {
+        "name": "paid_amount"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"room\",\"cleaning\"]",
+      "set": {
+        "name": "cleaning_status"
+      }
+    }
+  ]
+}

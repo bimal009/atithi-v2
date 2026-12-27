@@ -2,7 +2,7 @@ import { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
 import { PropertyRecord } from "@/features/properties/schema";
 
-import { createMessage } from "../db/message";
+import { createMessage } from "../actions/message";
 import { PastMessage } from "../type";
 import { chatWithRoomsInfoModel } from "../ai/rooms-info";
 

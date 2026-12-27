@@ -94,8 +94,8 @@ export function RoomTypeFormDialog({
           adults: 2,
           maxGuests: 2,
           maxChildren: 0,
-          extraAdult: 0,
-          child: 0,
+          extraAdultPrice: 0,
+          childPrice: 0,
           amenities: ["Free Wi-Fi"],
           imageIds: [],
           ratePlans: [],
@@ -257,7 +257,7 @@ export function RoomTypeFormDialog({
                 />
                 <InputField
                   control={form.control}
-                  name="size"
+                  name="sizeSqM"
                   label="Room size"
                   icon={<RulerIcon />}
                   placeholder="28"
@@ -295,7 +295,7 @@ export function RoomTypeFormDialog({
               <div className="grid items-start gap-3 sm:grid-cols-3">
                 <InputField
                   control={form.control}
-                  name="rate"
+                  name="basePrice"
                   label="Price per night"
                   icon={<BanknoteIcon />}
                   placeholder="6500"
@@ -304,7 +304,7 @@ export function RoomTypeFormDialog({
                 />
                 <InputField
                   control={form.control}
-                  name="extraAdult"
+                  name="extraAdultPrice"
                   label="Extra adult"
                   icon={<UserPlusIcon />}
                   placeholder="1500"
@@ -313,7 +313,7 @@ export function RoomTypeFormDialog({
                 />
                 <InputField
                   control={form.control}
-                  name="child"
+                  name="childPrice"
                   label="Child, 5 to 11"
                   icon={<BabyIcon />}
                   placeholder="800"

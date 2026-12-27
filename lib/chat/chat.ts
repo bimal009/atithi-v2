@@ -1,8 +1,8 @@
 import { after } from "next/server";
 import { CHAT_TYPE_SCORE, IntentResult, MessageRole } from "../core/types";
 import { redisClient } from "../redis";
-import { getConversation } from "./db/conversation";
-import { createMessage, getPastMessages } from "./db/message";
+import { getConversation } from "./actions/conversation";
+import { createMessage, getPastMessages } from "./actions/message";
 import { and, eq, inArray } from "drizzle-orm";
 import { getIntent } from "./ai/intent";
 import { db } from "../db/db";

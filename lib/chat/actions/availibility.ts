@@ -1,5 +1,5 @@
 import { db } from "@/lib/db/db";
-import { availability } from "./../../../features/rates/api/data";
+import { availability } from "../../../features/rates/api/data";
 import { ConversationRecord } from "@/features/conversation/schema";
 
 export const getAvailability = async (

@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3efbac4b-2392-4077-9204-b92121620839",
+  "prevIds": [
+    "b94e7173-28f7-4fc5-a1fc-a742d3821b30"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room",
+        "until"
+      ],
+      "writes": [
+        "s|col|public.room.until",
+        "n|col|public.room.until",
+        "s|col|public.room.closed_until",
+        "n|col|public.room.closed_until"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"room\",\"until\"]",
+      "set": {
+        "name": "closed_until"
+      }
+    }
+  ]
+}

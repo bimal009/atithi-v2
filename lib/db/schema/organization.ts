@@ -4,11 +4,14 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { organizationSizes } from "@/features/organization/schema";
 
 import { user } from "./auth";
+
+export const organizationSizeEnum = pgEnum("organization_size", organizationSizes);
 
 export const organization = pgTable(
   "organization",
@@ -20,12 +23,10 @@ export const organization = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    pan: text("pan").notNull(),
+    panNumber: text("pan_number").notNull(),
     phone: text("phone").notNull(),
     email: text("email").notNull(),
-    size: text("size", {
-      enum: organizationSizes,
-    }).notNull(),
+    propertyCount: organizationSizeEnum("property_count").notNull(),
     address: text("address"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
@@ -35,7 +36,7 @@ export const organization = pgTable(
   },
   (table) => [
     uniqueIndex("organization_ownerId_uidx").on(table.ownerId),
-    uniqueIndex("organization_pan_uidx").on(table.pan),
+    uniqueIndex("organization_pan_uidx").on(table.panNumber),
     index("organization_email_idx").on(table.email),
   ],
 );

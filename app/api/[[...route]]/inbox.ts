@@ -20,8 +20,8 @@ import { PageQuerySchema } from "@/lib/types/schema/responses";
 import {
   createConversation,
   updateConversation,
-} from "@/lib/chat/db/conversation";
-import { createMessage } from "@/lib/chat/db/message";
+} from "@/lib/chat/actions/conversation";
+import { createMessage } from "@/lib/chat/actions/message";
 import { db } from "@/lib/db/db";
 import { message } from "@/lib/db/schema";
 import { CONVERSATION_STATUS } from "@/lib/core/types";

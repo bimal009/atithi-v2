@@ -8,7 +8,7 @@ export type DbError = {
 };
 
 const DUPLICATE_MESSAGES: Record<string, string> = {
-  pan: "A business with this PAN is already registered.",
+  panNumber: "A business with this PAN is already registered.",
   email: "That email is already registered.",
   fileId: "That file is already filed as a document.",
 };

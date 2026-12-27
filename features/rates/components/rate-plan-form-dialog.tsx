@@ -76,7 +76,7 @@ export function RatePlanFormDialog({
           description: "",
           active: true,
           mealPlan: "EP",
-          extraPrice: 0,
+          extraPerNight: 0,
           discountPercent: 0,
           taxIncluded: false,
           minNights: 1,
@@ -124,7 +124,7 @@ export function RatePlanFormDialog({
 
               <h3 className="border-t pt-4 font-semibold">Price</h3>
               <div className="grid gap-4 sm:grid-cols-2">
-                <InputField control={form.control} name="extraPrice" icon={<BanknoteIcon />} label="Extra per night" type="number" prefix="NPR" description="Added to the room price" />
+                <InputField control={form.control} name="extraPerNight" icon={<BanknoteIcon />} label="Extra per night" type="number" prefix="NPR" description="Added to the room price" />
                 <InputField control={form.control} name="discountPercent" label="Discount" type="number" suffix="%" description="Taken off the total" />
               </div>
               <SwitchField control={form.control} name="taxIncluded" label="Price includes tax" description="VAT and service charge" />

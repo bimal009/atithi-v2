@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import {
@@ -18,6 +19,10 @@ import { guest } from "./guest";
 import { property } from "./property";
 import { room } from "./room";
 import { roomType } from "./room-type";
+
+export const bookingSourceEnum = pgEnum("booking_source", bookingSources);
+export const reservationStatusEnum = pgEnum("reservation_status", reservationStatuses);
+export const paymentMethodEnum = pgEnum("payment_method", paymentMethods);
 
 export const reservation = pgTable(
   "reservation",
@@ -41,14 +46,14 @@ export const reservation = pgTable(
     checkOut: date("check_out", { mode: "string" }).notNull(),
     adults: integer("adults").notNull(),
     children: integer("children").notNull().default(0),
-    source: text("source", { enum: bookingSources }).notNull(),
-    status: text("status", { enum: reservationStatuses }).notNull().default("Confirmed"),
+    source: bookingSourceEnum("source").notNull(),
+    status: reservationStatusEnum("status").notNull().default("Confirmed"),
     ratePlanName: text("rate_plan_name"),
-    nights: jsonb("nights").$type<{ date: string; price: number }[]>().notNull(),
+    nightlyPrices: jsonb("nightly_prices").$type<{ date: string; price: number }[]>().notNull(),
     serviceCharge: integer("service_charge").notNull(),
     vat: integer("vat").notNull(),
     total: integer("total").notNull(),
-    paid: integer("paid").notNull().default(0),
+    paidAmount: integer("paid_amount").notNull().default(0),
     note: text("note").notNull().default(""),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
@@ -73,7 +78,7 @@ export const payment = pgTable(
       .notNull()
       .references(() => reservation.id, { onDelete: "cascade" }),
     amount: integer("amount").notNull(),
-    method: text("method", { enum: paymentMethods }).notNull(),
+    method: paymentMethodEnum("method").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("payment_reservationId_idx").on(table.reservationId)],

@@ -6,12 +6,15 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { priceUnits } from "@/features/venues/schema";
 
 import { file } from "./file";
 import { property } from "./property";
+
+export const priceUnitEnum = pgEnum("price_unit", priceUnits);
 
 export const venue = pgTable(
   "venue",
@@ -26,7 +29,7 @@ export const venue = pgTable(
     description: text("description").notNull().default(""),
     capacity: integer("capacity").notNull(),
     price: integer("price").notNull(),
-    priceUnit: text("price_unit", { enum: priceUnits }).notNull(),
+    priceUnit: priceUnitEnum("price_unit").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

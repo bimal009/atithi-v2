@@ -27,7 +27,7 @@ export function FolioTable({ reservation }: { reservation: ReservationDetail }) 
         </TableRow>
       </TableHeader>
       <TableBody>
-        {reservation.nights.map((night) => (
+        {reservation.nightlyPrices.map((night) => (
           <TableRow key={night.date}>
             <TableCell>{formatDate(night.date)}</TableCell>
             <TableCell>

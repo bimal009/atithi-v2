@@ -5,6 +5,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { cleaningStatuses, roomStatuses } from "@/features/room/schema";
@@ -12,6 +13,9 @@ import { cleaningStatuses, roomStatuses } from "@/features/room/schema";
 import { floor } from "./floor";
 import { property } from "./property";
 import { roomType } from "./room-type";
+
+export const roomStatusEnum = pgEnum("room_status", roomStatuses);
+export const cleaningStatusEnum = pgEnum("cleaning_status", cleaningStatuses);
 
 export const room = pgTable(
   "room",
@@ -29,18 +33,14 @@ export const room = pgTable(
     floorId: text("floor_id")
       .notNull()
       .references(() => floor.id),
-    status: text("status", {
-      enum: roomStatuses,
-    })
+    status: roomStatusEnum("status")
       .notNull()
       .default("Available"),
-    cleaning: text("cleaning", {
-      enum: cleaningStatuses,
-    })
+    cleaningStatus: cleaningStatusEnum("cleaning_status")
       .notNull()
       .default("Clean"),
     note: text("note"),
-    until: text("until"),
+    closedUntil: text("closed_until"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

@@ -82,11 +82,11 @@ export function SitePreview({
                 />
                 <p className="mt-3 text-sm font-semibold">{type.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {type.size} sq m, sleeps {type.maxGuests}
+                  {type.sizeSqM} sq m, sleeps {type.maxGuests}
                 </p>
                 {content.rooms.showPrice && (
                   <p className="mt-1.5 text-sm">
-                    <span className="font-semibold tabular-nums">{formatNpr(type.rate)}</span>{" "}
+                    <span className="font-semibold tabular-nums">{formatNpr(type.basePrice)}</span>{" "}
                     <span className="text-xs text-muted-foreground">a night</span>
                   </p>
                 )}

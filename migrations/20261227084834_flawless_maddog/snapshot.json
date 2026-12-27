@@ -1,0 +1,1141 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "49b928c0-2238-4858-8f1d-6577dc56f26f",
+  "prevIds": [
+    "329a917a-c4d8-49c6-9fe7-e787e25f04f1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "nationality"
+      ],
+      "writes": [
+        "s|enum|public.nationality",
+        "n|enum|public.nationality",
+        "e|enum|public.nationality",
+        "n|type|public.nationality"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "organization_size"
+      ],
+      "writes": [
+        "s|enum|public.organization_size",
+        "n|enum|public.organization_size",
+        "e|enum|public.organization_size",
+        "n|type|public.organization_size"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "property_amenity"
+      ],
+      "writes": [
+        "s|enum|public.property_amenity",
+        "n|enum|public.property_amenity",
+        "e|enum|public.property_amenity",
+        "n|type|public.property_amenity"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "property_status"
+      ],
+      "writes": [
+        "s|enum|public.property_status",
+        "n|enum|public.property_status",
+        "e|enum|public.property_status",
+        "n|type|public.property_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "property_type"
+      ],
+      "writes": [
+        "s|enum|public.property_type",
+        "n|enum|public.property_type",
+        "e|enum|public.property_type",
+        "n|type|public.property_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "province"
+      ],
+      "writes": [
+        "s|enum|public.province",
+        "n|enum|public.province",
+        "e|enum|public.province",
+        "n|type|public.province"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "bed_type"
+      ],
+      "writes": [
+        "s|enum|public.bed_type",
+        "n|enum|public.bed_type",
+        "e|enum|public.bed_type",
+        "n|type|public.bed_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "room_amenity"
+      ],
+      "writes": [
+        "s|enum|public.room_amenity",
+        "n|enum|public.room_amenity",
+        "e|enum|public.room_amenity",
+        "n|type|public.room_amenity"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "cancel_fee"
+      ],
+      "writes": [
+        "s|enum|public.cancel_fee",
+        "n|enum|public.cancel_fee",
+        "e|enum|public.cancel_fee",
+        "n|type|public.cancel_fee"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "meal_plan"
+      ],
+      "writes": [
+        "s|enum|public.meal_plan",
+        "n|enum|public.meal_plan",
+        "e|enum|public.meal_plan",
+        "n|type|public.meal_plan"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "booking_source"
+      ],
+      "writes": [
+        "s|enum|public.booking_source",
+        "n|enum|public.booking_source",
+        "e|enum|public.booking_source",
+        "n|type|public.booking_source"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "payment_method"
+      ],
+      "writes": [
+        "s|enum|public.payment_method",
+        "n|enum|public.payment_method",
+        "e|enum|public.payment_method",
+        "n|type|public.payment_method"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "reservation_status"
+      ],
+      "writes": [
+        "s|enum|public.reservation_status",
+        "n|enum|public.reservation_status",
+        "e|enum|public.reservation_status",
+        "n|type|public.reservation_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "cleaning_status"
+      ],
+      "writes": [
+        "s|enum|public.cleaning_status",
+        "n|enum|public.cleaning_status",
+        "e|enum|public.cleaning_status",
+        "n|type|public.cleaning_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "room_status"
+      ],
+      "writes": [
+        "s|enum|public.room_status",
+        "n|enum|public.room_status",
+        "e|enum|public.room_status",
+        "n|type|public.room_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "price_unit"
+      ],
+      "writes": [
+        "s|enum|public.price_unit",
+        "n|enum|public.price_unit",
+        "e|enum|public.price_unit",
+        "n|type|public.price_unit"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization",
+        "property_count"
+      ],
+      "writes": [
+        "s|colprop|public.organization.property_count.type",
+        "s|colprop|public.organization.property_count.default"
+      ],
+      "reads": [
+        "n|tbl|public.organization",
+        "n|sch|public",
+        "n|col|public.organization.property_count",
+        "n|enum|public.organization_size"
+      ],
+      "sqlHash": "dc3f18734af140d1"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "type"
+      ],
+      "writes": [
+        "s|colprop|public.property.type.type",
+        "s|colprop|public.property.type.default"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property.type",
+        "n|enum|public.property_type"
+      ],
+      "sqlHash": "2d117569b723f986"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "province"
+      ],
+      "writes": [
+        "s|colprop|public.property.province.type",
+        "s|colprop|public.property.province.default"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property.province",
+        "n|enum|public.province"
+      ],
+      "sqlHash": "66bc2f732a7d71df"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.property.status.type",
+        "s|colprop|public.property.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property.status",
+        "n|enum|public.property_status"
+      ],
+      "sqlHash": "25da18e0f3c7e866"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "amenities"
+      ],
+      "writes": [
+        "s|colprop|public.property.amenities.type",
+        "s|colprop|public.property.amenities.default"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property.amenities",
+        "n|enum|public.property_amenity"
+      ],
+      "sqlHash": "5096bf6d4f0545f0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "bed"
+      ],
+      "writes": [
+        "s|colprop|public.room_type.bed.type",
+        "s|colprop|public.room_type.bed.default"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type.bed",
+        "n|enum|public.bed_type"
+      ],
+      "sqlHash": "5b9dff9384ccc92f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room_type",
+        "amenities"
+      ],
+      "writes": [
+        "s|colprop|public.room_type.amenities.type",
+        "s|colprop|public.room_type.amenities.default"
+      ],
+      "reads": [
+        "n|tbl|public.room_type",
+        "n|sch|public",
+        "n|col|public.room_type.amenities",
+        "n|enum|public.room_amenity"
+      ],
+      "sqlHash": "66bd7e1f43eaf1e3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.room.status.type",
+        "s|colprop|public.room.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.room.status",
+        "n|enum|public.room_status"
+      ],
+      "sqlHash": "5492e4a455f6c667"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "room",
+        "cleaning_status"
+      ],
+      "writes": [
+        "s|colprop|public.room.cleaning_status.type",
+        "s|colprop|public.room.cleaning_status.default"
+      ],
+      "reads": [
+        "n|tbl|public.room",
+        "n|sch|public",
+        "n|col|public.room.cleaning_status",
+        "n|enum|public.cleaning_status"
+      ],
+      "sqlHash": "acf526f5e5854276"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "venue",
+        "price_unit"
+      ],
+      "writes": [
+        "s|colprop|public.venue.price_unit.type",
+        "s|colprop|public.venue.price_unit.default"
+      ],
+      "reads": [
+        "n|tbl|public.venue",
+        "n|sch|public",
+        "n|col|public.venue.price_unit",
+        "n|enum|public.price_unit"
+      ],
+      "sqlHash": "ed4e312d3ec49b49"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "meal_plan"
+      ],
+      "writes": [
+        "s|colprop|public.rate_plan.meal_plan.type",
+        "s|colprop|public.rate_plan.meal_plan.default"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|col|public.rate_plan.meal_plan",
+        "n|enum|public.meal_plan"
+      ],
+      "sqlHash": "9c1c2acb5b189390"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "late_cancel_fee"
+      ],
+      "writes": [
+        "s|colprop|public.rate_plan.late_cancel_fee.type",
+        "s|colprop|public.rate_plan.late_cancel_fee.default"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|col|public.rate_plan.late_cancel_fee",
+        "n|enum|public.cancel_fee"
+      ],
+      "sqlHash": "0522f6181999742b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan",
+        "no_show_fee"
+      ],
+      "writes": [
+        "s|colprop|public.rate_plan.no_show_fee.type",
+        "s|colprop|public.rate_plan.no_show_fee.default"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan",
+        "n|sch|public",
+        "n|col|public.rate_plan.no_show_fee",
+        "n|enum|public.cancel_fee"
+      ],
+      "sqlHash": "781f1ea2f10e945c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "guest",
+        "nationality"
+      ],
+      "writes": [
+        "s|colprop|public.guest.nationality.type",
+        "s|colprop|public.guest.nationality.default"
+      ],
+      "reads": [
+        "n|tbl|public.guest",
+        "n|sch|public",
+        "n|col|public.guest.nationality",
+        "n|enum|public.nationality"
+      ],
+      "sqlHash": "83bde6ce8e5ed152"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment",
+        "method"
+      ],
+      "writes": [
+        "s|colprop|public.payment.method.type",
+        "s|colprop|public.payment.method.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment",
+        "n|sch|public",
+        "n|col|public.payment.method",
+        "n|enum|public.payment_method"
+      ],
+      "sqlHash": "0baadcc2382edf45"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reservation",
+        "source"
+      ],
+      "writes": [
+        "s|colprop|public.reservation.source.type",
+        "s|colprop|public.reservation.source.default"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public",
+        "n|col|public.reservation.source",
+        "n|enum|public.booking_source"
+      ],
+      "sqlHash": "4a0f3d5ab4ebf8b6"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reservation",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.reservation.status.type",
+        "s|colprop|public.reservation.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public",
+        "n|col|public.reservation.status",
+        "n|enum|public.reservation_status"
+      ],
+      "sqlHash": "c4a5b2a2f5b145c5"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "nationality",
+        "values": [
+          "Nepali",
+          "Indian",
+          "British",
+          "French",
+          "Other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "organization_size",
+        "values": [
+          "Just one",
+          "2 to 5",
+          "6 or more"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "property_amenity",
+        "values": [
+          "Free parking",
+          "Airport pickup",
+          "Shuttle service",
+          "Taxi service",
+          "EV charging",
+          "24 hour front desk",
+          "Luggage storage",
+          "Room service",
+          "Housekeeping",
+          "Laundry",
+          "Restaurant",
+          "Bar",
+          "Cafe",
+          "Breakfast",
+          "Rooftop",
+          "Garden",
+          "Swimming pool",
+          "Spa",
+          "Sauna",
+          "Gym",
+          "Yoga",
+          "Kids play area",
+          "Game room",
+          "Banquet hall",
+          "Conference room",
+          "Business centre",
+          "Tour desk",
+          "Trekking support",
+          "Bicycle rental",
+          "Currency exchange",
+          "Card and QR payment",
+          "Lift",
+          "Power backup",
+          "CCTV security",
+          "Fire safety",
+          "First aid",
+          "Pet friendly",
+          "Free Wi-Fi in common areas",
+          "Express check-in",
+          "Lounge",
+          "Library",
+          "Terrace",
+          "Bonfire",
+          "Barbecue",
+          "Live music",
+          "Gift shop",
+          "ATM on site",
+          "Doctor on call",
+          "Babysitting",
+          "Smoking area",
+          "Solar hot water",
+          "Vegetarian food",
+          "Cultural programme",
+          "Boating",
+          "Jungle safari",
+          "Camping",
+          "Two-wheeler parking",
+          "Bus parking",
+          "Helipad",
+          "Travel insurance help",
+          "Ticket booking",
+          "Car rental",
+          "Wedding services",
+          "Outdoor catering",
+          "Packed lunch",
+          "Bakery",
+          "Coworking space",
+          "Massage",
+          "Steam bath",
+          "Meditation hall",
+          "Organic farm",
+          "Fishing",
+          "Rafting",
+          "Paragliding",
+          "Drinking water station",
+          "Waste recycling"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "property_status",
+        "values": [
+          "Live",
+          "Setup"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "property_type",
+        "values": [
+          "Hotel",
+          "Resort",
+          "Guest house",
+          "Boutique hotel",
+          "Homestay",
+          "Lodge",
+          "Villa",
+          "Apartment"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "province",
+        "values": [
+          "Koshi",
+          "Madhesh",
+          "Bagmati",
+          "Gandaki",
+          "Lumbini",
+          "Karnali",
+          "Sudurpashchim"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "bed_type",
+        "values": [
+          "1 single bed",
+          "2 single beds",
+          "3 single beds",
+          "4 single beds",
+          "1 double bed",
+          "2 double beds",
+          "1 queen bed",
+          "2 queen beds",
+          "1 king bed",
+          "2 king beds",
+          "1 double, 1 single",
+          "1 queen, 1 single",
+          "1 king, 1 single",
+          "1 king, 2 single",
+          "1 bunk bed",
+          "2 bunk beds",
+          "Dormitory bunk",
+          "1 sofa bed",
+          "1 king, 1 sofa bed",
+          "Floor mattresses"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_amenity",
+        "values": [
+          "Free Wi-Fi",
+          "Air conditioning",
+          "Heater",
+          "Fan",
+          "Smart TV",
+          "Telephone",
+          "Attached bathroom",
+          "Hot water",
+          "Bathtub",
+          "Toiletries",
+          "Towels",
+          "Hair dryer",
+          "Tea and coffee",
+          "Drinking water",
+          "Mini fridge",
+          "Minibar",
+          "Kitchenette",
+          "Work desk",
+          "Wardrobe",
+          "Iron",
+          "Safe",
+          "Sofa",
+          "Extra bed",
+          "Private balcony",
+          "Lake view",
+          "Mountain view",
+          "Garden view",
+          "City view",
+          "Soundproof",
+          "Non-smoking",
+          "Wheelchair access",
+          "Bidet",
+          "Slippers and robe",
+          "Mirror",
+          "Electric blanket",
+          "Mosquito net",
+          "USB charging points",
+          "Alarm clock",
+          "Blackout curtains",
+          "Reading lamp",
+          "Dining area",
+          "Living area",
+          "Microwave",
+          "Connecting rooms",
+          "Smart lock",
+          "Smoke detector",
+          "Baby cot",
+          "Private entrance",
+          "Interconnected balcony",
+          "Courtyard view",
+          "River view",
+          "Jacuzzi",
+          "Rain shower",
+          "Weighing scale",
+          "Shaving mirror",
+          "Laundry basket",
+          "Streaming services",
+          "Bluetooth speaker",
+          "Newspaper",
+          "Wake-up call",
+          "Daily housekeeping",
+          "Umbrella",
+          "Torch"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "cancel_fee",
+        "values": [
+          "first_night",
+          "full_stay"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "meal_plan",
+        "values": [
+          "EP",
+          "CP",
+          "MAP",
+          "AP"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "booking_source",
+        "values": [
+          "Phone",
+          "Walk-in",
+          "WhatsApp",
+          "Messenger",
+          "Instagram"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "payment_method",
+        "values": [
+          "Cash",
+          "eSewa",
+          "Khalti",
+          "Fonepay",
+          "Card"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "reservation_status",
+        "values": [
+          "Pending",
+          "Confirmed",
+          "Checked in",
+          "Checked out",
+          "Cancelled"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "cleaning_status",
+        "values": [
+          "Dirty",
+          "Cleaning",
+          "Clean",
+          "Inspected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_status",
+        "values": [
+          "Available",
+          "Reserved",
+          "Occupied",
+          "Out of order"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "price_unit",
+        "values": [
+          "Per plate",
+          "Per person",
+          "Per hour",
+          "Per 6 hours",
+          "Per half day",
+          "Per day",
+          "Per event"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"organization\",\"property_count\"]",
+      "set": {
+        "type": "organization_size",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"property\",\"type\"]",
+      "set": {
+        "type": "property_type",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"property\",\"province\"]",
+      "set": {
+        "type": "province",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"property\",\"status\"]",
+      "set": {
+        "type": "property_status",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"property\",\"amenities\"]",
+      "set": {
+        "type": "property_amenity",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"room_type\",\"bed\"]",
+      "set": {
+        "type": "bed_type",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"room_type\",\"amenities\"]",
+      "set": {
+        "type": "room_amenity",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"room\",\"status\"]",
+      "set": {
+        "type": "room_status",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"room\",\"cleaning_status\"]",
+      "set": {
+        "type": "cleaning_status",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"venue\",\"price_unit\"]",
+      "set": {
+        "type": "price_unit",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"meal_plan\"]",
+      "set": {
+        "type": "meal_plan",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"late_cancel_fee\"]",
+      "set": {
+        "type": "cancel_fee",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"rate_plan\",\"no_show_fee\"]",
+      "set": {
+        "type": "cancel_fee",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"guest\",\"nationality\"]",
+      "set": {
+        "type": "nationality",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment\",\"method\"]",
+      "set": {
+        "type": "payment_method",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reservation\",\"source\"]",
+      "set": {
+        "type": "booking_source",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reservation\",\"status\"]",
+      "set": {
+        "type": "reservation_status",
+        "typeSchema": "public"
+      }
+    }
+  ]
+}

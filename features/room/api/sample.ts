@@ -18,7 +18,7 @@ export const getSampleRooms = () =>
         type: roomTypes.find((type) => type.id === room.roomTypeId)!.name,
         guest: stay?.guest,
         reservationId: stay?.id,
-        until: stay?.checkOut ?? room.until,
+        closedUntil: room.closedUntil,
       }
     })
   )

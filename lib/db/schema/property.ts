@@ -4,6 +4,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import {
@@ -16,6 +17,11 @@ import {
 import { file } from "./file";
 import { organization } from "./organization";
 
+export const propertyTypeEnum = pgEnum("property_type", propertyTypes);
+export const provinceEnum = pgEnum("province", provinces);
+export const propertyStatusEnum = pgEnum("property_status", propertyStatuses);
+export const propertyAmenityEnum = pgEnum("property_amenity", propertyAmenities);
+
 export const property = pgTable(
   "property",
   {
@@ -26,27 +32,19 @@ export const property = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    type: text("type", {
-      enum: propertyTypes,
-    }).notNull(),
+    type: propertyTypeEnum("type").notNull(),
     description: text("description"),
     coverFileId: text("cover_file_id").references(() => file.id, {
       onDelete: "set null",
     }),
     address: text("address").notNull(),
-    province: text("province", {
-      enum: provinces,
-    }).notNull(),
+    province: provinceEnum("province").notNull(),
     phone: text("phone").notNull(),
     email: text("email").notNull(),
-    status: text("status", {
-      enum: propertyStatuses,
-    })
+    status: propertyStatusEnum("status")
       .notNull()
       .default("Setup"),
-    amenities: text("amenities", {
-      enum: propertyAmenities,
-    })
+    amenities: propertyAmenityEnum("amenities")
       .array()
       .notNull()
       .default([]),

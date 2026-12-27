@@ -47,7 +47,7 @@ export function OrganizationForm({ organization }: { organization: UpdateOrganiz
       <FormSection title="Legal">
         <div className="grid gap-4 sm:grid-cols-2">
           <InputField control={form.control} name="name" icon={<Building2Icon />} placeholder="Lakeside Hospitality Pvt. Ltd." label="Registered name" />
-          <InputField control={form.control} name="pan" icon={<ReceiptTextIcon />} placeholder="123456789" label="PAN or VAT number" inputMode="numeric" maxLength={9} />
+          <InputField control={form.control} name="panNumber" icon={<ReceiptTextIcon />} placeholder="123456789" label="PAN or VAT number" inputMode="numeric" maxLength={9} />
         </div>
       </FormSection>
       <FormSection title="Contact">

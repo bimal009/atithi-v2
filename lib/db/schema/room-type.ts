@@ -7,12 +7,16 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  pgEnum,
 } from "drizzle-orm/pg-core";
 
 import { amenities, bedTypes } from "@/features/room-type/schema";
 
 import { file } from "./file";
 import { property } from "./property";
+
+export const bedTypeEnum = pgEnum("bed_type", bedTypes);
+export const roomAmenityEnum = pgEnum("room_amenity", amenities);
 
 export const roomType = pgTable(
   "room_type",
@@ -26,19 +30,15 @@ export const roomType = pgTable(
     name: text("name").notNull(),
     code: text("code").notNull(),
     description: text("description"),
-    bed: text("bed", {
-      enum: bedTypes,
-    }).notNull(),
-    size: integer("size").notNull(),
+    bed: bedTypeEnum("bed").notNull(),
+    sizeSqM: integer("size_sq_m").notNull(),
     adults: integer("adults").notNull(),
     maxGuests: integer("max_guests").notNull(),
     maxChildren: integer("max_children").notNull().default(0),
-    rate: integer("rate").notNull(),
-    extraAdult: integer("extra_adult").notNull(),
-    child: integer("child").notNull(),
-    amenities: text("amenities", {
-      enum: amenities,
-    })
+    basePrice: integer("base_price").notNull(),
+    extraAdultPrice: integer("extra_adult_price").notNull(),
+    childPrice: integer("child_price").notNull(),
+    amenities: roomAmenityEnum("amenities")
       .array()
       .notNull()
       .default([]),

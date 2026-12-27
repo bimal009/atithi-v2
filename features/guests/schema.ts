@@ -26,7 +26,7 @@ export const vipSchema = z.object({ vip: z.boolean() })
 // A stay counts once the guest has arrived.
 export function guestSummary(guest: {
   vip: boolean
-  reservations: { status: ReservationStatus; checkIn: string; checkOut: string; paid: number }[]
+  reservations: { status: ReservationStatus; checkIn: string; checkOut: string; paidAmount: number }[]
 }) {
   const stays = guest.reservations.filter(
     (item) => item.status === "Checked in" || item.status === "Checked out"
@@ -37,7 +37,7 @@ export function guestSummary(guest: {
     group,
     stays: stays.length,
     nights: stays.reduce((sum, item) => sum + countNights(item.checkIn, item.checkOut), 0),
-    spent: guest.reservations.reduce((sum, item) => sum + item.paid, 0),
+    spent: guest.reservations.reduce((sum, item) => sum + item.paidAmount, 0),
     lastStay: stays.map((item) => item.checkIn).sort().at(-1),
   }
 }

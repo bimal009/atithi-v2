@@ -59,7 +59,7 @@ export function RoomsTable({
               <StatusBadge status={room.status} />
             </TableCell>
             <TableCell>
-              <StatusBadge status={room.cleaning} />
+              <StatusBadge status={room.cleaningStatus} />
             </TableCell>
             <TableCell className="max-w-48 truncate text-muted-foreground">
               {room.note ?? "-"}

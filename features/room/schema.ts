@@ -29,9 +29,10 @@ export const roomSchema = z.object({
     .positive("Enter the room number"),
   floorId: z.string().min(1, "Choose a floor"),
   status: roomStatusSchema,
-  cleaning: cleaningStatusSchema,
+  cleaningStatus: cleaningStatusSchema,
   note: z.string().max(300, "Keep it under 300 characters").nullable(),
-  until: z.string().nullable(),
+  // The day a closed room should be usable again, as yyyy-MM-dd.
+  closedUntil: z.string().nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -43,7 +44,7 @@ export const createRoomSchema = roomSchema.pick({
   number: true,
   floorId: true,
   status: true,
-  cleaning: true,
+  cleaningStatus: true,
   note: true,
 });
 
@@ -55,9 +56,9 @@ export const updateRoomSchema = roomSchema
     number: true,
     floorId: true,
     status: true,
-    cleaning: true,
+    cleaningStatus: true,
     note: true,
-    until: true,
+    closedUntil: true,
   })
   .partial();
 
@@ -68,7 +69,7 @@ export type SampleRoom = {
   floor: number;
   roomTypeId: string;
   status: RoomStatus;
-  cleaning: CleaningStatus;
+  cleaningStatus: CleaningStatus;
   note?: string;
-  until?: string;
+  closedUntil?: string;
 };

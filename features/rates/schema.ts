@@ -11,7 +11,7 @@ export const ratePlanSchema = z
     description: z.string().max(300, "Keep it under 300 characters"),
     active: z.boolean(),
     mealPlan: z.enum(mealPlans, "Choose the meals"),
-    extraPrice: z.number("Enter a price").int().min(0, "Enter 0 or more"),
+    extraPerNight: z.number("Enter a price").int().min(0, "Enter 0 or more"),
     discountPercent: z.number("Enter a percentage").int().min(0, "0 to 100").max(100, "0 to 100"),
     taxIncluded: z.boolean(),
     minNights: z.number("Enter a number").int().min(1, "At least 1"),

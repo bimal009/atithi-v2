@@ -13,7 +13,7 @@ import type { ReservationStatus } from "../schema"
 
 export function StatusActions({ reservation }: { reservation: ReservationDetail }) {
   const updateStatus = useUpdateReservationStatus(reservation.id)
-  const due = reservation.total - reservation.paid
+  const due = reservation.total - reservation.paidAmount
 
   const changeTo = (status: ReservationStatus) =>
     updateStatus.mutate(status, {

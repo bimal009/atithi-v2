@@ -76,7 +76,7 @@ async function listReservations(
   // Filters and tab counts look at every booking, but only one page is sent.
   const all = await db.query.reservation.findMany({
     where,
-    columns: { id: true, checkIn: true, status: true, paid: true, total: true, source: true },
+    columns: { id: true, checkIn: true, status: true, paidAmount: true, total: true, source: true },
     with: { guest: { columns: { name: true, phone: true } }, property: { columns: { name: true } } },
     orderBy: { createdAt: "desc", id: "asc" },
   });
@@ -92,7 +92,7 @@ async function listReservations(
       `${item.guest.name} ${item.id} ${item.guest.phone}`.toLowerCase().includes(query.q.toLowerCase()) &&
       (query.source === "All" || CHANNELS[SOURCE_CHANNEL[item.source]].name === query.source) &&
       (query.payment === "All" ||
-        (item.paid >= item.total ? "Paid" : item.paid > 0 ? "Partial" : "Unpaid") === query.payment) &&
+        (item.paidAmount >= item.total ? "Paid" : item.paidAmount > 0 ? "Partial" : "Unpaid") === query.payment) &&
       (query.property === "All" || item.property.name === query.property),
   );
   const inCurrentTab = matches.filter((item) => inTab(item, query.tab));
@@ -174,7 +174,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
         columns: { id: true, name: true },
         with: {
           rooms: {
-            columns: { id: true, number: true, roomTypeId: true, status: true, until: true, note: true },
+            columns: { id: true, number: true, roomTypeId: true, status: true, closedUntil: true, note: true },
             orderBy: { number: "asc" },
           },
         },
@@ -245,7 +245,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
       const nights = nightlyPrices({
         checkIn,
         checkOut,
-        rate: type.rate,
+        basePrice: type.basePrice,
         datePrices,
         plan: link?.ratePlan,
         fixedPrice: link?.price,
@@ -288,7 +288,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
             source: values.source,
             note: values.note,
             ratePlanName: link?.ratePlan.name,
-            nights,
+            nightlyPrices: nights,
             serviceCharge,
             vat,
             total,
@@ -333,7 +333,7 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
           .where(eq(reservation.id, found.id))
           .returning();
         if (status === "Checked out") {
-          await tx.update(room).set({ cleaning: "Dirty" }).where(eq(room.id, found.roomId));
+          await tx.update(room).set({ cleaningStatus: "Dirty" }).where(eq(room.id, found.roomId));
         }
         return updated;
       });
@@ -362,13 +362,13 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
           .from(reservation)
           .where(eq(reservation.id, found.id))
           .for("update");
-        if (current.status === "Cancelled" || values.amount > current.total - current.paid) {
+        if (current.status === "Cancelled" || values.amount > current.total - current.paidAmount) {
           return null;
         }
         await tx.insert(payment).values({ ...values, reservationId: current.id });
         const [updated] = await tx
           .update(reservation)
-          .set({ paid: current.paid + values.amount })
+          .set({ paidAmount: current.paidAmount + values.amount })
           .where(eq(reservation.id, current.id))
           .returning();
         return updated;

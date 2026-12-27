@@ -64,7 +64,7 @@ export function RoomFormDialog({
           roomTypeId: roomTypes.length === 1 ? roomTypes[0].id : "",
           floorId: floors.length === 1 ? floors[0].id : "",
           status: "Available",
-          cleaning: "Clean",
+          cleaningStatus: "Clean",
           note: "",
         },
   });
@@ -135,7 +135,7 @@ export function RoomFormDialog({
             />
             <SelectField
               control={form.control}
-              name="cleaning"
+              name="cleaningStatus"
               label="Housekeeping"
               icon={<BrushCleaningIcon />}
               options={cleaningStatuses}

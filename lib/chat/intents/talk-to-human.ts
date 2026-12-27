@@ -2,8 +2,8 @@ import type { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
 import type { PropertyRecord } from "@/features/properties/schema";
 import type { ChatIntent } from "@/lib/core/types";
-import { createMessage } from "../db/message";
-import { assignMember } from "../db/members";
+import { createMessage } from "../actions/message";
+import { assignMember } from "../actions/members";
 
 export const talkToHuman = async (
   conversation: ConversationRecord,

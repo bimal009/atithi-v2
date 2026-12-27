@@ -42,7 +42,7 @@ function BoxField({
   placeholder,
 }: {
   control: Control<CreateOrganization>;
-  name: "name" | "pan" | "phone" | "email";
+  name: "name" | "panNumber" | "phone" | "email";
   label: string;
   prefix?: string;
   type?: string;
@@ -104,10 +104,10 @@ export function OrganizationStepForm() {
     resolver: zodResolver(createOrganizationSchema),
     defaultValues: {
       name: "",
-      pan: "",
+      panNumber: "",
       phone: "",
       email: "",
-      size: "Just one",
+      propertyCount: "Just one",
     },
   });
   const preview = useWatch({ control: form.control });
@@ -155,7 +155,7 @@ export function OrganizationStepForm() {
           <div className="grid gap-3 sm:grid-cols-2">
             <BoxField
               control={form.control}
-              name="pan"
+              name="panNumber"
               icon={ReceiptTextIcon}
               placeholder="9 digits"
               label="PAN or VAT number"
@@ -183,7 +183,7 @@ export function OrganizationStepForm() {
 
           <Controller
             control={form.control}
-            name="size"
+            name="propertyCount"
             render={({ field }) => (
               <div className="mt-2">
                 <p className="mb-2 text-sm font-medium">

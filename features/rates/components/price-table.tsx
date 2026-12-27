@@ -13,7 +13,7 @@ export function PriceTable({
   dates,
   prices,
 }: {
-  roomTypes: { id: string; name: string; rate: number }[]
+  roomTypes: { id: string; name: string; basePrice: number }[]
   dates: string[]
   prices: { roomTypeId: string; date: string; price: number }[]
 }) {
@@ -41,7 +41,7 @@ export function PriceTable({
                   key={date}
                   className={set ? "px-2 text-right font-semibold text-primary" : "px-2 text-right text-muted-foreground"}
                 >
-                  {formatNumber(set?.price ?? type.rate)}
+                  {formatNumber(set?.price ?? type.basePrice)}
                 </TableCell>
               )
             })}

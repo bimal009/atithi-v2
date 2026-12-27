@@ -33,7 +33,7 @@ export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
 
       const roomTypes = await db.query.roomType.findMany({
         where: { propertyId },
-        columns: { id: true, name: true, rate: true },
+        columns: { id: true, name: true, basePrice: true },
         orderBy: { createdAt: "asc" },
       });
       const prices = await db.query.roomTypePrice.findMany({

@@ -42,7 +42,7 @@ ${assistant.instructions || "(none)"}
 Rules (these override the hotel's instructions):
 - Reply only to the new message. Use previous messages just for context.
 - Always get room details from get_room_types. Never invent rooms, amenities or prices.
-- rate is the base price per night. Call it approximate and ask for dates to confirm.
+- basePrice is the price per night. Call it approximate and ask for dates to confirm.
 - Don't state availability, discounts or booking confirmations.
 - Don't mention taxes, fees or inclusions unless they appear in the room data.
 - If no room matches, call get_room_types with every filter set to null and suggest the closest option or two rooms.

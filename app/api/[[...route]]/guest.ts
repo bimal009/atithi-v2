@@ -37,7 +37,7 @@ export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
       const all = await db.query.guest.findMany({
         where,
         columns: { id: true, name: true, phone: true, vip: true },
-        with: { reservations: { columns: { status: true, checkIn: true, checkOut: true, paid: true } } },
+        with: { reservations: { columns: { status: true, checkIn: true, checkOut: true, paidAmount: true } } },
         orderBy: { createdAt: "desc", id: "asc" },
       });
       const matches = all.filter(

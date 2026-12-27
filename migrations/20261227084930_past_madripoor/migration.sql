@@ -1,0 +1,1 @@
+ALTER TABLE "file" RENAME COLUMN "imagekit_file_id" TO "file_id";

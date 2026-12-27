@@ -19,20 +19,20 @@ export const roomTypeFiltersSchema = z.object({
     .int()
     .positive()
     .nullable()
-    .describe("Minimum room size in sq ft, or null"),
+    .describe("Minimum room size in square metres, or null"),
   maxSize: z
     .int()
     .positive()
     .nullable()
-    .describe("Maximum room size in sq ft, or null"),
-  minRate: z
+    .describe("Maximum room size in square metres, or null"),
+  minPrice: z
     .int()
     .min(0)
     .nullable()
     .describe(
       "Minimum base price per night. Approximate, ignores date pricing. Null if unused",
     ),
-  maxRate: z
+  maxPrice: z
     .int()
     .min(0)
     .nullable()
@@ -65,19 +65,19 @@ export const getRoomTypes = async (
       propertyId,
       maxGuests: guests ? { gte: guests } : EmptyFilter,
       maxChildren: children ? { gte: children } : EmptyFilter,
-      size: {
+      sizeSqM: {
         gte: filters.minSize ?? EmptyFilter,
         lte: filters.maxSize ?? EmptyFilter,
       },
-      rate: {
-        gte: filters.minRate ?? EmptyFilter,
-        lte: filters.maxRate ?? EmptyFilter,
+      basePrice: {
+        gte: filters.minPrice ?? EmptyFilter,
+        lte: filters.maxPrice ?? EmptyFilter,
       },
       bed: bed?.length ? { in: bed } : EmptyFilter,
       amenities: wanted?.length ? { arrayContains: wanted } : EmptyFilter,
     },
     columns: { propertyId: false, createdAt: false, updatedAt: false },
-    orderBy: { rate: "asc" },
+    orderBy: { basePrice: "asc" },
   });
 };
 

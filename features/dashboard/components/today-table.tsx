@@ -95,7 +95,7 @@ export function TodayTable({
                 <ChannelLabel channel={SOURCE_CHANNEL[item.source]} />
               </TableCell>
               <TableCell className="text-right tabular-nums">
-                {item.paid >= item.total ? "Paid" : formatNumber(item.total - item.paid)}
+                {item.paidAmount >= item.total ? "Paid" : formatNumber(item.total - item.paidAmount)}
               </TableCell>
               <TableCell className="text-right">
                 <Link

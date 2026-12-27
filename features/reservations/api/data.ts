@@ -28,7 +28,7 @@ function stay(
   children = 0
 ): SampleReservation {
   const type = typeOf(room)
-  const total = stayTotal(type.rate, checkIn, checkOut)
+  const total = stayTotal(type.basePrice, checkIn, checkOut)
   return {
     id: `HA-${id}`,
     propertyId: "himalayan-retreat",
@@ -44,7 +44,7 @@ function stay(
     channel,
     status,
     total,
-    paid: Math.round(total * paidShare),
+    paidAmount: Math.round(total * paidShare),
   }
 }
 
@@ -131,7 +131,7 @@ const other = (
   channel,
   status,
   total,
-  paid: 0,
+  paidAmount: 0,
 })
 
 export const reservations: SampleReservation[] = [

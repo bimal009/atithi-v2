@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4ddd6bd0-3f87-4e96-97cc-e9e0cd87b91a",
+  "prevIds": [
+    "49b928c0-2238-4858-8f1d-6577dc56f26f"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "file",
+        "imagekit_file_id"
+      ],
+      "writes": [
+        "s|col|public.file.imagekit_file_id",
+        "n|col|public.file.imagekit_file_id",
+        "s|col|public.file.file_id",
+        "n|col|public.file.file_id"
+      ],
+      "reads": [
+        "n|tbl|public.file",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"file\",\"imagekit_file_id\"]",
+      "set": {
+        "name": "file_id"
+      }
+    }
+  ]
+}

@@ -107,12 +107,12 @@ export function TapeChart({
                           className={cn("border-l", isSaturday(day) && "bg-muted/50")}
                         />
                       ))}
-                      {room.status === "Out of order" && room.until && (
+                      {room.status === "Out of order" && room.closedUntil && (
                         <Bar
                           href={`${base}/maintenance`}
                           className={barStyles["Out of order"]}
-                          title={`${room.note}, until ${formatDate(room.until)}`}
-                          {...position(from, room.until)}
+                          title={`${room.note}, until ${formatDate(room.closedUntil)}`}
+                          {...position(from, room.closedUntil)}
                         >
                           <WrenchIcon className="size-3.5 shrink-0" />
                           {room.note}
