@@ -25,7 +25,6 @@ export const assistant = pgTable("assistant", {
   holdRooms: boolean("hold_rooms").notNull().default(false),
   confirmBookings: boolean("confirm_bookings").notNull().default(false),
   offerDiscounts: boolean("offer_discounts").notNull().default(false),
-  websiteChat: boolean("website_chat").notNull().default(false),
   instructions: text("instructions").notNull().default(""),
   updatedAt: timestamp("updated_at")
     .defaultNow()

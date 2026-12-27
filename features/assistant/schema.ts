@@ -25,7 +25,6 @@ export const assistantSchema = z.object({
   holdRooms: z.boolean(),
   confirmBookings: z.boolean(),
   offerDiscounts: z.boolean(),
-  websiteChat: z.boolean(),
   instructions: z
     .string()
     .trim()
@@ -49,7 +48,6 @@ export const createAssistantSchema = assistantSchema.pick({
   holdRooms: true,
   confirmBookings: true,
   offerDiscounts: true,
-  websiteChat: true,
   instructions: true,
 });
 
@@ -68,7 +66,6 @@ export const defaultAssistant = (propertyName: string): CreateAssistant => ({
   holdRooms: false,
   confirmBookings: false,
   offerDiscounts: false,
-  websiteChat: false,
   instructions: "",
 });
 
@@ -80,5 +77,3 @@ export const chatMessageSchema = z.object({
 
 export const createChatMessageSchema = chatMessageSchema.pick({ text: true });
 export type CreateChatMessage = z.infer<typeof createChatMessageSchema>;
-
-export type ChatMessage = z.infer<typeof chatMessageSchema>;

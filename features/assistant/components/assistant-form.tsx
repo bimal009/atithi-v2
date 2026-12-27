@@ -19,7 +19,6 @@ import { useMembers } from "@/features/member/client/use-member"
 
 import { useSaveAssistant } from "../client/use-assistant"
 import { assistantLanguages, countWords, createAssistantSchema, MAX_INSTRUCTION_WORDS, welcomeMessage, type CreateAssistant } from "../schema"
-import { WebsiteChatCard } from "./website-chat-card"
 
 export function AssistantForm({ propertyId, assistant }: { propertyId: string; assistant: CreateAssistant }) {
   const save = useSaveAssistant(propertyId)
@@ -78,9 +77,6 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
         <FormSection title="Instructions" description="Added after the system instructions. Guests do not see them.">
           <TextareaField control={form.control} name="instructions" icon={<ScrollTextIcon />} rows={5} label="Extra instructions" description={`${countWords(instructions)} of ${MAX_INSTRUCTION_WORDS} words`} placeholder="Mention free airport pickup for stays of 3 nights or more." />
         </FormSection>
-        <FormSection title="Website chatbot" description="The chat button guests see on your website.">
-          <SwitchField control={form.control} name="websiteChat" label="Show the chatbot" />
-        </FormSection>
       </FormCard>
       <div className="flex min-w-0 flex-col gap-5">
       <SectionCard title="Example chat" description="Guests always see that they are talking to an assistant">
@@ -109,7 +105,6 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
           <p className="text-center text-xs text-muted-foreground">{name}</p>
         </div>
       </SectionCard>
-      <WebsiteChatCard propertyId={propertyId} />
       </div>
     </form>
   )

@@ -5,7 +5,6 @@ import { createConversation } from "@/features/inbox/api/inbox";
 import {
   getAssistant,
   getChatMessages,
-  getChatReply,
   saveAssistant,
   sendGuestMessage,
 } from "../api/assistant";
@@ -60,8 +59,4 @@ export function useSendGuestMessage(
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["chat"] }),
   });
-}
-
-export function useChatReply() {
-  return useMutation({ mutationFn: getChatReply });
 }

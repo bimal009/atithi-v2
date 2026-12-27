@@ -67,8 +67,9 @@ export function nightlyPrices({
 
     const price = plan
       ? Math.round(
-          (base + (roomExtra ?? plan.extraPerNight)) *
-            (1 - plan.discountPercent / 100),
+          ((base + (roomExtra ?? plan.extraPerNight)) *
+            (100 - plan.discountPercent)) /
+            100,
         )
       : base;
 
