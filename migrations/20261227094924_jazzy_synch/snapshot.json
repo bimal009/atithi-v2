@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4f8cd3c6-db2f-48da-9444-8847595eaeba",
+  "prevIds": [
+    "03fd4e65-e4fd-4a9d-865a-bfaee0c8ebfb"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan_room_type",
+        "price"
+      ],
+      "writes": [
+        "s|col|public.rate_plan_room_type.price",
+        "n|col|public.rate_plan_room_type.price",
+        "s|col|public.rate_plan_room_type.fixed_nightly_price",
+        "n|col|public.rate_plan_room_type.fixed_nightly_price"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan_room_type",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"rate_plan_room_type\",\"price\"]",
+      "set": {
+        "name": "fixed_nightly_price"
+      }
+    }
+  ]
+}

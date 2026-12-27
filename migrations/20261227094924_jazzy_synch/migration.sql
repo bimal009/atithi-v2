@@ -1,0 +1,1 @@
+ALTER TABLE "rate_plan_room_type" RENAME COLUMN "price" TO "fixed_nightly_price";

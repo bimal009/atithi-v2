@@ -50,9 +50,7 @@ export const ratePlan = pgTable(
     lateCancelFee: cancelFeeEnum("late_cancel_fee")
       .notNull()
       .default("first_night"),
-    noShowFee: cancelFeeEnum("no_show_fee")
-      .notNull()
-      .default("first_night"),
+    noShowFee: cancelFeeEnum("no_show_fee").notNull().default("first_night"),
     depositPercent: integer("deposit_percent").notNull().default(0),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -79,7 +77,7 @@ export const ratePlanRoomType = pgTable(
     roomTypeId: text("room_type_id")
       .notNull()
       .references(() => roomType.id, { onDelete: "cascade" }),
-    price: integer("price"),
+    extraPerNight: integer("extra_per_night"),
   },
   (table) => [
     primaryKey({ columns: [table.ratePlanId, table.roomTypeId] }),

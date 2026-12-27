@@ -3,6 +3,7 @@ import z from "zod";
 
 import { amenities, bedTypes } from "@/features/room-type/schema";
 import { db } from "@/lib/db/db";
+import { todayDate } from "@/lib/format";
 
 export const roomTypeFiltersSchema = z.object({
   adults: z
@@ -59,6 +60,11 @@ export const getRoomTypes = async (
   const guests = (filters.adults ?? 0) + children;
   const bed = filters.bed;
   const wanted = filters.amenities;
+  const assistant = await db.query.assistant.findFirst({
+    where: {
+      propertyId,
+    },
+  });
 
   return db.query.roomType.findMany({
     where: {
@@ -78,5 +84,39 @@ export const getRoomTypes = async (
     },
     columns: { propertyId: false, createdAt: false, updatedAt: false },
     orderBy: { basePrice: "asc" },
+    with: {
+      ratePlans: {
+        where: {
+          ratePlan: {
+            OR: [
+              { validTo: { isNull: true } },
+              { validTo: { gte: todayDate() } },
+            ],
+          },
+        },
+        columns: {},
+        with: {
+          ratePlan: {
+            columns: {
+              name: true,
+              description: true,
+              mealPlan: true,
+              weekdays: true,
+              validFrom: true,
+              validTo: true,
+              discountPercent: assistant?.offerDiscounts === true,
+            },
+          },
+        },
+      },
+    },
+  });
+};
+
+export const getRoomTypeById = async (id: string) => {
+  return db.query.roomType.findFirst({
+    where: {
+      id,
+    },
   });
 };

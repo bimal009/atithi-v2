@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "50531225-a04b-4922-b9cb-d34a6021c66a",
+  "prevIds": [
+    "4f8cd3c6-db2f-48da-9444-8847595eaeba"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_plan_room_type",
+        "fixed_nightly_price"
+      ],
+      "writes": [
+        "s|col|public.rate_plan_room_type.fixed_nightly_price",
+        "n|col|public.rate_plan_room_type.fixed_nightly_price",
+        "s|col|public.rate_plan_room_type.extra_per_night",
+        "n|col|public.rate_plan_room_type.extra_per_night"
+      ],
+      "reads": [
+        "n|tbl|public.rate_plan_room_type",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"rate_plan_room_type\",\"fixed_nightly_price\"]",
+      "set": {
+        "name": "extra_per_night"
+      }
+    }
+  ]
+}

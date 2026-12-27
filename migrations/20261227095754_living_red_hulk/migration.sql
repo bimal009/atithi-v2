@@ -1,0 +1,1 @@
+ALTER TABLE "rate_plan_room_type" RENAME COLUMN "fixed_nightly_price" TO "extra_per_night";

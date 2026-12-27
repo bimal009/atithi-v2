@@ -44,7 +44,7 @@ import {
 import { formatDate, formatNpr, formatNumber, plural, todayDate } from "@/lib/format"
 import type { RatePlan } from "@/features/rates/api/rates"
 import { useRoomPrices } from "@/features/rates/client/use-rates"
-import { nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing"
+import { guestCharge, nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing"
 
 import { useCreateReservation, useFreeRooms } from "../client/use-reservations"
 import {
@@ -99,6 +99,7 @@ export function ReservationForm({
   const plan = plans.find((item) => item.id === values.ratePlanId)
   const problem = plan ? planProblem(plan, checkIn, checkOut, todayDate()) : null
   const nights = stayNights(checkIn, checkOut).length
+  const extraGuests = roomType ? guestCharge(roomType, values.adults || 0, values.children || 0) : 0
   const prices = roomType
     ? nightlyPrices({
         checkIn,
@@ -106,7 +107,8 @@ export function ReservationForm({
         basePrice: roomType.basePrice,
         datePrices: datePrices.filter((item) => item.roomTypeId === roomType.id),
         plan,
-        fixedPrice: plan?.roomTypes.find((item) => item.roomTypeId === roomType.id)?.price,
+        roomExtra: plan?.roomTypes.find((item) => item.roomTypeId === roomType.id)?.extraPerNight,
+        extraGuests,
       })
     : []
   const { rooms, serviceCharge, vat, total } = stayTotals(prices, plan?.taxIncluded ?? false)
@@ -245,7 +247,10 @@ export function ReservationForm({
         <CardContent className="flex flex-col gap-4">
           <PriceLines
             items={[
-              [plural(nights, "night"), formatNumber(rooms)],
+              [plural(nights, "night"), formatNumber(rooms - extraGuests * prices.length)],
+              ...(extraGuests > 0
+                ? [["Extra guests", formatNumber(extraGuests * prices.length)] as [string, string]]
+                : []),
               ["Service charge 10%", formatNumber(serviceCharge)],
               ["VAT 13%", formatNumber(vat)],
             ]}

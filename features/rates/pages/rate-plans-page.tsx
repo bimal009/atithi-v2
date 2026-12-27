@@ -164,7 +164,7 @@ export function RatePlansPage({ propertyId }: { propertyId: string }) {
                         return (
                           <TableCell key={type.id} className="text-right">
                             {link
-                              ? formatNumber(link.price ?? Math.round(((type.basePrice + plan.extraPerNight) * (100 - plan.discountPercent)) / 100))
+                              ? formatNumber(Math.round(((type.basePrice + (link.extraPerNight ?? plan.extraPerNight)) * (100 - plan.discountPercent)) / 100))
                               : "Not sold"}
                           </TableCell>
                         )

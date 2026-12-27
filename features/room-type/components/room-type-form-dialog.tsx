@@ -269,7 +269,7 @@ export function RoomTypeFormDialog({
                 <InputField
                   control={form.control}
                   name="adults"
-                  label="Adults"
+                  label="Adults in price"
                   icon={<UserIcon />}
                   placeholder="2"
                   type="number"
@@ -327,6 +327,10 @@ export function RoomTypeFormDialog({
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldTitle>Rate plans</FieldTitle>
+                    <p className="text-sm text-muted-foreground">
+                      Leave the box empty to use the plan&apos;s extra per night.
+                      A number here replaces it for this room type.
+                    </p>
                     {plans?.length === 0 && (
                       <p className="text-sm text-muted-foreground">
                         No rate plans yet. Add them on the Rate plans page.
@@ -336,33 +340,34 @@ export function RoomTypeFormDialog({
                       {plans?.map((plan) => {
                         const chosen = field.value.find((item) => item.ratePlanId === plan.id);
                         return (
-                          <li key={plan.id} className="flex items-center gap-3">
-                            <Checkbox
-                              id={`plan-${plan.id}`}
-                              checked={!!chosen}
-                              onCheckedChange={(checked) =>
-                                field.onChange(
-                                  checked
-                                    ? [...field.value, { ratePlanId: plan.id, price: null }]
-                                    : field.value.filter((item) => item.ratePlanId !== plan.id),
-                                )
-                              }
-                            />
-                            <FieldLabel htmlFor={`plan-${plan.id}`} className="flex-1">
-                              {plan.name}
-                            </FieldLabel>
+                          <li key={plan.id} className="flex flex-col gap-2">
+                            <div className="flex items-center gap-3">
+                              <Checkbox
+                                id={`plan-${plan.id}`}
+                                checked={!!chosen}
+                                onCheckedChange={(checked) =>
+                                  field.onChange(
+                                    checked
+                                      ? [...field.value, { ratePlanId: plan.id, extraPerNight: null }]
+                                      : field.value.filter((item) => item.ratePlanId !== plan.id),
+                                  )
+                                }
+                              />
+                              <FieldLabel htmlFor={`plan-${plan.id}`} className="flex-1">
+                                {plan.name}
+                              </FieldLabel>
+                            </div>
                             <Input
                               type="number"
-                              className="w-32"
-                              placeholder="Fixed price"
-                              aria-label={`Fixed price on ${plan.name}`}
+                                                            placeholder="Extra per night in NPR (optional)"
+                              aria-label={`Extra per night on ${plan.name}`}
                               disabled={!chosen}
-                              value={chosen?.price ?? ""}
+                              value={chosen?.extraPerNight ?? ""}
                               onChange={(event) =>
                                 field.onChange(
                                   field.value.map((item) =>
                                     item.ratePlanId === plan.id
-                                      ? { ...item, price: event.target.value ? Number(event.target.value) : null }
+                                      ? { ...item, extraPerNight: event.target.value ? Number(event.target.value) : null }
                                       : item,
                                   ),
                                 )

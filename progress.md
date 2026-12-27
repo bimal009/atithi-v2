@@ -71,6 +71,14 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-27: Room type search includes a rate plan discount only when the assistant is allowed to offer discounts.
+- 2026-12-27: Seeded 4 rate plans on the test property, linked to all 5 room types.
+- 2026-12-27: Seeded the test property with 3 more floors, 4 room types and 14 rooms.
+- 2026-12-27: Bookings charge extra adults (beyond the room's adults) and every child per night.
+- 2026-12-27: A room type now overrides only a rate plan's extra per night (no more fixed price), so date prices always apply.
+- 2026-12-27: On the room type form, a rate plan's fixed price sits under the plan with a short explanation.
+- 2026-12-27: Renamed a rate plan's own room type price to fixedNightlyPrice.
+- 2026-12-27: Room type search loads each linked rate plan name from the rate plan, not from the join row.
 - 2026-12-27: A pending hold stores holdExpiresAt. Availability ignores a hold after that time. Confirming a hold clears it.
 - 2026-12-27: The assistant's room search takes check-in and check-out dates and reports how many rooms are free.
 - 2026-12-27: A room type can load its reservations through the room type relation.

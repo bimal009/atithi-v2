@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing";
+import { guestCharge, nightlyPrices, planProblem, stayNights, stayTotals } from "@/features/rates/pricing";
 import {
   activeStatuses,
   NO_PLAN,
@@ -233,8 +233,8 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
       if (stayNights(checkIn, checkOut).length > 90) {
         return conflict(c, "Book 90 nights or fewer.");
       }
-      if (values.adults > type.adults || values.adults + values.children > type.maxGuests) {
-        return conflict(c, `${type.name} sleeps ${type.maxGuests}, with up to ${type.adults} adults.`);
+      if (values.adults + values.children > type.maxGuests) {
+        return conflict(c, `${type.name} sleeps ${type.maxGuests}.`);
       }
 
       const link = type.ratePlans.find((item) => item.ratePlanId === values.ratePlanId);
@@ -253,7 +253,8 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
         basePrice: type.basePrice,
         datePrices,
         plan: link?.ratePlan,
-        fixedPrice: link?.price,
+        roomExtra: link?.extraPerNight,
+        extraGuests: guestCharge(type, values.adults, values.children),
       });
       const { serviceCharge, vat, total } = stayTotals(nights, link?.ratePlan.taxIncluded ?? false);
 

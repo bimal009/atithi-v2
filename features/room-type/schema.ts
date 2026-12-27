@@ -71,13 +71,13 @@ export type RoomTypePriceRecord = z.infer<typeof roomTypePriceSchema>;
 export const ratePlanRoomTypeSchema = z.object({
   ratePlanId: z.string(),
   roomTypeId: z.string(),
-  price: z.number().int().positive("Enter a price above 0").nullable(),
+  extraPerNight: z.number().int().min(0, "Enter 0 or more").nullable(),
 });
 export type RatePlanRoomTypeRecord = z.infer<typeof ratePlanRoomTypeSchema>;
 
 export const roomTypeRatePlanSchema = ratePlanRoomTypeSchema.pick({
   ratePlanId: true,
-  price: true,
+  extraPerNight: true,
 });
 export type RoomTypeRatePlan = z.infer<typeof roomTypeRatePlanSchema>;
 
