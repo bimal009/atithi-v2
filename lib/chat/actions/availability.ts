@@ -49,7 +49,7 @@ export const checkAvailability = async (
           : EmptyFilter,
       },
     },
-    columns: { propertyId: false, createdAt: false, updatedAt: false },
+    columns: { id: true },
     with: {
       roomType: {
         columns: { propertyId: false, createdAt: false, updatedAt: false },

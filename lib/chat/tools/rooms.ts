@@ -3,17 +3,18 @@ import { z } from "zod";
 
 import { todayDate } from "@/lib/format";
 import { checkAvailability } from "../actions/availability";
-import { getQuote } from "../actions/quote";
+import { getQuote, quoteSchema } from "../actions/quote";
 import { getRoomTypes, roomTypeFiltersSchema } from "../actions/roomTypes";
 
 export const contextSchema = z.object({
   propertyId: z.string(),
+  offerDiscounts: z.boolean(),
 });
 
 export const getRoomTypesTool = tool(
   async (filters, config: ToolRuntime) => {
-    const { propertyId } = contextSchema.parse(config.context);
-    return getRoomTypes(propertyId, filters);
+    const { propertyId, offerDiscounts } = contextSchema.parse(config.context);
+    return getRoomTypes(propertyId, filters, offerDiscounts);
   },
   {
     name: "get_room_types",
@@ -53,35 +54,19 @@ export const checkAvailabilityTool = tool(
 );
 
 export const getQuoteTool = tool(
-  async (
-    { checkIn, checkOut, roomTypeId, ratePlanId, adults, children },
-    config: ToolRuntime,
-  ) => {
+  async (filters, config: ToolRuntime) => {
     const { propertyId } = contextSchema.parse(config.context);
-    return getQuote(
-      propertyId,
-      checkIn,
-      checkOut,
-      roomTypeId,
-      ratePlanId,
-      adults,
-      children,
-    );
+    try {
+      return await getQuote(propertyId, filters);
+    } catch (error) {
+      console.error("getQuote failed", error);
+      return error instanceof Error ? error.message : "Could not get the price";
+    }
   },
   {
     name: "get_quote",
     description:
       "Get the exact total price of a stay, including service charge and VAT. It does not check availability or book anything.",
-    schema: z.object({
-      checkIn: z.iso.date().describe("Arrival date as yyyy-MM-dd"),
-      checkOut: z.iso.date().describe("Leaving date as yyyy-MM-dd"),
-      roomTypeId: z.string().describe("Room type ID copied from get_room_types"),
-      ratePlanId: z
-        .string()
-        .nullable()
-        .describe("Rate plan ID copied from get_room_types, or null for none"),
-      adults: z.int().min(1),
-      children: z.int().min(0),
-    }),
+    schema: quoteSchema,
   },
 );

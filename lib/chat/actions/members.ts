@@ -12,14 +12,6 @@ export const assignMember = async (
   assistant: AssistantRecord,
   memberId?: string,
 ) => {
-  if (!memberId && conversation.assignedMemberId) {
-    await db
-      .update(conversationTable)
-      .set({ handledBy: "staff" })
-      .where(eq(conversationTable.id, conversation.id));
-    return conversation.assignedMemberId;
-  }
-
   const findMember = async (id: string) => {
     const member = await db.query.member.findFirst({
       where: {
@@ -39,6 +31,8 @@ export const assignMember = async (
     if (memberId) {
       assigneeId = await findMember(memberId);
       if (!assigneeId) return null;
+    } else if (conversation.assignedMemberId) {
+      assigneeId = conversation.assignedMemberId;
     } else if (assistant.handOverMemberId) {
       assigneeId = await findMember(assistant.handOverMemberId);
     }

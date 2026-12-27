@@ -91,7 +91,13 @@ ${
           },
         ],
       },
-      { context: { propertyId: property.id }, recursionLimit: 12 },
+      {
+        context: {
+          propertyId: property.id,
+          offerDiscounts: assistant.offerDiscounts,
+        },
+        recursionLimit: 12,
+      },
     );
 
     if (!result.structuredResponse) {

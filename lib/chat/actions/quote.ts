@@ -1,3 +1,5 @@
+import z from "zod";
+
 import {
   guestCharge,
   nightlyPrices,
@@ -8,45 +10,60 @@ import {
 import { db } from "@/lib/db/db";
 import { todayDate } from "@/lib/format";
 
-export const getQuote = async (
-  propertyId: string,
-  checkIn: string,
-  checkOut: string,
-  roomTypeId: string,
-  ratePlanId: string | null,
-  adults: number,
-  children: number,
-) => {
+export const quoteSchema = z.object({
+  checkIn: z.iso.date().describe("Arrival date as yyyy-MM-dd"),
+  checkOut: z.iso.date().describe("Leaving date as yyyy-MM-dd"),
+  roomTypeId: z.string().describe("Room type ID copied from get_room_types"),
+  ratePlanId: z
+    .string()
+    .nullable()
+    .describe("Rate plan ID copied from get_room_types, or null for none"),
+  adults: z.int().min(1),
+  children: z.int().min(0),
+});
+
+export type QuoteFilters = z.infer<typeof quoteSchema>;
+
+export const getQuote = async (propertyId: string, filters: QuoteFilters) => {
+  const { checkIn, checkOut, roomTypeId, ratePlanId, adults, children } =
+    filters;
   const today = todayDate();
+
   const nights = stayNights(checkIn, checkOut).length;
   if (checkIn < today || !nights || nights > 90) {
-    return "Those dates cannot be booked. Ask the guest for the dates again.";
+    throw new Error("Those dates cannot be booked");
   }
 
   const type = await db.query.roomType.findFirst({
     where: { id: roomTypeId, propertyId },
-    with: { ratePlans: { with: { ratePlan: true } } },
+    with: {
+      ratePlans: {
+        where: { ratePlanId: ratePlanId ?? "", ratePlan: { active: true } },
+        with: { ratePlan: true },
+      },
+      prices: { where: { date: { gte: checkIn, lt: checkOut } } },
+    },
   });
-  if (!type) return "Room type not found. Use an ID from get_room_types.";
+  if (!type) throw new Error("Room type not found");
   if (adults + children > type.maxGuests) {
-    return `${type.name} sleeps ${type.maxGuests}.`;
+    throw new Error(`${type.name} sleeps ${type.maxGuests}`);
+  }
+  if (children > type.maxChildren) {
+    throw new Error(`${type.name} allows ${type.maxChildren} children`);
   }
 
-  const link = type.ratePlans.find((item) => item.ratePlanId === ratePlanId);
+  const link = type.ratePlans[0];
   if (ratePlanId) {
-    if (!link || !link.ratePlan.active) return "Rate plan not found.";
+    if (!link) throw new Error("Rate plan not found");
     const problem = planProblem(link.ratePlan, checkIn, checkOut, today);
-    if (problem) return `${link.ratePlan.name}: ${problem}.`;
+    if (problem) throw new Error(`${link.ratePlan.name}: ${problem}`);
   }
 
-  const datePrices = await db.query.roomTypePrice.findMany({
-    where: { roomTypeId: type.id, date: { gte: checkIn, lt: checkOut } },
-  });
   const prices = nightlyPrices({
     checkIn,
     checkOut,
     basePrice: type.basePrice,
-    datePrices,
+    datePrices: type.prices,
     plan: link?.ratePlan,
     roomExtra: link?.extraPerNight,
     extraGuests: guestCharge(type, adults, children),

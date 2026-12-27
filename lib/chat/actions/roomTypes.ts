@@ -55,16 +55,12 @@ export type RoomTypeFilters = z.infer<typeof roomTypeFiltersSchema>;
 export const getRoomTypes = async (
   propertyId: string,
   filters: Partial<RoomTypeFilters> = {},
+  offerDiscounts = false,
 ) => {
   const children = filters.children ?? 0;
   const guests = (filters.adults ?? 0) + children;
   const bed = filters.bed;
   const wanted = filters.amenities;
-  const assistant = await db.query.assistant.findFirst({
-    where: {
-      propertyId,
-    },
-  });
 
   return db.query.roomType.findMany({
     where: {
@@ -106,7 +102,7 @@ export const getRoomTypes = async (
               weekdays: true,
               validFrom: true,
               validTo: true,
-              discountPercent: assistant?.offerDiscounts === true,
+              discountPercent: offerDiscounts,
             },
           },
         },
