@@ -4,7 +4,8 @@ import { PropertyRecord } from "@/features/properties/schema";
 
 import { createMessage } from "../actions/message";
 import { PastMessage } from "../type";
-import { chatWithRoomsInfoModel } from "../ai/rooms-info";
+import { talkToHuman } from "./talk-to-human";
+import { chatWithAgent } from "../ai/agent";
 
 export const roomInfo = async (
   conversation: ConversationRecord,
@@ -13,10 +14,16 @@ export const roomInfo = async (
   message: string,
   pastMessages: PastMessage[],
 ) => {
-  const response = await chatWithRoomsInfoModel(
+  if (!assistant.answerQuestions) {
+    await talkToHuman(conversation, property, assistant, "room_info");
+    return;
+  }
+
+  const response = await chatWithAgent(
     message,
-    assistant,
+    conversation,
     property,
+    assistant,
     pastMessages,
   );
   await createMessage(

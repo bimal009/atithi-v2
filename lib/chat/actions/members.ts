@@ -13,6 +13,10 @@ export const assignMember = async (
   memberId?: string,
 ) => {
   if (!memberId && conversation.assignedMemberId) {
+    await db
+      .update(conversationTable)
+      .set({ handledBy: "staff" })
+      .where(eq(conversationTable.id, conversation.id));
     return conversation.assignedMemberId;
   }
 

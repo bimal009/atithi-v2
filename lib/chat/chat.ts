@@ -101,7 +101,7 @@ export const processChat = async (
         .where(eq(conversationTable.id, conversation.id));
     }
 
-    if (assistant.enabled !== false) {
+    if (assistant.enabled !== false && conversation.handledBy !== "staff") {
       await processIntent(
         conversation,
         intentResult,
@@ -149,7 +149,13 @@ export const processIntent = async (
       );
       break;
     case "check_price":
-      await checkPrice(conversation);
+      await checkPrice(
+        conversation,
+        property,
+        assistant,
+        message,
+        pastMessages,
+      );
       break;
     case "cancel_booking":
       await cancelBooking(conversation);
@@ -170,7 +176,7 @@ export const processIntent = async (
       await talkToHuman(conversation, property, assistant, intent.intent);
       break;
     case "greeting":
-      await greeting(message, assistant, conversation, pastMessages);
+      await greeting(message, assistant, conversation, property, pastMessages);
       break;
     case "unclear":
       await unclearIntent(

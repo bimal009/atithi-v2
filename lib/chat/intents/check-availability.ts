@@ -3,7 +3,7 @@ import type { ConversationRecord } from "@/features/conversation/schema";
 import { PropertyRecord } from "@/features/properties/schema";
 
 import { createMessage } from "../actions/message";
-import { chatWithAvailabilityModel } from "../ai/availability";
+import { chatWithAgent } from "../ai/agent";
 import { PastMessage } from "../type";
 import { talkToHuman } from "./talk-to-human";
 
@@ -19,10 +19,11 @@ export const checkAvailability = async (
     return;
   }
 
-  const response = await chatWithAvailabilityModel(
+  const response = await chatWithAgent(
     message,
-    assistant,
+    conversation,
     property,
+    assistant,
     pastMessages,
   );
   await createMessage(

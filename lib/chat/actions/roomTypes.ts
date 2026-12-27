@@ -88,6 +88,7 @@ export const getRoomTypes = async (
       ratePlans: {
         where: {
           ratePlan: {
+            active: true,
             OR: [
               { validTo: { isNull: true } },
               { validTo: { gte: todayDate() } },
@@ -98,6 +99,7 @@ export const getRoomTypes = async (
         with: {
           ratePlan: {
             columns: {
+              id: true,
               name: true,
               description: true,
               mealPlan: true,

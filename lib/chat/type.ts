@@ -15,16 +15,6 @@ export const aiChatSchema = z.object({
   messages: z.array(pastMessagesSchema),
 });
 
-export const greetingChatResponseSchema = z.object({
-  message: z.string(),
-});
-export type GreetingChatResponse = z.infer<typeof greetingChatResponseSchema>;
-
-export const hotelInfoChatResponseSchema = z.object({
-  message: z.string(),
-});
-export type HotelInfoChatResponse = z.infer<typeof hotelInfoChatResponseSchema>;
-
 export const roomsInfoChatResponseSchema = z.object({
   message: z.string().describe("Reply to the guest. No image links or IDs"),
   roomTypeIds: z
