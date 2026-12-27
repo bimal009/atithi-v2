@@ -2,7 +2,7 @@
 
 Hotel website builder with booking and front desk software. Nepal first.
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Stack
 
@@ -26,7 +26,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Date prices                  | Set or clear a room type price for any dates, 14 day view                                                              |
 | Booking assistant settings   | Load and save per property. Replies are not connected                                                                  |
 | Facebook Messenger and Inbox | Connect a Page, incoming messages, replies and conversation status. No automatic replies. Needs the Meta webhook setup |
-| Team members                 | List and add people with a role and property access. No invite email or sign in yet                                    |
+| Team members                 | List and add people with a role and access to chosen properties. The organization owner can manage every property. No invite email or sign in yet |
 | Guests                       | List, search, add, profile with bookings and payments, VIP flag, staff notes                                           |
 | Reservations                 | Booking form, list, detail, calendar, dashboard arrivals, check in and out, payments. Prices are locked at booking     |
 
@@ -71,6 +71,20 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-27: Least-busy assignment counts each member's conversations with a subquery.
+- 2026-12-27: Member list and save check properties in the routes that use them.
+- 2026-12-27: Property routes load the property once, and member access is checked in the same query as the conversation or connection.
+- 2026-12-27: requireProperty loads the route property, then requireMemberProperty checks member access.
+- 2026-12-27: requireMemberProperty reads only the property id on the route.
+- 2026-12-27: requireMemberProperty no longer looks up an integration id.
+- 2026-12-27: Property access is checked in requireMemberProperty: the organization owner, or a member linked to that property.
+- 2026-12-27: Member assignment looks up eligible members with the query API.
+- 2026-12-27: Member assignment checks property access in the queries that pick a member.
+- 2026-12-27: Property access checks live in the routes that use a member's property list.
+- 2026-12-27: A team member can manage several properties through member_property.
+- 2026-12-27: Added the member_property table so a team member can be linked to properties.
+- 2026-12-27: Talk to human assigns an active team member, including members who cover every property.
+- 2026-12-27: Conversations can store an assigned team member (assignedMemberId); nothing sets it yet.
 - 2026-12-26: Rooms info binds get_room_types with tool choice auto and runs the tool calls itself.
 - 2026-12-26: Rooms info uses tool structured output so tool calls are not parsed as JSON replies.
 - 2026-12-26: Chat model timeout raised to 30 seconds so intent classification can finish.

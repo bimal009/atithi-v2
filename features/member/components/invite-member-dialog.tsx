@@ -9,7 +9,7 @@ import {
   UserCogIcon,
   UserIcon,
 } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -23,6 +23,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/toast"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { InputField, SelectField } from "@/components/shared/form-fields"
 import { useProperties } from "@/features/properties/client/use-properties"
 
@@ -33,14 +35,9 @@ export function InviteMemberDialog() {
   const [open, setOpen] = useState(false)
   const { data: properties = [] } = useProperties()
   const inviteMember = useInviteMember()
-  // An empty property id means every property.
-  const propertyNames = {
-    "": "All properties",
-    ...Object.fromEntries(properties.map((property) => [property.id, property.name])),
-  }
   const form = useForm<CreateMember>({
     resolver: zodResolver(createMemberSchema),
-    defaultValues: { name: "", email: "", role: "Manager", propertyId: "" },
+    defaultValues: { name: "", email: "", role: "Manager", propertyIds: [] },
   })
 
   const onSubmit = form.handleSubmit((values) =>
@@ -70,14 +67,42 @@ export function InviteMemberDialog() {
           <InputField control={form.control} name="name" icon={<UserIcon />} placeholder="Sarita Poudel" label="Full name" />
           <InputField control={form.control} name="email" icon={<MailIcon />} placeholder="sarita@yourhotel.com" label="Email" type="email" />
           <SelectField control={form.control} name="role" icon={<UserCogIcon />} placeholder="Choose a role" label="Role" options={assignableRoles} />
-          <SelectField
+          <Controller
             control={form.control}
-            name="propertyId"
-            icon={<Building2Icon />}
-            placeholder="All properties"
-            label="Access"
-            options={Object.keys(propertyNames)}
-            labels={propertyNames}
+            name="propertyIds"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldTitle>Access</FieldTitle>
+                <p className="text-sm text-muted-foreground">
+                  Choose the properties this person can manage.
+                </p>
+                <ul className="flex flex-col gap-2">
+                  {properties.map((property) => {
+                    const checked = field.value.includes(property.id)
+                    return (
+                      <li key={property.id} className="flex items-center gap-3">
+                        <Checkbox
+                          id={`property-${property.id}`}
+                          checked={checked}
+                          onCheckedChange={(next) =>
+                            field.onChange(
+                              next
+                                ? [...field.value, property.id]
+                                : field.value.filter((id) => id !== property.id),
+                            )
+                          }
+                        />
+                        <FieldLabel htmlFor={`property-${property.id}`} className="flex-1">
+                          <Building2Icon className="size-4" />
+                          {property.name}
+                        </FieldLabel>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <FieldError className="text-sm" errors={[fieldState.error]} />
+              </Field>
+            )}
           />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>

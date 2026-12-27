@@ -14,7 +14,8 @@ import {
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
 import { SOURCE_CHANNEL } from "@/features/reservations/schema";
@@ -105,7 +106,7 @@ async function listReservations(
   return { rows, total: inCurrentTab.length, stats };
 }
 
-export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/",
@@ -138,13 +139,10 @@ export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>(
         if (!result.success) throw result.error;
       },
     ),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
+      const propertyId = c.get("property").id;
       const { checkIn, checkOut } = c.req.valid("query");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
 
       const rooms = await findFreeRooms(db, propertyId, checkIn, checkOut);
       // Not paged: the picker shows every room type with its free rooms.
@@ -165,13 +163,10 @@ export const reservationRoutes = new Hono<{ Variables: OrganizationVariables }>(
         if (!result.success) throw result.error;
       },
     ),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
+      const propertyId = c.get("property").id;
       const { from, to, type } = c.req.valid("query");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
 
       // Not paged: the chart shows every room of the chosen type and every stay in the dates.
       const roomTypes = await db.query.roomType.findMany({

@@ -29,13 +29,16 @@ export const chatRoutes = new Hono<{
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
-          property: { organizationId: person.organizationId },
+          property:
+            person.role === "Owner"
+              ? { organizationId: person.organizationId }
+              : {
+                  organizationId: person.organizationId,
+                  members: { memberId: person.id },
+                },
         },
       });
-      if (
-        !found ||
-        (person.propertyId && found.propertyId !== person.propertyId)
-      ) {
+      if (!found) {
         return notFound(c, "Conversation not found.");
       }
       const rows = await db.query.message.findMany({
@@ -63,14 +66,17 @@ export const chatRoutes = new Hono<{
       const found = await db.query.conversation.findFirst({
         where: {
           id: conversationId,
-          property: { organizationId: person.organizationId },
+          property:
+            person.role === "Owner"
+              ? { organizationId: person.organizationId }
+              : {
+                  organizationId: person.organizationId,
+                  members: { memberId: person.id },
+                },
         },
         with: { property: { with: { assistant: true } } },
       });
-      if (
-        !found ||
-        (person.propertyId && found.propertyId !== person.propertyId)
-      ) {
+      if (!found) {
         return notFound(c, "Conversation not found.");
       }
       if (!found.property.assistant) {

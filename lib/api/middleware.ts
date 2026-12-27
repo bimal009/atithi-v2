@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db/db";
 import { member, type organization, type property } from "@/lib/db/schema";
 
-import { forbidden, noBusiness, unauthorized } from "./response";
+import { forbidden, noBusiness, notFound, unauthorized } from "./response";
 
 export type Session = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
@@ -21,6 +21,16 @@ export type PropertyVariables = OrganizationVariables & {
 
 export type MemberVariables = AuthVariables & {
   member: typeof member.$inferSelect;
+};
+
+export type MemberPropertyVariables = MemberVariables & {
+  property: typeof property.$inferSelect;
+};
+
+type PropertyLoadVariables = AuthVariables & {
+  property: typeof property.$inferSelect;
+  member?: typeof member.$inferSelect;
+  organization?: typeof organization.$inferSelect;
 };
 
 type MemberRole = (typeof member.$inferSelect)["role"];
@@ -66,19 +76,39 @@ export const requireMember = defineMiddleware<{ Variables: MemberVariables }>(
   },
 );
 
+export const requireProperty = defineMiddleware<{
+  Variables: PropertyLoadVariables;
+}>(async (c, next) => {
+  const propertyId = c.req.param("propertyId");
+  if (!propertyId) return notFound(c, "Property not found.");
+  const organizationId =
+    c.get("member")?.organizationId ?? c.get("organization")?.id;
+  if (!organizationId) return notFound(c, "Property not found.");
+  const found = await db.query.property.findFirst({
+    where: { id: propertyId, organizationId },
+  });
+  if (!found) return notFound(c, "Property not found.");
+  c.set("property", found);
+  await next();
+});
+
+export const requireMemberProperty = defineMiddleware<{
+  Variables: MemberPropertyVariables;
+}>(async (c, next) => {
+  const person = c.get("member");
+  if (person.role !== "Owner") {
+    const link = await db.query.memberProperty.findFirst({
+      where: { memberId: person.id, propertyId: c.get("property").id },
+      columns: { memberId: true },
+    });
+    if (!link) return notFound(c, "Property not found.");
+  }
+
+  await next();
+});
+
 export const requireRole = (...roles: [MemberRole, ...MemberRole[]]) =>
   defineMiddleware<{ Variables: MemberVariables }>(async (c, next) => {
     if (!roles.includes(c.get("member").role)) return forbidden(c);
     await next();
   });
-
-export const requireProperty = defineMiddleware<{
-  Variables: PropertyVariables;
-}>(async (c, next) => {
-  const found = await db.query.property.findFirst({
-    where: { organizationId: c.get("organization").id },
-  });
-  if (!found) return noBusiness(c);
-  c.set("property", found);
-  await next();
-});

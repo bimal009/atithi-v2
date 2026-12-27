@@ -20,7 +20,6 @@ import { roomInfo } from "./intents/room-info";
 import { talkToHuman } from "./intents/talk-to-human";
 import { greeting } from "./intents/greeting";
 import { unclearIntent } from "./intents/unclear";
-import { unknownIntent } from "./intents/unknown";
 import { PastMessage } from "./type";
 import { PropertyRecord } from "@/features/properties/schema";
 import { AssistantRecord } from "@/features/assistant/schema";
@@ -162,16 +161,22 @@ export const processIntent = async (
       await roomInfo(conversation, property, assistant, message, pastMessages);
       break;
     case "talk_to_human":
-      await talkToHuman(conversation);
+      await talkToHuman(conversation, property, assistant, intent.intent);
       break;
     case "greeting":
       await greeting(message, assistant, conversation, pastMessages);
       break;
     case "unclear":
-      await unclearIntent(conversation, intent.clarification);
+      await unclearIntent(
+        conversation,
+        property,
+        assistant,
+        pastMessages,
+        intent.clarification,
+      );
       break;
     case "unknown":
-      await unknownIntent(conversation);
+      await talkToHuman(conversation, property, assistant, intent.intent);
       break;
   }
 };

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// Only the person who created the organization is the Owner.
 export const assignableRoles = ["Admin", "Manager", "Accountant"] as const;
 export const assignableRoleSchema = z.enum(assignableRoles, "Choose a role");
 
@@ -27,13 +26,25 @@ export const memberSchema = z.object({
 
 export type MemberRecord = z.infer<typeof memberSchema>;
 
-export const createMemberSchema = memberSchema.pick({
-  name: true,
-  email: true,
-  propertyId: true,
-}).extend({ role: assignableRoleSchema });
+export const memberPropertySchema = z.object({
+  memberId: z.string(),
+  propertyId: z.string(),
+});
+export type MemberPropertyRecord = z.infer<typeof memberPropertySchema>;
+
+export const createMemberSchema = memberSchema
+  .pick({
+    name: true,
+    email: true,
+  })
+  .extend({
+    role: assignableRoleSchema,
+    propertyIds: z.array(z.string()),
+  });
 
 export type CreateMember = z.infer<typeof createMemberSchema>;
 
-export const updateMemberSchema = createMemberSchema.pick({ role: true, propertyId: true }).partial();
+export const updateMemberSchema = createMemberSchema
+  .pick({ role: true, propertyIds: true })
+  .partial();
 export type UpdateMember = z.infer<typeof updateMemberSchema>;

@@ -27,7 +27,7 @@ export function AssistantForm({ propertyId, assistant }: { propertyId: string; a
   // Invited people are listed too, because nobody can accept an invite yet.
   const memberNames = Object.fromEntries(
     members
-      .filter((member) => !member.propertyId || member.propertyId === propertyId)
+      .filter((member) => member.role === "Owner" || member.propertyIds.includes(propertyId))
       .map((member) => [member.id, member.name])
   )
   const form = useForm<CreateAssistant>({

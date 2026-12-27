@@ -12,7 +12,7 @@ import {
 import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
-import { member } from "@/lib/db/schema";
+import { member, memberProperty } from "@/lib/db/schema";
 
 type Where = NonNullable<NonNullable<Parameters<typeof db.query.member.findMany>[0]>["where"]>;
 
@@ -37,13 +37,26 @@ export const memberRoutes = new Hono<{ Variables: OrganizationVariables }>()
       if (role !== "All") where.role = role as typeof member.$inferSelect.role;
       const rows = await db.query.member.findMany({
         where,
-        with: { property: true },
+        with: {
+          properties: {
+            with: { property: { columns: { id: true, name: true } } },
+          },
+        },
         orderBy: { createdAt: "asc", id: "asc" },
         limit,
         offset: (page - 1) * limit,
       });
       const matches = await db.query.member.findMany({ where, columns: { id: true } });
-      return paginated(c, rows, { page, limit }, matches.length);
+      return paginated(
+        c,
+        rows.map((row) => ({
+          ...row,
+          propertyIds: row.properties.map((link) => link.property.id),
+          properties: row.properties.map((link) => link.property),
+        })),
+        { page, limit },
+        matches.length,
+      );
     },
   )
   .post(
@@ -55,21 +68,38 @@ export const memberRoutes = new Hono<{ Variables: OrganizationVariables }>()
       const values = c.req.valid("json");
       const organizationId = c.get("organization").id;
       const email = values.email.toLowerCase();
-      const propertyId = values.propertyId || null;
       if (email === c.get("session").user.email.toLowerCase()) {
         return conflict(c, "You are the owner, so you are already on the team.");
       }
-      if (propertyId) {
-        const found = await db.query.property.findFirst({
-          where: { id: propertyId, organizationId },
+      const propertyIds = [...new Set(values.propertyIds)];
+      if (propertyIds.length > 0) {
+        const found = await db.query.property.findMany({
+          where: { id: { in: propertyIds }, organizationId },
+          columns: { id: true },
         });
-        if (!found) return notFound(c, "Property not found.");
+        if (found.length !== propertyIds.length) {
+          return notFound(c, "Property not found.");
+        }
       }
 
-      const [row] = await db
-        .insert(member)
-        .values({ ...values, email, propertyId, organizationId })
-        .returning();
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(member)
+          .values({
+            name: values.name,
+            email,
+            role: values.role,
+            propertyId: null,
+            organizationId,
+          })
+          .returning();
+        if (propertyIds.length > 0) {
+          await tx.insert(memberProperty).values(
+            propertyIds.map((propertyId) => ({ memberId: inserted.id, propertyId })),
+          );
+        }
+        return inserted;
+      });
       return created(c, row);
     },
   )
@@ -86,22 +116,41 @@ export const memberRoutes = new Hono<{ Variables: OrganizationVariables }>()
       });
       if (!before) return notFound(c, "Member not found.");
       if (before.role === "Owner") return conflict(c, "The owner cannot be changed.");
-      if (values.propertyId) {
-        const found = await db.query.property.findFirst({
-          where: { id: values.propertyId, organizationId },
-        });
-        if (!found) return notFound(c, "Property not found.");
+
+      let propertyIds: string[] | undefined;
+      if (values.propertyIds) {
+        propertyIds = [...new Set(values.propertyIds)];
+        if (propertyIds.length > 0) {
+          const found = await db.query.property.findMany({
+            where: { id: { in: propertyIds }, organizationId },
+            columns: { id: true },
+          });
+          if (found.length !== propertyIds.length) {
+            return notFound(c, "Property not found.");
+          }
+        }
       }
 
-      const [row] = await db
-        .update(member)
-        .set({
-          role: values.role,
-          propertyId: values.propertyId === "" ? null : values.propertyId,
-          updatedAt: new Date(),
-        })
-        .where(eq(member.id, before.id))
-        .returning();
+      const row = await db.transaction(async (tx) => {
+        const [updated] = await tx
+          .update(member)
+          .set({
+            role: values.role,
+            propertyId: propertyIds ? null : undefined,
+            updatedAt: new Date(),
+          })
+          .where(eq(member.id, before.id))
+          .returning();
+        if (propertyIds) {
+          await tx.delete(memberProperty).where(eq(memberProperty.memberId, before.id));
+          if (propertyIds.length > 0) {
+            await tx.insert(memberProperty).values(
+              propertyIds.map((propertyId) => ({ memberId: before.id, propertyId })),
+            );
+          }
+        }
+        return updated;
+      });
       return ok(c, row, "Saved.");
     },
   )

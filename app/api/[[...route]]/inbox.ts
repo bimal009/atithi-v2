@@ -11,7 +11,9 @@ import {
 import {
   requireAuth,
   requireMember,
-  type MemberVariables,
+  requireMemberProperty,
+  requireProperty,
+  type MemberPropertyVariables,
 } from "@/lib/api/middleware";
 import { created, fail, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
@@ -29,7 +31,7 @@ type Where = NonNullable<
   NonNullable<Parameters<typeof db.query.conversation.findMany>[0]>["where"]
 >;
 
-export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
+export const inboxRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
   .use(requireAuth, requireMember)
   .get(
     "/waiting",
@@ -48,10 +50,14 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
       const person = c.get("member");
       const where: Where = {
         status: "waiting",
-        property: { organizationId: person.organizationId },
+        property:
+          person.role === "Owner"
+            ? { organizationId: person.organizationId }
+            : {
+                organizationId: person.organizationId,
+                members: { memberId: person.id },
+              },
       };
-      if (person.propertyId) where.propertyId = person.propertyId;
-      // Every waiting chat is counted by property, but only one page is sent.
       const all = await db.query.conversation.findMany({
         where,
         columns: { id: true },
@@ -98,17 +104,12 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
         if (!result.success) throw result.error;
       },
     ),
+    requireProperty,
+    requireMemberProperty,
     async (c) => {
       const { page, limit, q, status } = c.req.valid("query");
-      const propertyId = c.req.param("propertyId");
-      const person = c.get("member");
-      if (person.propertyId && person.propertyId !== propertyId) {
-        return notFound(c, "Property not found.");
-      }
-      const search: Where = {
-        propertyId,
-        property: { organizationId: person.organizationId },
-      };
+      const propertyId = c.get("property").id;
+      const search: Where = { propertyId };
       if (q)
         search.OR = [
           { contactName: { ilike: `%${q}%` } },
@@ -144,17 +145,20 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
     const found = await db.query.conversation.findFirst({
       where: {
         id: c.req.param("conversationId"),
-        property: { organizationId: person.organizationId },
+        property:
+          person.role === "Owner"
+            ? { organizationId: person.organizationId }
+            : {
+                organizationId: person.organizationId,
+                members: { memberId: person.id },
+              },
       },
       with: {
         property: { columns: { id: true, name: true } },
         messages: { orderBy: { createdAt: "desc" }, limit: 1 },
       },
     });
-    if (
-      !found ||
-      (person.propertyId && found.propertyId !== person.propertyId)
-    ) {
+    if (!found) {
       return notFound(c, "Conversation not found.");
     }
     return ok(c, found);
@@ -170,13 +174,16 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
-          property: { organizationId: person.organizationId },
+          property:
+            person.role === "Owner"
+              ? { organizationId: person.organizationId }
+              : {
+                  organizationId: person.organizationId,
+                  members: { memberId: person.id },
+                },
         },
       });
-      if (
-        !found ||
-        (person.propertyId && found.propertyId !== person.propertyId)
-      ) {
+      if (!found) {
         return notFound(c, "Conversation not found.");
       }
       const rows = await db.query.message.findMany({
@@ -197,15 +204,10 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
     zValidator("json", newConversationSchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
+    requireMemberProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
-      const person = c.get("member");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: person.organizationId },
-      });
-      if (!found || (person.propertyId && person.propertyId !== propertyId)) {
-        return notFound(c, "Property not found.");
-      }
+      const propertyId = c.get("property").id;
       const row = await createConversation(
         {
           channel: "website",
@@ -232,14 +234,17 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
-          property: { organizationId: person.organizationId },
+          property:
+            person.role === "Owner"
+              ? { organizationId: person.organizationId }
+              : {
+                  organizationId: person.organizationId,
+                  members: { memberId: person.id },
+                },
         },
         with: { integration: true },
       });
-      if (
-        !found ||
-        (person.propertyId && found.propertyId !== person.propertyId)
-      ) {
+      if (!found) {
         return notFound(c, "Conversation not found.");
       }
       const { text } = c.req.valid("json");
@@ -318,13 +323,16 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
     const found = await db.query.conversation.findFirst({
       where: {
         id: c.req.param("conversationId"),
-        property: { organizationId: person.organizationId },
+        property:
+          person.role === "Owner"
+            ? { organizationId: person.organizationId }
+            : {
+                organizationId: person.organizationId,
+                members: { memberId: person.id },
+              },
       },
     });
-    if (
-      !found ||
-      (person.propertyId && found.propertyId !== person.propertyId)
-    ) {
+    if (!found) {
       return notFound(c, "Conversation not found.");
     }
     await db
@@ -345,13 +353,16 @@ export const inboxRoutes = new Hono<{ Variables: MemberVariables }>()
       const found = await db.query.conversation.findFirst({
         where: {
           id: c.req.param("conversationId"),
-          property: { organizationId: person.organizationId },
+          property:
+            person.role === "Owner"
+              ? { organizationId: person.organizationId }
+              : {
+                  organizationId: person.organizationId,
+                  members: { memberId: person.id },
+                },
         },
       });
-      if (
-        !found ||
-        (person.propertyId && found.propertyId !== person.propertyId)
-      ) {
+      if (!found) {
         return notFound(c, "Conversation not found.");
       }
       const row = await updateConversation(

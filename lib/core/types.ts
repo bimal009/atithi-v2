@@ -37,8 +37,12 @@ export type ChatIntent = z.infer<typeof CHAT_INTENT>;
 export const intentResultSchema = z.object({
   intent: CHAT_INTENT,
   type: CHAT_TYPE,
-  // The question to ask back when the intent is unclear, otherwise null.
-  clarification: z.string().nullable(),
+  clarification: z
+    .string()
+    .nullable()
+    .describe(
+      "Only when intent is unclear: one short question in the guest's language and script. Otherwise null.",
+    ),
 });
 
 export type IntentResult = z.infer<typeof intentResultSchema>;

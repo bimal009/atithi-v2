@@ -10,7 +10,8 @@ import { removeUnusedImage } from "@/lib/api/image";
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { created, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
@@ -21,20 +22,17 @@ import {
   roomTypeImage,
 } from "@/lib/db/schema";
 
-export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const roomTypeRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
     zValidator("query", PageQuerySchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
       const { page, limit } = c.req.valid("query");
-      const propertyId = c.req.param("propertyId");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
+      const propertyId = c.get("property").id;
 
       const rows = await db.query.roomType.findMany({
         where: { propertyId },
@@ -55,14 +53,11 @@ export const roomTypeRoutes = new Hono<{ Variables: OrganizationVariables }>()
     zValidator("json", createRoomTypeSchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
+      const propertyId = c.get("property").id;
       const { imageIds, ratePlans, ...values } = c.req.valid("json");
       const organizationId = c.get("organization").id;
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId },
-      });
-      if (!found) return notFound(c, "Property not found.");
       const files = await db.query.file.findMany({
         where: { id: { in: imageIds }, organizationId },
       });

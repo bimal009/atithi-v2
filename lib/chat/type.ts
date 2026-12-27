@@ -7,6 +7,7 @@ export const pastMessagesSchema = messageSchema.pick({
   role: true,
   createdAt: true,
   replyToId: true,
+  intent: true,
 });
 export type PastMessage = z.infer<typeof pastMessagesSchema>;
 

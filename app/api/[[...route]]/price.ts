@@ -8,13 +8,14 @@ import { priceFormSchema } from "@/features/rates/schema";
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { notFound, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
 import { roomTypePrice } from "@/lib/db/schema";
 
-export const priceRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const priceRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
@@ -25,13 +26,10 @@ export const priceRoutes = new Hono<{ Variables: OrganizationVariables }>()
         if (!result.success) throw result.error;
       },
     ),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
+      const propertyId = c.get("property").id;
       const { from, to } = c.req.valid("query");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
 
       const roomTypes = await db.query.roomType.findMany({
         where: { propertyId },

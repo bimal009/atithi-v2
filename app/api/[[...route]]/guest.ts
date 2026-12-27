@@ -7,14 +7,15 @@ import { guestFormSchema, guestSummary, noteFormSchema, vipSchema } from "@/feat
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { created, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { guest, guestNote } from "@/lib/db/schema";
 
-export const guestRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const guestRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/property/:propertyId",
@@ -72,13 +73,10 @@ export const guestRoutes = new Hono<{ Variables: OrganizationVariables }>()
     zValidator("json", guestFormSchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
+      const propertyId = c.get("property").id;
       const values = c.req.valid("json");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
 
       const [row] = await db
         .insert(guest)

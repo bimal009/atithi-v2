@@ -1,12 +1,24 @@
+import type { AssistantRecord } from "@/features/assistant/schema";
 import type { ConversationRecord } from "@/features/conversation/schema";
+import type { PropertyRecord } from "@/features/properties/schema";
 import { createMessage } from "../db/message";
+import { PastMessage } from "../type";
+import { talkToHuman } from "./talk-to-human";
 
-// Asks the guest what they meant.
 export const unclearIntent = async (
   conversation: ConversationRecord,
+  property: PropertyRecord,
+  assistant: AssistantRecord,
+  pastMessages: PastMessage[],
   clarification: string | null,
 ) => {
-  if (!clarification) return;
+  const lastGuest = pastMessages.findLast((m) => m.role === "guest");
+
+  if (!clarification || lastGuest?.intent === "unclear") {
+    await talkToHuman(conversation, property, assistant);
+    return;
+  }
+
   await createMessage(
     { type: "text", content: clarification, replyToId: null },
     conversation.id,

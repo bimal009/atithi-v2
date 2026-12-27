@@ -22,6 +22,7 @@ import {
 } from "@/lib/core/types";
 
 import { integration } from "./integration";
+import { member } from "./member";
 import { property } from "./property";
 
 export const conversationChannel = pgEnum(
@@ -55,6 +56,9 @@ export const conversation = pgTable(
     status: conversationStatus("status").notNull().default("waiting"),
     chatType: chatType("chat_type").notNull().default("general"),
     handledBy: handledBy("handled_by").notNull().default("bot"),
+    assignedMemberId: text("assigned_member_id").references(() => member.id, {
+      onDelete: "set null",
+    }),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

@@ -1,0 +1,90 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f7cfaeed-11fc-4f4f-b5a6-b7ae789bd107",
+  "prevIds": [
+    "635c47a8-4ef3-4c84-9430-a19cb14cf476"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conversations",
+        "assigned_member_id"
+      ],
+      "writes": [
+        "s|col|public.conversations.assigned_member_id",
+        "n|col|public.conversations.assigned_member_id",
+        "e|col|public.conversations.assigned_member_id"
+      ],
+      "reads": [
+        "n|tbl|public.conversations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "conversations"
+      ],
+      "writes": [
+        "s|fk|public.conversations.conversations_assigned_member_id_member_id_fkey",
+        "n|fk|public.conversations.conversations_assigned_member_id_member_id_fkey",
+        "e|fk|public.conversations.conversations_assigned_member_id_member_id_fkey",
+        "n|con|public.conversations.conversations_assigned_member_id_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.conversations",
+        "n|sch|public",
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.conversations.assigned_member_id",
+        "n|col|public.member.id",
+        "e|uniqueness|public.member.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conversations",
+        "name": "assigned_member_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conversations",
+        "name": "conversations_assigned_member_id_member_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "assigned_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

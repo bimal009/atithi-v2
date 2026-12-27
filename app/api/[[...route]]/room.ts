@@ -7,7 +7,8 @@ import { createRoomSchema, roomStatuses, updateRoomSchema } from "@/features/roo
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { created, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
@@ -16,7 +17,7 @@ import { room } from "@/lib/db/schema";
 
 type Where = NonNullable<NonNullable<Parameters<typeof db.query.room.findMany>[0]>["where"]>;
 
-export const roomRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const roomRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
@@ -32,13 +33,10 @@ export const roomRoutes = new Hono<{ Variables: OrganizationVariables }>()
         if (!result.success) throw result.error;
       },
     ),
+    requireProperty,
     async (c) => {
       const { page, limit, q, type, floor, status } = c.req.valid("query");
-      const propertyId = c.req.param("propertyId");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
+      const propertyId = c.get("property").id;
 
       // A filter is left out, not set to undefined, which the query builder rejects.
       const where: Where = { propertyId };

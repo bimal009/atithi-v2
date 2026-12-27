@@ -5,8 +5,10 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import {
   requireAuth,
   requireMember,
+  requireMemberProperty,
+  requireProperty,
   requireRole,
-  type MemberVariables,
+  type MemberPropertyVariables,
 } from "@/lib/api/middleware";
 import { fail, forbidden, notFound, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
@@ -24,18 +26,11 @@ const cookie = {
 };
 
 export const facebookRoutes = new Hono<{
-  Variables: MemberVariables;
+  Variables: MemberPropertyVariables;
 }>()
   .use(requireAuth, requireMember, requireRole("Owner", "Admin"))
-  .get("/:propertyId/connect", async (c) => {
-    const propertyId = c.req.param("propertyId");
-    const person = c.get("member");
-    const found = await db.query.property.findFirst({
-      where: { id: propertyId, organizationId: person.organizationId },
-    });
-    if (!found || (person.propertyId && person.propertyId !== found.id)) {
-      return forbidden(c, "Only an owner or admin can connect Facebook.");
-    }
+  .get("/:propertyId/connect", requireProperty, requireMemberProperty, async (c) => {
+    const found = c.get("property");
     const current = await db.query.integration.findFirst({
       where: { propertyId: found.id, provider: "messenger" },
     });
@@ -82,9 +77,16 @@ export const facebookRoutes = new Hono<{
 
     const person = c.get("member");
     const found = await db.query.property.findFirst({
-      where: { id: savedPropertyId, organizationId: person.organizationId },
+      where:
+        person.role === "Owner"
+          ? { id: savedPropertyId, organizationId: person.organizationId }
+          : {
+              id: savedPropertyId,
+              organizationId: person.organizationId,
+              members: { memberId: person.id },
+            },
     });
-    if (!found || (person.propertyId && person.propertyId !== found.id)) {
+    if (!found) {
       return forbidden(c, "Only an owner or admin can connect Facebook.");
     }
     const propertyId = found.id;
@@ -162,13 +164,16 @@ export const facebookRoutes = new Hono<{
       where: {
         id: c.req.param("integrationId"),
         provider: "messenger",
-        property: { organizationId: person.organizationId },
+        property:
+          person.role === "Owner"
+            ? { organizationId: person.organizationId }
+            : {
+                organizationId: person.organizationId,
+                members: { memberId: person.id },
+              },
       },
     });
-    if (
-      !found ||
-      (person.propertyId && person.propertyId !== found.propertyId)
-    ) {
+    if (!found) {
       return notFound(c, "Connection not found.");
     }
 

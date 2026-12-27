@@ -6,27 +6,25 @@ import { createFloorSchema, updateFloorSchema } from "@/features/floor/schema";
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { floor } from "@/lib/db/schema";
 
-export const floorRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const floorRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
     zValidator("query", PageQuerySchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
       const { page, limit } = c.req.valid("query");
-      const propertyId = c.req.param("propertyId");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
+      const propertyId = c.get("property").id;
 
       const rows = await db.query.floor.findMany({
         where: { propertyId },
@@ -45,12 +43,9 @@ export const floorRoutes = new Hono<{ Variables: OrganizationVariables }>()
     zValidator("json", createFloorSchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
+      const propertyId = c.get("property").id;
 
       const [row] = await db
         .insert(floor)

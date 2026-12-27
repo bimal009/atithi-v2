@@ -6,27 +6,25 @@ import { ratePlanSchema } from "@/features/rates/schema";
 import {
   requireAuth,
   requireOrganization,
-  type OrganizationVariables,
+  requireProperty,
+  type PropertyVariables,
 } from "@/lib/api/middleware";
 import { created, notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { ratePlan } from "@/lib/db/schema";
 
-export const ratePlanRoutes = new Hono<{ Variables: OrganizationVariables }>()
+export const ratePlanRoutes = new Hono<{ Variables: PropertyVariables }>()
   .use(requireAuth, requireOrganization)
   .get(
     "/:propertyId",
     zValidator("query", PageQuerySchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
       const { page, limit } = c.req.valid("query");
-      const propertyId = c.req.param("propertyId");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
+      const propertyId = c.get("property").id;
 
       const rows = await db.query.ratePlan.findMany({
         where: { propertyId },
@@ -44,13 +42,10 @@ export const ratePlanRoutes = new Hono<{ Variables: OrganizationVariables }>()
     zValidator("json", ratePlanSchema, (result) => {
       if (!result.success) throw result.error;
     }),
+    requireProperty,
     async (c) => {
-      const propertyId = c.req.param("propertyId");
+      const propertyId = c.get("property").id;
       const { validFrom, validTo, ...values } = c.req.valid("json");
-      const found = await db.query.property.findFirst({
-        where: { id: propertyId, organizationId: c.get("organization").id },
-      });
-      if (!found) return notFound(c, "Property not found.");
 
       const [row] = await db
         .insert(ratePlan)

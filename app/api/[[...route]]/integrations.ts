@@ -1,36 +1,31 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import {
   requireAuth,
   requireMember,
+  requireMemberProperty,
+  requireProperty,
   requireRole,
-  type MemberVariables,
+  type MemberPropertyVariables,
 } from "@/lib/api/middleware";
 import { notFound, ok, paginated } from "@/lib/api/response";
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
-import { integration, property } from "@/lib/db/schema";
+import { integration } from "@/lib/db/schema";
 import { decrypt } from "@/lib/encrypt";
 
-export const integrationsRoutes = new Hono<{ Variables: MemberVariables }>()
+export const integrationsRoutes = new Hono<{ Variables: MemberPropertyVariables }>()
   .use(requireAuth, requireMember, requireRole("Owner", "Admin"))
   .get("/:propertyId", zValidator("query", PageQuerySchema, (result) => {
     if (!result.success) throw result.error;
-  }), async (c) => {
+  }), requireProperty, requireMemberProperty, async (c) => {
     const { page, limit } = c.req.valid("query");
-    const propertyId = c.req.param("propertyId");
-    const person = c.get("member");
-    if (person.propertyId && person.propertyId !== propertyId) {
-      return notFound(c, "Property not found.");
-    }
+    const propertyId = c.get("property").id;
 
     const rows = await db.query.integration.findMany({
-      where: {
-        propertyId,
-        property: { organizationId: person.organizationId },
-      },
+      where: { propertyId },
       columns: {
         id: true,
         provider: true,
@@ -43,10 +38,7 @@ export const integrationsRoutes = new Hono<{ Variables: MemberVariables }>()
       limit,
       offset: (page - 1) * limit,
     });
-    const total = await db.$count(
-      integration,
-      and(eq(integration.propertyId, propertyId), inArray(integration.propertyId, db.select({ id: property.id }).from(property).where(eq(property.organizationId, person.organizationId)))),
-    );
+    const total = await db.$count(integration, eq(integration.propertyId, propertyId));
     return paginated(c, rows, { page, limit }, total);
   })
   .delete("/:integrationId", async (c) => {
@@ -54,13 +46,16 @@ export const integrationsRoutes = new Hono<{ Variables: MemberVariables }>()
     const found = await db.query.integration.findFirst({
       where: {
         id: c.req.param("integrationId"),
-        property: { organizationId: person.organizationId },
+        property:
+          person.role === "Owner"
+            ? { organizationId: person.organizationId }
+            : {
+                organizationId: person.organizationId,
+                members: { memberId: person.id },
+              },
       },
     });
-    if (
-      !found ||
-      (person.propertyId && person.propertyId !== found.propertyId)
-    ) {
+    if (!found) {
       return notFound(c, "Connection not found.");
     }
 

@@ -8,6 +8,7 @@ export * from "./guest";
 export * from "./integration";
 export * from "./knowledge";
 export * from "./member";
+export * from "./member-property";
 export * from "./organization";
 export * from "./property";
 export * from "./room-type";

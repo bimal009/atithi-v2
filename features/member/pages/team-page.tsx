@@ -32,7 +32,12 @@ export function TeamPage() {
 
   if (!members) return <PageSkeleton />
 
-  const matches = members.items.map((member) => ({ ...member, access: member.property?.name ?? "All properties" }))
+  const matches = members.items.map((member) => ({
+    ...member,
+    access: member.role === "Owner"
+      ? "All properties"
+      : member.properties.map((property) => property.name).join(", ") || "No properties",
+  }))
 
   return (
     <Page>

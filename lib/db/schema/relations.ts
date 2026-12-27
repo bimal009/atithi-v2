@@ -48,6 +48,23 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.member.propertyId,
       to: r.property.id,
     }),
+    properties: r.many.memberProperty(),
+    conversations: r.many.conversation({
+      from: r.member.id,
+      to: r.conversation.assignedMemberId,
+    }),
+  },
+  memberProperty: {
+    member: r.one.member({
+      from: r.memberProperty.memberId,
+      to: r.member.id,
+      optional: false,
+    }),
+    property: r.one.property({
+      from: r.memberProperty.propertyId,
+      to: r.property.id,
+      optional: false,
+    }),
   },
   integration: {
     property: r.one.property({
@@ -68,6 +85,10 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.integration.id,
     }),
     messages: r.many.message(),
+    assignedMember: r.one.member({
+      from: r.conversation.assignedMemberId,
+      to: r.member.id,
+    }),
   },
   message: {
     conversation: r.one.conversation({
@@ -117,6 +138,7 @@ export const relations = defineRelations(schema, (r) => ({
     conversations: r.many.conversation(),
     knowledgeChunks: r.many.knowledgeChunk(),
     aiCalls: r.many.aiCall(),
+    members: r.many.memberProperty(),
   },
   venue: {
     property: r.one.property({

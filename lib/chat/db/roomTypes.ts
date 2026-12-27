@@ -80,3 +80,5 @@ export const getRoomTypes = async (
     orderBy: { rate: "asc" },
   });
 };
+
+export const getRoomAvailability = async () => {};

@@ -12,6 +12,7 @@ export const conversationSchema = z.object({
   status: CONVERSATION_STATUS,
   chatType: CHAT_TYPE,
   handledBy: HANDLED_BY,
+  assignedMemberId: z.string().nullable(),
   lastMessageAt: z.date(),
   createdAt: z.date(),
 });
@@ -27,6 +28,6 @@ export const createConversationSchema = conversationSchema.pick({
 export type CreateConversation = z.infer<typeof createConversationSchema>;
 
 export const updateConversationSchema = conversationSchema
-  .pick({ status: true, chatType: true, handledBy: true })
+  .pick({ status: true, chatType: true, handledBy: true, assignedMemberId: true })
   .partial();
 export type UpdateConversation = z.infer<typeof updateConversationSchema>;
