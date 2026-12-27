@@ -80,5 +80,3 @@ export const getRoomTypes = async (
     orderBy: { basePrice: "asc" },
   });
 };
-
-export const getRoomAvailability = async () => {};

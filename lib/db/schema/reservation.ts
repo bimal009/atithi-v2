@@ -55,6 +55,7 @@ export const reservation = pgTable(
     total: integer("total").notNull(),
     paidAmount: integer("paid_amount").notNull().default(0),
     note: text("note").notNull().default(""),
+    holdExpiresAt: timestamp("hold_expires_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

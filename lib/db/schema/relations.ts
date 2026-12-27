@@ -198,6 +198,7 @@ export const relations = defineRelations(schema, (r) => ({
     rooms: r.many.room(),
     ratePlans: r.many.ratePlanRoomType(),
     prices: r.many.roomTypePrice(),
+    reservations: r.many.reservation(),
   },
   roomTypePrice: {
     roomType: r.one.roomType({
@@ -234,6 +235,7 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.roomType.id,
       optional: false,
     }),
+    reservations: r.many.reservation(),
   },
   guest: {
     property: r.one.property({

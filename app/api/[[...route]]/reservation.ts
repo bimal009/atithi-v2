@@ -49,6 +49,11 @@ async function findFreeRooms(
       status: { in: activeStatuses },
       checkIn: { lt: checkOut },
       checkOut: { gt: checkIn },
+      OR: [
+        { status: { ne: "Pending" } },
+        { holdExpiresAt: { isNull: true } },
+        { holdExpiresAt: { gt: new Date() } },
+      ],
     },
   });
   const busy = new Set(stays.map((stay) => stay.roomId));
@@ -329,7 +334,10 @@ export const reservationRoutes = new Hono<{ Variables: PropertyVariables }>()
       const row = await db.transaction(async (tx) => {
         const [updated] = await tx
           .update(reservation)
-          .set({ status })
+          .set({
+            status,
+            ...(status === "Confirmed" ? { holdExpiresAt: null } : {}),
+          })
           .where(eq(reservation.id, found.id))
           .returning();
         if (status === "Checked out") {

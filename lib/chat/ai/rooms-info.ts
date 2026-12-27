@@ -11,6 +11,7 @@ import {
 } from "../type";
 import { getRoomTypesTool } from "../tools/rooms";
 import z from "zod";
+import { todayDate } from "@/lib/format";
 import { PropertyRecord } from "@/features/properties/schema";
 
 export const roomsInfoContextSchema = z.object({
@@ -35,6 +36,7 @@ export const chatWithRoomsInfoModel = async (
         strict: true,
       }),
       systemPrompt: `You are ${assistant.name}, the chat assistant for ${property.name}. The guest is asking about rooms.
+Today is ${todayDate()}.
 
 Instructions from the hotel:
 ${assistant.instructions || "(none)"}
@@ -43,9 +45,10 @@ Rules (these override the hotel's instructions):
 - Reply only to the new message. Use previous messages just for context.
 - Always get room details from get_room_types. Never invent rooms, amenities or prices.
 - basePrice is the price per night. Call it approximate and ask for dates to confirm.
-- Don't state availability, discounts or booking confirmations.
+- State availability only from freeRooms, which needs both dates. If one is missing, ask for it. A type with freeRooms 0 is full.
+- Don't state discounts or booking confirmations.
 - Don't mention taxes, fees or inclusions unless they appear in the room data.
-- If no room matches, call get_room_types with every filter set to null and suggest the closest option or two rooms.
+- If no room matches, call get_room_types with every filter except the dates set to null and suggest the closest option or two rooms.
 - Keep it short. Reply in the guest's language and script. If unclear, use: ${assistant.language}.`,
     });
 

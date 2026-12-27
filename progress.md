@@ -71,6 +71,10 @@ Their migrations are applied.
 
 ## Change log
 
+- 2026-12-27: A pending hold stores holdExpiresAt. Availability ignores a hold after that time. Confirming a hold clears it.
+- 2026-12-27: The assistant's room search takes check-in and check-out dates and reports how many rooms are free.
+- 2026-12-27: A room type can load its reservations through the room type relation.
+- 2026-12-27: A room can load its reservations through the room relation.
 - 2026-12-27: A guest who is still unclear after being asked is handed to the team again (type error fixed).
 - 2026-12-27: Renamed unclear columns (basePrice, nightlyPrices, paidAmount, panNumber and others) and moved fixed lists to Postgres enums, except in auth.
 - 2026-12-27: Least-busy assignment counts each member's conversations with a subquery.

@@ -1,0 +1,1 @@
+ALTER TABLE "reservation" ADD COLUMN "hold_expires_at" timestamp;

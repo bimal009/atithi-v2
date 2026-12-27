@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "03fd4e65-e4fd-4a9d-865a-bfaee0c8ebfb",
+  "prevIds": [
+    "4ddd6bd0-3f87-4e96-97cc-e9e0cd87b91a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reservation",
+        "hold_expires_at"
+      ],
+      "writes": [
+        "s|col|public.reservation.hold_expires_at",
+        "n|col|public.reservation.hold_expires_at",
+        "e|col|public.reservation.hold_expires_at"
+      ],
+      "reads": [
+        "n|tbl|public.reservation",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reservation",
+        "name": "hold_expires_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
