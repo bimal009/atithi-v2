@@ -14,7 +14,7 @@ export function Closing() {
           href="/register"
           className={buttonVariants({ size: "lg", variant: "outline", className: "mt-7 text-foreground" })}
         >
-          Start free trial
+          Get started
         </Link>
       </div>
     </section>

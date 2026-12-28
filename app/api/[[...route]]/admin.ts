@@ -1,12 +1,21 @@
 import { zValidator } from "@hono/zod-validator";
-import { addMonths } from "date-fns";
+import { addDays, addMonths } from "date-fns";
 import { eq, sum } from "drizzle-orm";
 import { Hono } from "hono";
 
-import { adminListSchema, banUserSchema } from "@/features/admin/schema";
-import { TOPUP_MONTHS } from "@/features/plans/api/plans";
+import {
+  addPlanSchema,
+  adminListSchema,
+  banUserSchema,
+  updateCreditSchema,
+  updateHotelSchema,
+  updateSubscriptionSchema,
+  updateUserSchema,
+} from "@/features/admin/schema";
+import { PLANS, TOPUP_MONTHS } from "@/features/plans/api/plans";
 import {
   addCreditsSchema,
+  assignTrialSchema,
   reviewSubscriptionSchema,
   subscriptionListSchema,
 } from "@/features/plans/schema";
@@ -16,9 +25,11 @@ import {
   type AuthVariables,
 } from "@/lib/api/middleware";
 import { conflict, created, notFound, ok, paginated } from "@/lib/api/response";
+import { VAT_RATE } from "@/lib/constants";
 import { db } from "@/lib/db/db";
 import {
   credit,
+  creditUsage,
   organization,
   property,
   session,
@@ -157,6 +168,7 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
             phone: true,
             email: true,
             createdAt: true,
+            trialEndsAt: true,
           },
           with: {
             properties: { columns: { id: true } },
@@ -174,6 +186,23 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
         db.query.organization.findMany({ where, columns: { id: true } }),
       ]);
       return paginated(c, rows, { page, limit }, matches.length);
+    },
+  )
+  // Starts today and replaces the trial the hotel had before.
+  .post(
+    "/organization/:organizationId/trial",
+    zValidator("json", assignTrialSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const now = new Date();
+      const [row] = await db
+        .update(organization)
+        .set({ trialStartsAt: now, trialEndsAt: addDays(now, c.req.valid("json").days) })
+        .where(eq(organization.id, c.req.param("organizationId")))
+        .returning({ id: organization.id, trialEndsAt: organization.trialEndsAt });
+      if (!row) return notFound(c, "Hotel not found.");
+      return ok(c, row, "Saved.");
     },
   )
   .post(
@@ -253,4 +282,215 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
       });
       return ok(c, found.id, "Saved.");
     },
-  );
+  )
+  .patch(
+    "/organization/:organizationId",
+    zValidator("json", updateHotelSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const [row] = await db
+        .update(organization)
+        .set(c.req.valid("json"))
+        .where(eq(organization.id, c.req.param("organizationId")))
+        .returning({ id: organization.id });
+      if (!row) return notFound(c, "Hotel not found.");
+      return ok(c, row.id, "Saved.");
+    },
+  )
+  // Takes the properties, rooms, bookings and payments of the hotel with it.
+  .delete("/organization/:organizationId", async (c) => {
+    const [row] = await db
+      .delete(organization)
+      .where(eq(organization.id, c.req.param("organizationId")))
+      .returning({ id: organization.id });
+    if (!row) return notFound(c, "Hotel not found.");
+    return ok(c, row.id, "Deleted.");
+  })
+  // A payment we took ourselves. The plan starts at once, or after the time already paid for.
+  .post(
+    "/organization/:organizationId/subscription",
+    zValidator("json", addPlanSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const values = c.req.valid("json");
+      const found = await db.query.organization.findFirst({
+        where: { id: c.req.param("organizationId") },
+        columns: { id: true },
+      });
+      if (!found) return notFound(c, "Hotel not found.");
+      const current = await db.query.subscription.findFirst({
+        where: { organizationId: found.id, status: "active", endsAt: { gt: new Date() } },
+        orderBy: { endsAt: "desc" },
+      });
+      const startsAt = current?.endsAt ?? new Date();
+      const plan = PLANS.find((item) => item.id === values.planId)!;
+      const [row] = await db
+        .insert(subscription)
+        .values({
+          ...values,
+          organizationId: found.id,
+          amount: Math.round(plan[values.period] * (1 + VAT_RATE)),
+          status: "active",
+          startsAt,
+          endsAt: addMonths(startsAt, values.period === "yearly" ? 12 : 6),
+        })
+        .returning();
+      return created(c, row);
+    },
+  )
+  .put(
+    "/subscription/:subscriptionId",
+    zValidator("json", updateSubscriptionSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { endsOn, ...values } = c.req.valid("json");
+      const [row] = await db
+        .update(subscription)
+        .set({ ...values, ...(endsOn && { endsAt: new Date(`${endsOn}T23:59:59+05:45`) }) })
+        .where(eq(subscription.id, c.req.param("subscriptionId")))
+        .returning({ id: subscription.id });
+      if (!row) return notFound(c, "Payment not found.");
+      return ok(c, row.id, "Saved.");
+    },
+  )
+  .delete("/subscription/:subscriptionId", async (c) => {
+    const [row] = await db
+      .delete(subscription)
+      .where(eq(subscription.id, c.req.param("subscriptionId")))
+      .returning({ id: subscription.id });
+    if (!row) return notFound(c, "Payment not found.");
+    return ok(c, row.id, "Deleted.");
+  })
+  .get(
+    "/credit",
+    zValidator("query", adminListSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { page, limit, q } = c.req.valid("query");
+      const where = { organization: { name: { ilike: `%${q}%` } } };
+      const [rows, matches] = await Promise.all([
+        db.query.credit.findMany({
+          where,
+          with: { organization: { columns: { name: true } } },
+          orderBy: { createdAt: "desc", id: "asc" },
+          limit,
+          offset: (page - 1) * limit,
+        }),
+        db.query.credit.findMany({ where, columns: { id: true } }),
+      ]);
+      return paginated(c, rows, { page, limit }, matches.length);
+    },
+  )
+  .patch(
+    "/credit/:creditId",
+    zValidator("json", updateCreditSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { amount, note, expiresOn } = c.req.valid("json");
+      const found = await db.query.credit.findFirst({ where: { id: c.req.param("creditId") } });
+      if (!found) return notFound(c, "Credits not found.");
+      if (amount < found.used) return conflict(c, `${found.used} are already used, so the amount cannot be lower.`);
+      await db
+        .update(credit)
+        .set({ amount, note: note || null, expiresAt: new Date(`${expiresOn}T23:59:59+05:45`) })
+        .where(eq(credit.id, found.id));
+      return ok(c, found.id, "Saved.");
+    },
+  )
+  .delete("/credit/:creditId", async (c) => {
+    const [row] = await db
+      .delete(credit)
+      .where(eq(credit.id, c.req.param("creditId")))
+      .returning({ id: credit.id });
+    if (!row) return notFound(c, "Credits not found.");
+    return ok(c, row.id, "Deleted.");
+  })
+  // The ledger: one row for each time credits were spent.
+  .get(
+    "/ledger",
+    zValidator("query", adminListSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { page, limit, q } = c.req.valid("query");
+      const where = { organization: { name: { ilike: `%${q}%` } } };
+      const [rows, matches] = await Promise.all([
+        db.query.creditUsage.findMany({
+          where,
+          with: {
+            organization: { columns: { name: true } },
+            property: { columns: { name: true } },
+          },
+          orderBy: { createdAt: "desc", id: "asc" },
+          limit,
+          offset: (page - 1) * limit,
+        }),
+        db.query.creditUsage.findMany({ where, columns: { id: true } }),
+      ]);
+      return paginated(c, rows, { page, limit }, matches.length);
+    },
+  )
+  // Removing an entry gives its credits back.
+  .delete("/ledger/:usageId", async (c) => {
+    const row = await db.transaction(async (tx) => {
+      const [entry] = await tx
+        .delete(creditUsage)
+        .where(eq(creditUsage.id, c.req.param("usageId")))
+        .returning();
+      if (!entry) return null;
+      const spent = await tx.query.credit.findMany({
+        where: {
+          organizationId: entry.organizationId,
+          startsAt: { lte: entry.createdAt },
+          expiresAt: { gt: entry.createdAt },
+          used: { gt: 0 },
+        },
+        orderBy: { expiresAt: "desc" },
+      });
+      let left = entry.credits;
+      for (const item of spent) {
+        const back = Math.min(left, item.used);
+        if (back === 0) break;
+        await tx.update(credit).set({ used: item.used - back }).where(eq(credit.id, item.id));
+        left -= back;
+      }
+      return entry;
+    });
+    if (!row) return notFound(c, "Entry not found.");
+    return ok(c, row.id, "Deleted.");
+  })
+  .patch(
+    "/user/:userId/details",
+    zValidator("json", updateUserSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const values = c.req.valid("json");
+      const found = await db.query.user.findFirst({
+        where: { id: c.req.param("userId") },
+        columns: { id: true, role: true },
+      });
+      if (!found) return notFound(c, "User not found.");
+      if (found.id === c.get("session").user.id && values.role !== found.role) {
+        return conflict(c, "You cannot change your own role.");
+      }
+      await db.update(user).set(values).where(eq(user.id, found.id));
+      return ok(c, found.id, "Saved.");
+    },
+  )
+  // A hotel owned by this person is deleted with them.
+  .delete("/user/:userId", async (c) => {
+    const found = await db.query.user.findFirst({
+      where: { id: c.req.param("userId") },
+      columns: { id: true, role: true },
+    });
+    if (!found) return notFound(c, "User not found.");
+    if (found.role === "admin") return conflict(c, "An admin cannot be deleted. Change the role first.");
+    await db.delete(user).where(eq(user.id, found.id));
+    return ok(c, found.id, "Deleted.");
+  });

@@ -41,6 +41,7 @@ export const propertySchema = z.object({
   id: z.string(),
   organizationId: z.string(),
   name: z.string().min(2, "Enter the property name"),
+  slug: z.string(),
   type: propertyTypeSchema,
   description: z.string().max(300, "Keep it under 300 characters").nullable(),
   coverFileId: z.string().nullish(),

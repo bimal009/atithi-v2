@@ -1,5 +1,5 @@
 import { CONTACT, HOLD_HOURS } from "@/lib/constants"
-import { TOPUP_MONTHS, TRIAL_DAYS } from "@/features/plans/api/plans"
+import { TOPUP_MONTHS } from "@/features/plans/api/plans"
 
 import type { LegalSection } from "./components/legal-page"
 
@@ -157,7 +157,7 @@ export const TERMS: LegalSection[] = [
   {
     title: "Trial, plans and payment",
     text: [
-      `A new account has a free trial of ${TRIAL_DAYS} days. Plans are paid in advance for 6 months or 1 year, and VAT is added. A plan starts when we have checked your payment, and it does not renew by itself. When a trial or plan ends, the account is locked until you pay. Your data is kept, but the assistant stops replying to guests.`,
+      `We set up a free trial for each new hotel, and we decide how long it lasts. Plans are paid in advance for 6 months or 1 year, and VAT is added. A plan starts when we have checked your payment, and it does not renew by itself. When a trial or plan ends, the account is locked until you pay. Your data is kept, but the assistant stops replying to guests.`,
       `Plan credits start again every month and unused ones do not move to the next. Credits you buy last ${TOPUP_MONTHS} months and work only while you have a plan. When credits run out, your team answers guests instead of the assistant.`,
       "Each plan has limits for properties, rooms, team members and credits. At a limit you cannot add more until you upgrade, but nothing you already have is removed. We can change prices for the next period, never for one you already paid for.",
       "The refund policy is part of these terms.",
@@ -193,7 +193,7 @@ export const TERMS: LegalSection[] = [
 export const REFUND: LegalSection[] = [
   {
     title: "Try it first",
-    text: [`Every new account has a free trial of ${TRIAL_DAYS} days with no payment details, so you can check that Hi Atithi suits your hotel before you pay.`],
+    text: ["We set up a free trial for each new hotel, with no payment details, so you can check that Hi Atithi suits your hotel before you pay."],
   },
   {
     title: "Subscriptions are not refunded",

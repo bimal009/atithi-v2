@@ -36,7 +36,7 @@ export function BillingPage() {
 
   const { active, pending, trialEndsAt, used, credits, limits } = current
   const plan = active && planOf(active.planId)
-  const trialOver = new Date(trialEndsAt) < new Date()
+  const onTrial = trialEndsAt !== null && new Date(trialEndsAt) > new Date()
 
   return (
     <Page>
@@ -45,15 +45,15 @@ export function BillingPage() {
         description="One subscription covers every property in your organization."
       />
       <SectionCard
-        title={plan ? `${plan.name} plan` : trialOver ? "Your trial has ended" : "Free trial"}
+        title={plan ? `${plan.name} plan` : onTrial ? "Free trial" : "No active plan"}
         description={
           pending
             ? `We are checking your ${planOf(pending.planId).name} payment, reference ${pending.reference}.`
             : active?.endsAt
               ? `Paid until ${formatDate(active.endsAt, "d MMM yyyy")}.`
-              : trialOver
-                ? "Choose a plan below to continue."
-                : `Ends on ${formatDate(trialEndsAt, "d MMM yyyy")}. Choose a plan below when you are ready.`
+              : onTrial
+                ? `Ends on ${formatDate(trialEndsAt, "d MMM yyyy")}. Choose a plan below when you are ready.`
+                : "Choose a plan below to continue."
         }
       >
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">

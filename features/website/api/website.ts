@@ -3,10 +3,7 @@ import { api } from "@/lib/api/client"
 import type { UpdateWebsite, WebsiteTemplate } from "../schema"
 
 export const websiteTemplates: WebsiteTemplate[] = [
-  { id: "haven", name: "Haven", description: "Full-width photo, calm layout. Suits resorts." },
-  { id: "courtyard", name: "Courtyard", description: "Story-led, good for heritage hotels." },
-  { id: "riverbank", name: "Riverbank", description: "Large room cards and activities." },
-  { id: "lodge", name: "Lodge", description: "Single page, quick to finish." },
+  { id: "haven", name: "Haven", description: "Big photo, room search and a calm scroll. Your colours." },
 ]
 
 export async function getWebsite(propertyId: string) {

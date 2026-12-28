@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { acceptInvite, createMember, deleteMember, getInvite, getMe, getMembers, updateMember } from "../api/member";
+import { acceptInvite, claimInvite, createMember, deleteMember, getInvite, getMe, getMembers, updateMember } from "../api/member";
 import type { UpdateMember } from "../schema";
 
 // Who is signed in, and what they may do.
@@ -16,6 +16,14 @@ export function useAcceptInvite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: acceptInvite,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me"] }),
+  });
+}
+
+export function useClaimInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: claimInvite,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me"] }),
   });
 }

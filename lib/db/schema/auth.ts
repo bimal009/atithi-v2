@@ -17,6 +17,8 @@ export const user = pgTable("user", {
   role: text("role", { enum: USER_ROLES }).notNull().default("user"),
   banned: boolean("banned").notNull().default(false),
   banReason: text("ban_reason"),
+  // False for an account made by an invite, until the person sets a password.
+  isClaimed: boolean("is_claimed").notNull().default(true),
 });
 
 export const session = pgTable(

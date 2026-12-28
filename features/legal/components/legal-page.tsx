@@ -17,7 +17,7 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: st
       </header>
       <main className="mx-auto max-w-3xl px-4 py-12 md:px-6 md:py-16">
         <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Last updated 27 December 2026</p>
+        <p className="mt-3 text-sm text-muted-foreground">Last updated 28 December 2026</p>
         <p className="mt-6 leading-relaxed">{intro}</p>
         {sections.map(({ title: heading, id, text, list }) => (
           <section key={heading} id={id} className="mt-10 scroll-mt-20">

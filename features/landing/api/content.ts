@@ -65,7 +65,7 @@ export const QUESTIONS = [
     answer: "Credits pay for things that cost money each time, such as AI replies, SMS and WhatsApp messages. Every plan includes some each month, and you can buy more when you need them. Bookings, rooms and email never use credits.",
   },
   {
-    question: "What happens after the 14 day trial?",
-    answer: "Choose a plan to keep working. Without one your account is locked until you pay, but nothing is deleted. You do not enter any payment details to start the trial.",
+    question: "How does the free trial work?",
+    answer: "We set up a free trial for each new hotel after you create your account, with no payment details needed. When it ends, choose a plan to keep working. Without one your account is locked until you pay, but nothing is deleted.",
   },
 ]

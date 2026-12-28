@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db/db";
-import { file } from "@/lib/db/schema";
+import { file, websiteContent } from "@/lib/db/schema";
 import { imagekit } from "@/lib/imagekit";
 
 export async function removeUnusedImage(image: typeof file.$inferSelect) {
@@ -12,6 +12,13 @@ export async function removeUnusedImage(image: typeof file.$inferSelect) {
     (await db.query.roomTypeImage.findFirst({ where: { fileId: image.id } })) ??
     (await db.query.venueImage.findFirst({ where: { fileId: image.id } }));
   if (used) return;
+  const onWebsite = await db.$count(
+    websiteContent,
+    sql`${websiteContent.hero}->>'imageId' = ${image.id}
+      or ${websiteContent.about}->>'imageId' = ${image.id}
+      or ${websiteContent.gallery}->'imageIds' @> ${JSON.stringify([image.id])}::jsonb`,
+  );
+  if (onWebsite) return;
   try {
     await imagekit.files.delete(image.fileId);
     await db.delete(file).where(eq(file.id, image.id));

@@ -15,7 +15,7 @@ export function Hero() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link data-ph-capture-attribute-button="start_trial_hero" href="/register" className={buttonVariants({ size: "lg" })}>
-            Start free trial
+            Get started
           </Link>
           <a href="#pricing" className={buttonVariants({ size: "lg", variant: "outline" })}>
             See pricing

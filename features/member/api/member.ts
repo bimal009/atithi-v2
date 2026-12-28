@@ -1,6 +1,7 @@
 import type { InferResponseType } from "hono/client";
 
 import { api } from "@/lib/api/client";
+import { authClient } from "@/lib/auth";
 
 import type { CreateMember, UpdateMember } from "../schema";
 
@@ -51,6 +52,16 @@ export async function getInvite(token: string) {
   const res = await api.member.invite[":token"].$get({ param: { token } });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
+  return body.data;
+}
+
+// Sets the invited person's first password and logs them in.
+export async function claimInvite({ token, password }: { token: string; password: string }) {
+  const res = await api.member.invite[":token"].claim.$post({ param: { token }, json: { password } });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  const { error } = await authClient.signIn.email({ email: body.data.email, password });
+  if (error) throw new Error(error.message || "Your password is saved. Log in to continue.");
   return body.data;
 }
 

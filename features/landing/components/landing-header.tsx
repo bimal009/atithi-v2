@@ -24,7 +24,7 @@ export function LandingHeader() {
             Log in
           </Link>
           <Link data-ph-capture-attribute-button="start_trial_header" href="/register" className={buttonVariants()}>
-            Start free trial
+            Get started
           </Link>
         </div>
       </div>

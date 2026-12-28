@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "07e4ec6a-03f1-4cf0-bc10-62137edfb448",
+  "prevIds": [
+    "bb4e3c47-e9bc-4550-830d-9b99ebb6128a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization",
+        "trial_starts_at"
+      ],
+      "writes": [
+        "s|col|public.organization.trial_starts_at",
+        "n|col|public.organization.trial_starts_at",
+        "e|col|public.organization.trial_starts_at"
+      ],
+      "reads": [
+        "n|tbl|public.organization",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization",
+        "trial_ends_at"
+      ],
+      "writes": [
+        "s|col|public.organization.trial_ends_at",
+        "n|col|public.organization.trial_ends_at",
+        "e|col|public.organization.trial_ends_at"
+      ],
+      "reads": [
+        "n|tbl|public.organization",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "custom_domain"
+      ],
+      "writes": [
+        "s|col|public.property.custom_domain",
+        "n|col|public.property.custom_domain",
+        "e|col|public.property.custom_domain"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "property"
+      ],
+      "writes": [
+        "s|uq|public.property.property_custom_domain_key",
+        "n|uq|public.property.property_custom_domain_key",
+        "e|uq|public.property.property_custom_domain_key",
+        "n|con|public.property.property_custom_domain_key",
+        "n|rel|public.property_custom_domain_key"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property.custom_domain"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organization",
+        "name": "trial_starts_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organization",
+        "name": "trial_ends_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property",
+        "name": "custom_domain",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property",
+        "name": "property_custom_domain_key",
+        "nameExplicit": false,
+        "columns": [
+          "custom_domain"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

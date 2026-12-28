@@ -28,6 +28,9 @@ export const organization = pgTable(
     email: text("email").notNull(),
     propertyCount: organizationSizeEnum("property_count").notNull(),
     address: text("address"),
+    // Set by our admin. Without it, and without a paid plan, the hotel is blocked.
+    trialStartsAt: timestamp("trial_starts_at"),
+    trialEndsAt: timestamp("trial_ends_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

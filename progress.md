@@ -2,7 +2,7 @@
 
 Hotel website builder with booking and front desk software. Nepal first.
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Stack
 
@@ -88,6 +88,15 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 
 ## Change log
 
+- 2026-12-28: Admin can add, edit and delete: hotels (no create), users (no create), payments, credits and credit ledger entries. New Credits and Credit ledger pages.
+- 2026-12-28: Landing, pricing, terms and refund wording now say we set up each hotel's free trial. No fixed 14 days.
+- 2026-12-28: No automatic trial. A hotel without a paid plan is blocked until our admin gives it a trial (Admin > Hotels). Upgrade card in the owner sidebar.
+- 2026-12-28: Each published website opens at <slug>.<app domain> and on a custom domain saved on the Website page. The domain and a wildcard are added in Vercel by hand.
+- 2026-12-28: An invite creates the account (user.isClaimed false) and the invited person sets a password from the link. The public website closes when the plan ends.
+- 2026-12-28: Properties have a slug, and a published website opens at /s/<slug>. Migration applied.
+- 2026-12-28: Website sections keep photo file ids (top, about) and there is a gallery section. Unused-photo cleanup keeps them.
+- 2026-12-28: One website template (Haven) with scroll reveals and four saved colours. The editor is a form with a template selector. Content moves to website_content. Migration applied.
+- 2026-12-28: Added the website_content table and type, shared by every template. The editor still saves to website.content.
 - 2026-12-27: Plan limits for properties, rooms and team members are enforced when adding. A trial has the Growth limits. Nothing is removed after a downgrade.
 - 2026-12-27: A trial gets 10 credits.
 - 2026-12-27: Roles for each property. Every API route checks the role with `requireAccess`, menus and buttons follow it. People join with an invite link.

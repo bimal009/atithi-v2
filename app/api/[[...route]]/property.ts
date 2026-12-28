@@ -96,10 +96,24 @@ export const propertyRoutes = new Hono<{ Variables: AccessVariables }>()
         if (!owned) return notFound(c, "File not found.");
       }
 
+      // Names in other scripts leave nothing, so those start from "hotel".
+      const base =
+        c.req
+          .valid("json")
+          .name.toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "hotel";
+      const taken = await db.query.property.findFirst({
+        where: { slug: base },
+        columns: { id: true },
+      });
+      const slug = taken ? `${base}-${crypto.randomUUID().slice(0, 6)}` : base;
+
       const [row] = await db
         .insert(property)
         .values({
           ...c.req.valid("json"),
+          slug,
           organizationId: c.get("organization").id,
         })
         .returning();

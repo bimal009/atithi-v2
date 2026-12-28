@@ -34,6 +34,12 @@ export const auth = betterAuth({
         required: false,
         input: false,
       },
+      isClaimed: {
+        type: "boolean",
+        defaultValue: true,
+        required: false,
+        input: false,
+      },
       banReason: {
         type: "string",
         required: false,

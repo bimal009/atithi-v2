@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { auth } from "@/auth";
+import { claimInviteSchema } from "@/features/auth/schema";
 import { isOrganizationWide } from "@/features/member/permissions";
 import { createMemberSchema, propertyRoles, teamRoles, updateMemberSchema } from "@/features/member/schema";
 import {
@@ -17,11 +19,72 @@ import { conflict, created, notFound, ok, paginated, planLimit } from "@/lib/api
 import { PageQuerySchema } from "@/lib/types/schema/responses";
 import { db } from "@/lib/db/db";
 import { currentPlan, currentSubscription } from "@/lib/plan";
-import { member, memberProperty } from "@/lib/db/schema";
+import { member, memberProperty, user } from "@/lib/db/schema";
 
 type Where = NonNullable<NonNullable<Parameters<typeof db.query.member.findMany>[0]>["where"]>;
 
+// The account with this email. A new one gets a password nobody knows, and is
+// unclaimed until the invited person picks their own.
+async function userFor(email: string, name: string) {
+  const found = await db.query.user.findFirst({
+    where: { email },
+    columns: { id: true, isClaimed: true },
+  });
+  if (found) return found;
+  const { internalAdapter, password } = await auth.$context;
+  // The adapter, not signUpEmail, which would sign the inviter in as this person.
+  const created = await internalAdapter.createUser({ email, name, emailVerified: false, isClaimed: false }, { method: "admin" });
+  await internalAdapter.linkAccount({
+    userId: created.id,
+    providerId: "credential",
+    accountId: created.id,
+    password: await password.hash(crypto.randomUUID()),
+  });
+  return { id: created.id, isClaimed: false };
+}
+
 export const memberRoutes = new Hono<{ Variables: AccessVariables }>()
+  // The two invite routes come before requireAuth: the invited person has no password yet.
+  .get("/invite/:token", async (c) => {
+    const found = await db.query.member.findFirst({
+      where: { inviteToken: c.req.param("token") },
+      columns: { name: true, email: true },
+      with: { organization: { columns: { name: true } } },
+    });
+    if (!found) return notFound(c, "This invite was used or removed.");
+    const account = await db.query.user.findFirst({
+      where: { email: found.email },
+      columns: { isClaimed: true },
+    });
+    return ok(c, { ...found, needsPassword: !account?.isClaimed });
+  })
+  .post(
+    "/invite/:token/claim",
+    zValidator("json", claimInviteSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const token = c.req.param("token");
+      const invited = await db.query.member.findFirst({ where: { inviteToken: token } });
+      if (!invited) return notFound(c, "This invite was used or removed.");
+      const account = await userFor(invited.email, invited.name);
+      // Never set the password of an account somebody already uses.
+      if (account.isClaimed) return conflict(c, "You already have an account. Log in to join.");
+
+      const { internalAdapter, password } = await auth.$context;
+      const hash = await password.hash(c.req.valid("json").password);
+      // The token is used up first, so only one request can set the password.
+      const [row] = await db
+        .update(member)
+        .set({ userId: account.id, status: "Active", inviteToken: null })
+        .where(eq(member.inviteToken, token))
+        .returning({ id: member.id });
+      if (!row) return notFound(c, "This invite was used or removed.");
+      await internalAdapter.updatePassword(account.id, hash);
+      await db.update(user).set({ isClaimed: true }).where(eq(user.id, account.id));
+      return ok(c, { email: invited.email }, "Welcome.");
+    },
+  )
   .use(requireAuth)
   // Who the signed in person is and what they may do. Null before they have a team.
   .get("/me", async (c) => {
@@ -40,15 +103,6 @@ export const memberRoutes = new Hono<{ Variables: AccessVariables }>()
       organization: { name: organization.name, phone: organization.phone },
       planEnded: !currentPlan(organization),
     });
-  })
-  .get("/invite/:token", async (c) => {
-    const found = await db.query.member.findFirst({
-      where: { inviteToken: c.req.param("token") },
-      columns: { name: true },
-      with: { organization: { columns: { name: true } } },
-    });
-    if (!found) return notFound(c, "This invite was used or removed.");
-    return ok(c, found);
   })
   .post("/invite/:token", async (c) => {
     const { id: userId } = c.get("session").user;
@@ -136,6 +190,8 @@ export const memberRoutes = new Hono<{ Variables: AccessVariables }>()
         columns: { id: true },
       });
       if (found.length !== properties.length) return notFound(c, "Property not found.");
+
+      await userFor(email, values.name);
 
       const row = await db.transaction(async (tx) => {
         const [inserted] = await tx

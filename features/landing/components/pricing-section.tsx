@@ -13,7 +13,7 @@ export function PricingSection() {
           Plans that grow <span className="text-muted-foreground">with your hotel</span>
         </h2>
         <p className="mx-auto mt-4 mb-10 max-w-xl text-center text-balance text-muted-foreground">
-          Start with a 14 day free trial. There is no setup fee, and you keep all of your booking money.
+          We set up a free trial for each new hotel. There is no setup fee, and you keep all of your booking money.
         </p>
         <PlanTable
           renderAction={(plan) => (
@@ -25,7 +25,7 @@ export function PricingSection() {
                 className: "w-full",
               })}
             >
-              Start free trial
+              Get started
             </Link>
           )}
         />

@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "719b170c-cd1e-4c25-843f-75b79fe89081",
+  "prevIds": [
+    "2b783d04-9014-4e67-abac-0b0499f51ee8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "gallery"
+      ],
+      "writes": [
+        "s|col|public.website_content.gallery",
+        "n|col|public.website_content.gallery",
+        "e|col|public.website_content.gallery"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "gallery",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
   CalendarHeartIcon,
   CalendarRangeIcon,
   ChartColumnIcon,
+  CoinsIcon,
   CreditCardIcon,
   DoorOpenIcon,
   GlobeIcon,
@@ -80,6 +81,8 @@ export const adminNav: NavGroup[] = [
       { title: "Subscriptions", href: "/a/admin/subscriptions", icon: CreditCardIcon },
       { title: "Hotels", href: "/a/admin/hotels", icon: LandmarkIcon },
       { title: "Users", href: "/a/admin/users", icon: UsersIcon },
+      { title: "Credits", href: "/a/admin/credits", icon: CoinsIcon },
+      { title: "Credit ledger", href: "/a/admin/ledger", icon: ReceiptTextIcon },
     ],
   },
 ]

@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d0c59a03-79a1-4091-aded-19a1e514146b",
+  "prevIds": [
+    "719b170c-cd1e-4c25-843f-75b79fe89081"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property",
+        "slug"
+      ],
+      "writes": [
+        "s|col|public.property.slug",
+        "n|col|public.property.slug",
+        "e|col|public.property.slug"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "property"
+      ],
+      "writes": [
+        "s|uq|public.property.property_slug_key",
+        "n|uq|public.property.property_slug_key",
+        "e|uq|public.property.property_slug_key",
+        "n|con|public.property.property_slug_key",
+        "n|rel|public.property_slug_key"
+      ],
+      "reads": [
+        "n|tbl|public.property",
+        "n|sch|public",
+        "n|col|public.property.slug"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property",
+        "name": "slug",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property",
+        "name": "property_slug_key",
+        "nameExplicit": false,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

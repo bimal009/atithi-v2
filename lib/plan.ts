@@ -1,9 +1,6 @@
-import { addDays } from "date-fns";
-
 import {
   PLANS,
   TRIAL_CREDITS,
-  TRIAL_DAYS,
   TRIAL_PLAN,
 } from "@/features/plans/api/plans";
 import type { PlanId } from "@/features/plans/schema";
@@ -21,14 +18,18 @@ export const currentSubscription = () => {
   };
 };
 
-type Organization = Pick<typeof organization.$inferSelect, "createdAt"> & {
+type Organization = Pick<
+  typeof organization.$inferSelect,
+  "trialStartsAt" | "trialEndsAt"
+> & {
   subscriptions: (typeof subscription.$inferSelect)[];
 };
 
 const planOf = (id: PlanId) => PLANS.find((plan) => plan.id === id)!;
 
 export const currentPlan = ({
-  createdAt,
+  trialStartsAt,
+  trialEndsAt,
   subscriptions: [active],
 }: Organization) => {
   if (active) {
@@ -40,11 +41,10 @@ export const currentPlan = ({
       limits,
     };
   }
-  const endsAt = addDays(createdAt, TRIAL_DAYS);
-  return endsAt > new Date()
+  return trialStartsAt && trialEndsAt && trialEndsAt > new Date()
     ? {
-        startsAt: createdAt,
-        endsAt,
+        startsAt: trialStartsAt,
+        endsAt: trialEndsAt,
         credits: TRIAL_CREDITS,
         limits: planOf(TRIAL_PLAN),
       }

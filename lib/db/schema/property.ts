@@ -32,6 +32,10 @@ export const property = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    // The public website is at /s/<slug>. It stays when the name changes.
+    slug: text("slug").notNull().unique(),
+    // Added by hand in Vercel too. Stored without "www.".
+    customDomain: text("custom_domain").unique(),
     type: propertyTypeEnum("type").notNull(),
     description: text("description"),
     coverFileId: text("cover_file_id").references(() => file.id, {

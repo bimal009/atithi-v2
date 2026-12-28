@@ -11,6 +11,9 @@ export function useSaveWebsite(propertyId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (values: UpdateWebsite) => saveWebsite(propertyId, values),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["website", propertyId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["property", propertyId] })
+      return queryClient.invalidateQueries({ queryKey: ["website", propertyId] })
+    },
   })
 }

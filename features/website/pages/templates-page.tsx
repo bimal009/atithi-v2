@@ -25,7 +25,7 @@ export function TemplatesPage({ propertyId }: { propertyId: string }) {
     <Page>
       <PageHeader
         title="Templates"
-        description="Your text, photos and prices move with you when you switch."
+        description="Your text, photos and prices are filled in for you."
       />
       <WebsiteTabs propertyId={propertyId} />
       <div className="grid gap-5 md:grid-cols-2">
@@ -34,7 +34,7 @@ export function TemplatesPage({ propertyId }: { propertyId: string }) {
           return (
             <Card key={template.id} className={inUse ? "gap-0 py-0 ring-primary" : "gap-0 py-0"}>
               <div className="border-b">
-                <TemplateThumbnail templateId={template.id} />
+                <TemplateThumbnail />
               </div>
               <div className="flex flex-col gap-3 p-5">
                 <div className="flex items-start justify-between gap-3">

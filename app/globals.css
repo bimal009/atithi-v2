@@ -143,36 +143,25 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-[data-site-theme="forest"] {
-  --background: oklch(1 0 0);
-  --primary: oklch(0.389 0.053 180.6);
-  --primary-foreground: oklch(1 0 0);
-  --accent: oklch(0.958 0.005 165);
-  --accent-foreground: oklch(0.389 0.053 180.6);
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .site-reveal {
+      animation: site-rise both cubic-bezier(0.16, 1, 0.3, 1);
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+  }
+
+  .site-enter {
+    animation: site-rise 0.8s both cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
-[data-site-theme="lake"] {
-  --background: oklch(1 0 0);
-  --primary: oklch(0.426 0.084 247.1);
-  --primary-foreground: oklch(1 0 0);
-  --accent: oklch(0.959 0.009 247.9);
-  --accent-foreground: oklch(0.426 0.084 247.1);
-}
-
-[data-site-theme="brick"] {
-  --background: oklch(1 0 0);
-  --primary: oklch(0.458 0.117 37.6);
-  --primary-foreground: oklch(1 0 0);
-  --accent: oklch(0.957 0.009 44.9);
-  --accent-foreground: oklch(0.458 0.117 37.6);
-}
-
-[data-site-theme="slate"] {
-  --background: oklch(1 0 0);
-  --primary: oklch(0.338 0.011 248.2);
-  --primary-foreground: oklch(1 0 0);
-  --accent: oklch(0.955 0.002 247.8);
-  --accent-foreground: oklch(0.338 0.011 248.2);
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.98);
+  }
 }
 
 @layer base {

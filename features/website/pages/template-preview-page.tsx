@@ -47,7 +47,7 @@ export function TemplatePreviewPage({ propertyId, templateId }: { propertyId: st
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
         <BrowserFrame url="Preview">
-          <TemplateThumbnail templateId={template.id} large />
+          <TemplateThumbnail large />
         </BrowserFrame>
       </main>
     </div>

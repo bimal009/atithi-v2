@@ -29,10 +29,10 @@ export function PlanExpiredPage() {
       </header>
       <Page className="mx-auto max-w-6xl">
         <PageHeader
-          title="Your plan has expired"
+          title="Your hotel has no active plan"
           description={
             canPay
-              ? "Choose a plan to open your hotel again. Nothing is deleted, and new messages from guests are still saved."
+              ? "New here? We set up your free trial. You can also choose a plan now. Nothing is deleted, and new messages from guests are still saved."
               : `Ask the owner of ${me.organization.name} to renew the plan. Nothing is deleted.`
           }
         />

@@ -1,5 +1,20 @@
 "use client"
 
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Card } from "@/components/ui/card"
 import {
   Table,
@@ -9,17 +24,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { toast } from "@/components/ui/toast"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { InputField, SelectField } from "@/components/shared/form-fields"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { TwoLine } from "@/components/shared/two-line"
 import { PLANS } from "@/features/plans/api/plans"
-import { periodLabels, subscriptionLabels } from "@/features/plans/schema"
+import { periodLabels, PLAN_ID, subscriptionLabels } from "@/features/plans/schema"
 import { formatDate, formatNpr } from "@/lib/format"
 
 import type { getSubscriptions } from "../api/admin"
-import { useReviewSubscription } from "../client/use-admin"
+import { useDeleteSubscription, useReviewSubscription, useUpdateSubscription } from "../client/use-admin"
+import { updateSubscriptionSchema, type UpdateSubscription } from "../schema"
 
 export function SubscriptionsTable({
   payments,
@@ -31,6 +49,7 @@ export function SubscriptionsTable({
   onPageChange: (page: number) => void
 }) {
   const review = useReviewSubscription()
+  const remove = useDeleteSubscription()
 
   return (
     <Card className="gap-0 py-0">
@@ -66,8 +85,9 @@ export function SubscriptionsTable({
                 <StatusBadge status={subscriptionLabels[item.status]} />
               </TableCell>
               <TableCell>
+                <div className="flex justify-end gap-2">
                 {item.status === "pending" && (
-                  <div className="flex justify-end gap-2">
+                  <>
                     <ConfirmDialog
                       title={`Approve ${formatNpr(item.amount)}?`}
                       description={`Check that ${item.method} ${item.reference} is in your account. The plan starts at once.`}
@@ -90,8 +110,24 @@ export function SubscriptionsTable({
                     >
                       Reject
                     </ConfirmDialog>
-                  </div>
+                  </>
                 )}
+                  <SubscriptionDialog
+                    subscriptionId={item.id}
+                    payment={{ planId: item.planId, amount: item.amount, reference: item.reference, endsOn: item.endsAt?.slice(0, 10) ?? "" }}
+                  />
+                  <ConfirmDialog
+                    title="Delete this payment?"
+                    description="The hotel loses the time this payment gave. This cannot be undone."
+                    confirm="Delete"
+                    onConfirm={() => remove.mutate(item.id)}
+                    variant="outline"
+                    size="sm"
+                    disabled={remove.isPending}
+                  >
+                    Delete
+                  </ConfirmDialog>
+                </div>
               </TableCell>
             </TableRow>
           ))}
@@ -100,5 +136,53 @@ export function SubscriptionsTable({
       </Table>
       <TablePagination page={page} total={payments.total} noun="payments" onPageChange={onPageChange} />
     </Card>
+  )
+}
+
+function SubscriptionDialog({ subscriptionId, payment }: { subscriptionId: string; payment: UpdateSubscription }) {
+  const [open, setOpen] = useState(false)
+  const save = useUpdateSubscription()
+  const form = useForm<UpdateSubscription>({ resolver: zodResolver(updateSubscriptionSchema) })
+
+  const onSubmit = form.handleSubmit((values) =>
+    save.mutate(
+      { subscriptionId, ...values },
+      {
+        onSuccess: () => {
+          toast.add({ title: "Saved", type: "success" })
+          setOpen(false)
+        },
+      }
+    )
+  )
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) form.reset(payment)
+        setOpen(next)
+      }}
+    >
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>Edit</DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={onSubmit} noValidate className="grid gap-4">
+          <DialogHeader>
+            <DialogTitle>Edit payment</DialogTitle>
+            <DialogDescription>Changing the end date changes how long the hotel has its plan.</DialogDescription>
+          </DialogHeader>
+          <SelectField control={form.control} name="planId" label="Plan" options={PLAN_ID.options} labels={Object.fromEntries(PLANS.map((plan) => [plan.id, plan.name]))} />
+          <InputField control={form.control} name="amount" label="Amount" type="number" />
+          <InputField control={form.control} name="reference" label="Payment reference" />
+          <InputField control={form.control} name="endsOn" label="Ends on" type="date" />
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <Button type="submit" disabled={save.isPending}>
+              Save
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   )
 }

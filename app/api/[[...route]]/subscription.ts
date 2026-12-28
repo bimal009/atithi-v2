@@ -1,9 +1,8 @@
 import { zValidator } from "@hono/zod-validator";
-import { addDays } from "date-fns";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 
-import { PLANS, TRIAL_DAYS } from "@/features/plans/api/plans";
+import { PLANS } from "@/features/plans/api/plans";
 import { createSubscriptionSchema } from "@/features/plans/schema";
 import {
   requireAuth,
@@ -24,7 +23,7 @@ export const subscriptionRoutes = new Hono<{
   // No plan check here, because this is where a hotel pays.
   .use(requireAuth, requireOrganization, requireRole("Owner", "Admin"))
   .get("/current", async (c) => {
-    const { id: organizationId, createdAt } = c.get("organization");
+    const { id: organizationId, trialEndsAt } = c.get("organization");
     const now = new Date();
     const found = await db.query.organization.findFirst({
       where: { id: organizationId },
@@ -54,7 +53,7 @@ export const subscriptionRoutes = new Hono<{
         found.subscriptions.find((item) => item.status === "active") ?? null,
       pending:
         found.subscriptions.find((item) => item.status === "pending") ?? null,
-      trialEndsAt: addDays(createdAt, TRIAL_DAYS),
+      trialEndsAt,
       used: {
         properties: found.properties.length,
         rooms: found.properties.reduce(

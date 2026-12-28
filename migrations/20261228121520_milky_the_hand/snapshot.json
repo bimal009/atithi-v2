@@ -1,0 +1,212 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2b783d04-9014-4e67-abac-0b0499f51ee8",
+  "prevIds": [
+    "f163af07-51b8-44d1-8f86-89e5fd98888c"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "colors"
+      ],
+      "writes": [
+        "s|col|public.website_content.colors",
+        "n|col|public.website_content.colors",
+        "e|col|public.website_content.colors"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "reviews"
+      ],
+      "writes": [
+        "s|col|public.website_content.reviews",
+        "n|col|public.website_content.reviews",
+        "e|col|public.website_content.reviews"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "closing"
+      ],
+      "writes": [
+        "s|col|public.website_content.closing",
+        "n|col|public.website_content.closing",
+        "e|col|public.website_content.closing"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "website_template"
+      ],
+      "writes": [
+        "s|enum|public.website_template",
+        "n|enum|public.website_template",
+        "e|enum|public.website_template",
+        "n|type|public.website_template",
+        "s|colprop|public.website.template.type",
+        "s|colprop|public.website.template.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.website",
+        "n|sch|public",
+        "n|col|public.website.template"
+      ],
+      "sqlHash": "4d813e985841e78e"
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "theme"
+      ],
+      "writes": [
+        "s|col|public.website_content.theme",
+        "n|col|public.website_content.theme",
+        "e|col|public.website_content.theme"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website",
+        "content"
+      ],
+      "writes": [
+        "s|col|public.website.content",
+        "n|col|public.website.content",
+        "e|col|public.website.content"
+      ],
+      "reads": [
+        "n|tbl|public.website",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "site_theme"
+      ],
+      "writes": [
+        "s|enum|public.site_theme",
+        "n|enum|public.site_theme",
+        "e|enum|public.site_theme",
+        "n|type|public.site_theme"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "colors",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "reviews",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "closing",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"site_theme\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"website\",\"content\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"website_content\",\"theme\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"website_template\"]",
+      "set": {
+        "values": [
+          "haven"
+        ]
+      }
+    }
+  ]
+}

@@ -84,7 +84,6 @@ export function BookingEngineForm({ propertyId, settings }: { propertyId: string
             total={["Total", formatNpr(total)]}
           />
           <span
-            data-site-theme="forest"
             className="rounded-full bg-primary py-2.5 text-center font-medium text-primary-foreground"
           >
             Book now

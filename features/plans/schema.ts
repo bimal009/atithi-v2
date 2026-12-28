@@ -68,6 +68,11 @@ export const CREDIT_KIND = z.enum(["plan", "topup"])
 export const CREDIT_USE = z.enum(["ai_reply", "sms", "whatsapp_promotion"])
 export type CreditUse = z.infer<typeof CREDIT_USE>
 
+export const assignTrialSchema = z.object({
+  days: z.number("Enter the days").int().min(1, "Enter the days").max(365),
+})
+export type AssignTrial = z.infer<typeof assignTrialSchema>
+
 export const addCreditsSchema = z.object({
   amount: z.number("Enter the credits").int().min(1, "Enter the credits").max(100_000),
   note: z.string().trim().min(4, "Enter the payment reference or a reason").max(200),
