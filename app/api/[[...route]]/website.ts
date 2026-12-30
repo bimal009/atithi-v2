@@ -20,9 +20,9 @@ import { conflict, notFound, ok } from "@/lib/api/response";
 import { db } from "@/lib/db/db";
 import { property, website, websiteContent } from "@/lib/db/schema";
 
-const imageIdsOf = (content: Pick<WebsiteFormValues, "hero" | "about" | "gallery">) => [
+const imageIdsOf = (content: Pick<WebsiteFormValues, "brand" | "hero" | "about" | "gallery">) => [
   ...new Set(
-    [content.hero.imageId, content.about.imageId, ...content.gallery.imageIds].filter(
+    [content.brand.logoId, content.hero.imageId, content.about.imageId, ...content.gallery.sections.flatMap((section) => section.imageIds)].filter(
       (id): id is string => !!id,
     ),
   ),

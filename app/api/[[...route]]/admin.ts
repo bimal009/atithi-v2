@@ -4,6 +4,7 @@ import { eq, sum } from "drizzle-orm";
 import { Hono } from "hono";
 
 import {
+  addHotelSchema,
   addPlanSchema,
   adminListSchema,
   banUserSchema,
@@ -30,12 +31,15 @@ import { db } from "@/lib/db/db";
 import {
   credit,
   creditUsage,
+  member,
   organization,
   property,
   session,
   subscription,
   user,
 } from "@/lib/db/schema";
+
+import { userFor } from "./member";
 
 // For our own team. Every route needs a user whose role is admin.
 export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
@@ -169,9 +173,14 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
             email: true,
             createdAt: true,
             trialEndsAt: true,
+            panNumber: true,
+            propertyCount: true,
+            address: true,
           },
           with: {
             properties: { columns: { id: true } },
+            // An owner we added who has not picked a password yet.
+            members: { where: { role: "Owner", status: "Invited" }, columns: { inviteToken: true } },
             // The one that ends last tells how long the hotel has paid for.
             subscriptions: {
               where: { status: "active" },
@@ -186,6 +195,52 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
         db.query.organization.findMany({ where, columns: { id: true } }),
       ]);
       return paginated(c, rows, { page, limit }, matches.length);
+    },
+  )
+  // The owner joins at once if they already have an account. A new one gets an invite link.
+  .post(
+    "/organization",
+    zValidator("json", addHotelSchema, (result) => {
+      if (!result.success) throw result.error;
+    }),
+    async (c) => {
+      const { ownerName, ownerEmail, address, ...values } = c.req.valid("json");
+      const email = ownerEmail.toLowerCase();
+      const taken = await db.query.organization.findFirst({
+        where: { panNumber: values.panNumber },
+        columns: { id: true },
+      });
+      if (taken) return conflict(c, "Another organization has this PAN number.");
+      const joined = await db.query.member.findFirst({
+        where: { email, status: "Active" },
+        columns: { id: true },
+      });
+      if (joined) return conflict(c, "This person is already on a team. Use another email.");
+
+      const account = await userFor(email, ownerName);
+      const owned = await db.query.organization.findFirst({
+        where: { ownerId: account.id },
+        columns: { id: true },
+      });
+      if (owned) return conflict(c, "This person already owns an organization.");
+
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(organization)
+          .values({ ...values, address: address || null, ownerId: account.id })
+          .returning({ id: organization.id });
+        await tx.insert(member).values({
+          organizationId: inserted.id,
+          name: ownerName,
+          email,
+          role: "Owner",
+          ...(account.isClaimed
+            ? { userId: account.id, status: "Active" as const }
+            : { inviteToken: crypto.randomUUID() }),
+        });
+        return inserted;
+      });
+      return created(c, row);
     },
   )
   // Starts today and replaces the trial the hotel had before.
@@ -289,9 +344,15 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
       if (!result.success) throw result.error;
     }),
     async (c) => {
+      const { address, ...values } = c.req.valid("json");
+      const taken = await db.query.organization.findFirst({
+        where: { panNumber: values.panNumber, id: { ne: c.req.param("organizationId") } },
+        columns: { id: true },
+      });
+      if (taken) return conflict(c, "Another organization has this PAN number.");
       const [row] = await db
         .update(organization)
-        .set(c.req.valid("json"))
+        .set({ ...values, address: address || null })
         .where(eq(organization.id, c.req.param("organizationId")))
         .returning({ id: organization.id });
       if (!row) return notFound(c, "Hotel not found.");
@@ -347,12 +408,20 @@ export const adminRoutes = new Hono<{ Variables: AuthVariables }>()
     }),
     async (c) => {
       const { endsOn, ...values } = c.req.valid("json");
+      const found = await db.query.subscription.findFirst({
+        where: { id: c.req.param("subscriptionId") },
+      });
+      if (!found) return notFound(c, "Payment not found.");
+      // A payment made active here starts now, like an approved one.
+      const startsAt = found.startsAt ?? (values.status === "active" ? new Date() : null);
+      const endsAt = endsOn
+        ? new Date(`${endsOn}T23:59:59+05:45`)
+        : (found.endsAt ?? (startsAt && addMonths(startsAt, values.period === "yearly" ? 12 : 6)));
       const [row] = await db
         .update(subscription)
-        .set({ ...values, ...(endsOn && { endsAt: new Date(`${endsOn}T23:59:59+05:45`) }) })
-        .where(eq(subscription.id, c.req.param("subscriptionId")))
+        .set({ ...values, startsAt, endsAt })
+        .where(eq(subscription.id, found.id))
         .returning({ id: subscription.id });
-      if (!row) return notFound(c, "Payment not found.");
       return ok(c, row.id, "Saved.");
     },
   )

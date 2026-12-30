@@ -5,6 +5,7 @@ import { API_BASE_PATH } from "@/lib/constants";
 import { errorHandler, notFoundHandler } from "@/lib/errors";
 
 import { adminRoutes } from "./admin";
+import { adminDataRoutes } from "./admin-data";
 import { assistantRoutes } from "./assistant";
 import { authRoutes } from "./auth";
 import { chatRoutes } from "./chat";
@@ -84,6 +85,7 @@ const routes = app
   .route("/knowledge", knowledgeRoutes)
   .route("/media", mediaRoutes)
   .route("/subscription", subscriptionRoutes)
+  .route("/admin/data", adminDataRoutes)
   .route("/admin", adminRoutes)
   .route("/inbox", inboxRoutes)
   .route("/chat", chatRoutes);

@@ -79,10 +79,11 @@ export const adminNav: NavGroup[] = [
     items: [
       { title: "Dashboard", href: "/a/admin/dashboard", icon: LayoutDashboardIcon },
       { title: "Subscriptions", href: "/a/admin/subscriptions", icon: CreditCardIcon },
-      { title: "Hotels", href: "/a/admin/hotels", icon: LandmarkIcon },
+      { title: "Organizations", href: "/a/admin/hotels", icon: LandmarkIcon },
       { title: "Users", href: "/a/admin/users", icon: UsersIcon },
       { title: "Credits", href: "/a/admin/credits", icon: CoinsIcon },
       { title: "Credit ledger", href: "/a/admin/ledger", icon: ReceiptTextIcon },
+      { title: "All data", href: "/a/admin/data", icon: TableIcon },
     ],
   },
 ]

@@ -143,24 +143,16 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* The hotel website: menu links glide, and photos grow under the pointer. */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .site-reveal {
-      animation: site-rise both cubic-bezier(0.16, 1, 0.3, 1);
-      animation-timeline: view();
-      animation-range: entry 5% entry 60%;
-    }
+  html:has(.site) {
+    scroll-behavior: smooth;
   }
-
-  .site-enter {
-    animation: site-rise 0.8s both cubic-bezier(0.16, 1, 0.3, 1);
+  .site-photo {
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   }
-}
-
-@keyframes site-rise {
-  from {
-    opacity: 0;
-    transform: translateY(2.5rem) scale(0.98);
+  .site-photo:hover {
+    transform: scale(1.06);
   }
 }
 

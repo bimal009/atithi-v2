@@ -1,0 +1,1 @@
+ALTER TABLE "website_content" ADD COLUMN "contact" jsonb DEFAULT '{"phone":"","whatsapp":"","email":"","address":"","map":""}' NOT NULL;

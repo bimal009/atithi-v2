@@ -3,15 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "./auth";
 
 export async function proxy(request: NextRequest) {
-  // "/" on <slug>.ourdomain, or on a hotel's own domain, shows its website to anyone.
-  if (request.nextUrl.pathname === "/") {
+  // "/", "/gallery", "/about" and "/contact" on <slug>.ourdomain, or on a hotel's own domain, show its website to anyone.
+  const { pathname } = request.nextUrl;
+  if (["/", "/gallery", "/about", "/contact"].includes(pathname)) {
     const host = (request.headers.get("host") ?? "").split(":")[0].replace(/^www\./, "");
     const appHost = new URL(process.env.BETTER_AUTH_URL!).hostname.replace(/^www\./, "");
     const isApp =
       host === appHost || host === "localhost" || host.endsWith(".vercel.app") || /^[\d.]+$/.test(host);
+    // The app itself has none of the last three, so those fall through to "not found".
     if (isApp) return NextResponse.next();
     const site = host.endsWith(`.${appHost}`) ? host.slice(0, -appHost.length - 1) : host;
-    return NextResponse.rewrite(new URL(`/s/${site}`, request.url));
+    return NextResponse.rewrite(new URL(`/s/${site}${pathname === "/" ? "" : pathname}`, request.url));
   }
 
   const isAdminPage = request.nextUrl.pathname.startsWith("/a/admin");
@@ -30,6 +32,9 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/",
+    "/gallery",
+    "/about",
+    "/contact",
     "/overview",
     "/properties/:path*",
     "/reservations",

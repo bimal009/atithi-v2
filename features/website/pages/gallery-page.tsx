@@ -45,7 +45,11 @@ export function GalleryPage({ propertyId }: { propertyId: string }) {
 
   return (
     <Page>
-      <PageHeader title="Gallery" description={`${plural(photos.length, "photo")} from your property, room types and venues.`} />
+      <PageHeader title="Gallery" description={`${plural(photos.length, "photo")} from your property, room types and venues.`}>
+        <Link href={`${base}/website/editor#gallery`} className={buttonVariants()}>
+          Edit website gallery
+        </Link>
+      </PageHeader>
       <WebsiteTabs propertyId={propertyId} />
       <Tabs value={album} onValueChange={(value) => setAlbum(value)}>
         <TabsList>

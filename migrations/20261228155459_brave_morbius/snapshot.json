@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "78a9b942-5223-4a56-ae9c-9420fd25d498",
+  "prevIds": [
+    "e1b2e7e0-f955-4d43-b744-9ebe6478baa3"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "contact"
+      ],
+      "writes": [
+        "s|col|public.website_content.contact",
+        "n|col|public.website_content.contact",
+        "e|col|public.website_content.contact"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "contact",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"phone\":\"\",\"whatsapp\":\"\",\"email\":\"\",\"address\":\"\",\"map\":\"\"}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

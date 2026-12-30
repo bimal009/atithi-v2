@@ -25,7 +25,7 @@ type Where = NonNullable<NonNullable<Parameters<typeof db.query.member.findMany>
 
 // The account with this email. A new one gets a password nobody knows, and is
 // unclaimed until the invited person picks their own.
-async function userFor(email: string, name: string) {
+export async function userFor(email: string, name: string) {
   const found = await db.query.user.findFirst({
     where: { email },
     columns: { id: true, isClaimed: true },

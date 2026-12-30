@@ -18,7 +18,11 @@ const nextConfig: NextConfig = {
     "/api/**": ["./node_modules/ffmpeg-static/ffmpeg"],
   },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "ik.imagekit.io" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "ik.imagekit.io" },
+      // The photos of the demo hotel website.
+      { protocol: "https", hostname: "images.unsplash.com" },
+    ],
   },
   partialPrefetching: true,
   turbopack: {

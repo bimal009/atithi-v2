@@ -1,0 +1,1 @@
+ALTER TABLE "website_content" ALTER COLUMN "social" SET DEFAULT '{"facebook":"","instagram":"","tiktok":""}';

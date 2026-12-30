@@ -19,6 +19,8 @@ export const defaultSiteColors: SiteColors = {
   text: "#192029",
 };
 
+export const MAX_GALLERY_SECTIONS = 8;
+// For each section.
 export const MAX_GALLERY_IMAGES = 12;
 
 export const websiteFormSchema = z.object({
@@ -59,10 +61,37 @@ export const websiteFormSchema = z.object({
     text: z.string().max(160, "Keep it under 160 characters"),
     showPrice: z.boolean(),
   }),
+  amenities: z.object({
+    visible: z.boolean(),
+    heading: z.string().min(1, "Write a heading").max(50, "Keep it under 50 characters"),
+  }),
+  venues: z.object({
+    visible: z.boolean(),
+    heading: z.string().min(1, "Write a heading").max(50, "Keep it under 50 characters"),
+  }),
+  info: z.object({
+    visible: z.boolean(),
+    heading: z.string().min(1, "Write a heading").max(50, "Keep it under 50 characters"),
+    items: z
+      .array(
+        z.object({
+          title: z.string().min(1, "Enter a title").max(60, "Keep it under 60 characters"),
+          text: z.string().min(1, "Write the answer").max(300, "Keep it under 300 characters"),
+        }),
+      )
+      .max(6),
+  }),
   gallery: z.object({
     visible: z.boolean(),
     heading: z.string().min(1, "Write a heading"),
-    imageIds: z.array(z.string()).max(MAX_GALLERY_IMAGES),
+    sections: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1, "Name this section").max(30, "Keep it short"),
+          imageIds: z.array(z.string()).max(MAX_GALLERY_IMAGES),
+        }),
+      )
+      .max(MAX_GALLERY_SECTIONS),
   }),
   reviews: z.object({
     visible: z.boolean(),
@@ -78,7 +107,28 @@ export const websiteFormSchema = z.object({
           from: z.string().max(40, "Keep it short"),
         }),
       )
-      .max(3),
+      .max(6),
+  }),
+  brand: z.object({
+    logoId: z.string().nullable(),
+    show: z.enum(["name", "logo", "both"]),
+  }),
+  // An empty field uses the property's own detail.
+  contact: z.object({
+    phone: z.string().trim().regex(/^(\+?[0-9 -]{7,20})?$/, "Enter a number like 9812345678"),
+    whatsapp: z.string().trim().regex(/^(\+?[0-9 -]{7,20})?$/, "Enter a number like 9812345678"),
+    email: z.union([z.literal(""), z.email("Enter a valid email")]),
+    address: z.string().trim().max(120, "Keep it under 120 characters"),
+    map: z
+      .string()
+      .trim()
+      .max(120, "Keep it under 120 characters")
+      .refine((value) => !value.includes("://"), "Enter coordinates or a place name, not a link"),
+  }),
+  social: z.object({
+    facebook: z.string().trim().max(200, "Keep it under 200 characters").regex(/^(https?:\/\/\S+)?$/, "Paste the full link, starting with https://"),
+    instagram: z.string().trim().max(200, "Keep it under 200 characters").regex(/^(https?:\/\/\S+)?$/, "Paste the full link, starting with https://"),
+    tiktok: z.string().trim().max(200, "Keep it under 200 characters").regex(/^(https?:\/\/\S+)?$/, "Paste the full link, starting with https://"),
   }),
   closing: z.object({
     visible: z.boolean(),
@@ -128,8 +178,14 @@ export function defaultWebsiteContent(property: {
       imageId: null,
     },
     rooms: { visible: true, heading: "Our rooms", text: "", showPrice: true },
-    gallery: { visible: true, heading: "Gallery", imageIds: [] },
+    amenities: { visible: true, heading: "Everything you need for your stay" },
+    venues: { visible: true, heading: "Celebrations and gatherings" },
+    info: { visible: true, heading: "Good to know", items: [] },
+    gallery: { visible: true, heading: "Gallery", sections: [] },
     reviews: { visible: true, heading: "What guests say", items: [] },
+    brand: { logoId: null, show: "both" },
+    contact: { phone: "", whatsapp: "", email: "", address: "", map: "" },
+    social: { facebook: "", instagram: "", tiktok: "" },
     closing: { visible: true, heading: "Book your stay", text: "" },
   };
 }

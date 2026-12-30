@@ -35,7 +35,7 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Reports                      | 12 months of revenue, occupancy and rate, booking lead time, guest nationality |
 | Payments and invoices        | List with search and filters, record a payment, invoice page |
 | Housekeeping                 | Rooms by cleaning status, move to the next status. No cleaner assignment |
-| Website builder              | Template, content, booking engine, SEO and publish state are saved. Custom domains are not built       |
+| Website builder              | Template, content, booking engine, SEO and publish state are saved. Opens at `/s/<slug>`; subdomain and own domain are rewritten to it       |
 | Maintenance                  | List, search, report an issue, assign, change status                                                   |
 | Venue bookings               | Book a hall, list and search                                                                           |
 | Inbox templates and replies  | Add, edit, delete, search, send from a chat, WhatsApp approval                                                                              |
@@ -47,13 +47,13 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 | Chat intents                 | All connected. Holds a room, finds own bookings, venues, hands cancellations to staff |
 | Photos and voice             | Read with Muse in chat, and at `/media/image` and `/media/audio` |
 | Subscriptions                | Hardcoded plans, payment reference, approved by an admin |
-| Admin                        | `/a/admin/dashboard`: figures, subscriptions, hotels, users. Role checked in `proxy.ts` and the API |
+| Admin                        | `/a/admin/dashboard` figures, plus add, edit and delete for organizations, subscriptions, users, payments, credits, ledger and all data. Role checked in `proxy.ts` and the API |
 | PostHog                      | Page views, errors, AI cost and time. No guest text is sent |
 | Legal pages                  | `/privacy-policy`, `/terms`, `/refund-policy` |
 
 ## Not built (screens show an empty state or a "not connected" message)
 
-- Activity log, automation rules, custom domains
+- Activity log, automation rules
 - Plan limits and credits are shown but not enforced
 - TikTok
 - Sending the password reset email (needs `sendResetPassword` in `lib/auth.ts`)
@@ -88,6 +88,23 @@ Feature code lives in `features/<feature>/{api,client,components,pages}`.
 
 ## Change log
 
+- 2026-12-28: Footer icons are now Instagram, Facebook, WhatsApp and TikTok only; YouTube removed (new migration, applied).
+- 2026-12-28: Footer social links show as logos (added simple-icons).
+- 2026-12-28: Hotel website footer rebuilt (booking prompt, link columns, contact icons) with Facebook, Instagram, TikTok and YouTube links set in the editor (new migration, applied).
+- 2026-12-28: Website editor takes a logo, shown as logo, logo and name, or name only (new migration, applied).
+- 2026-12-28: Website editor sets the WhatsApp number, phone, email, address and map location (new migration, applied); the site has a floating WhatsApp button.
+- 2026-12-28: Hotel website has About and Contact pages, its booking form uses shadcn date pickers, and pages are wider.
+- 2026-12-28: Hotel website amenities are now an icon list, and the scroll progress line is gone.
+- 2026-12-28: Hotel website sections now share one width and left edge (no edge-to-edge bands), with darker small text and larger tap areas.
+- 2026-12-28: Hotel website animations now use Motion, with frosted glass panels on the header, booking forms, room cards, amenities and testimonials.
+- 2026-12-28: Demo website at `/s/<slug>/demo` with a made-up hotel and Unsplash photos.
+- 2026-12-28: Hotel website rebuilt as a full site (booking request by WhatsApp or email, about, rooms, amenities, venues, gallery, testimonials, questions). Every section has its heading and switch in the website editor. Migration adds the `amenities`, `venues` and `info` columns.
+- 2026-12-28: Redesigned the hotel website with animations and a venues section. Gallery has its own page (`/s/<slug>/gallery`) with named photo sections set in the editor.
+- 2026-12-28: Removed the site preview from the Website overview page.
+- 2026-12-28: The Website page links to /s/<slug>. Subdomain rewriting stays in proxy.ts for production.
+- 2026-12-28: Admin can add and fully edit organizations (renamed from Hotels) and subscriptions.
+- 2026-12-28: Admin > All data adds, edits and deletes rows in every table except logins.
+- 2026-12-28: New landing and sign in screenshots of the current dashboard, taken with temporary demo data.
 - 2026-12-28: Admin can add, edit and delete: hotels (no create), users (no create), payments, credits and credit ledger entries. New Credits and Credit ledger pages.
 - 2026-12-28: Landing, pricing, terms and refund wording now say we set up each hotel's free trial. No fixed 14 days.
 - 2026-12-28: No automatic trial. A hotel without a paid plan is blocked until our admin gives it a trial (Admin > Hotels). Upgrade card in the owner sidebar.

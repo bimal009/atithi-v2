@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4d5d66bb-14c3-46c8-b79e-82e4626ecf4b",
+  "prevIds": [
+    "78a9b942-5223-4a56-ae9c-9420fd25d498"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "brand"
+      ],
+      "writes": [
+        "s|col|public.website_content.brand",
+        "n|col|public.website_content.brand",
+        "e|col|public.website_content.brand"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "brand",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"logoId\":null,\"show\":\"both\"}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

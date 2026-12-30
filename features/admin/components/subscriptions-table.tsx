@@ -32,7 +32,14 @@ import { TableEmpty } from "@/components/shared/table-empty"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { TwoLine } from "@/components/shared/two-line"
 import { PLANS } from "@/features/plans/api/plans"
-import { periodLabels, PLAN_ID, subscriptionLabels } from "@/features/plans/schema"
+import {
+  BILLING_PERIOD,
+  periodLabels,
+  PLAN_ID,
+  SUBSCRIPTION_STATUS,
+  subscriptionLabels,
+  subscriptionMethods,
+} from "@/features/plans/schema"
 import { formatDate, formatNpr } from "@/lib/format"
 
 import type { getSubscriptions } from "../api/admin"
@@ -114,7 +121,7 @@ export function SubscriptionsTable({
                 )}
                   <SubscriptionDialog
                     subscriptionId={item.id}
-                    payment={{ planId: item.planId, amount: item.amount, reference: item.reference, endsOn: item.endsAt?.slice(0, 10) ?? "" }}
+                    payment={{ planId: item.planId, period: item.period, method: item.method, status: item.status, amount: item.amount, reference: item.reference, endsOn: item.endsAt?.slice(0, 10) ?? "" }}
                   />
                   <ConfirmDialog
                     title="Delete this payment?"
@@ -165,13 +172,16 @@ function SubscriptionDialog({ subscriptionId, payment }: { subscriptionId: strin
       }}
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Edit</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Edit payment</DialogTitle>
             <DialogDescription>Changing the end date changes how long the hotel has its plan.</DialogDescription>
           </DialogHeader>
           <SelectField control={form.control} name="planId" label="Plan" options={PLAN_ID.options} labels={Object.fromEntries(PLANS.map((plan) => [plan.id, plan.name]))} />
+          <SelectField control={form.control} name="period" label="For" options={BILLING_PERIOD.options} labels={periodLabels} />
+          <SelectField control={form.control} name="method" label="Paid with" options={subscriptionMethods} />
+          <SelectField control={form.control} name="status" label="Status" options={SUBSCRIPTION_STATUS.options} labels={subscriptionLabels} />
           <InputField control={form.control} name="amount" label="Amount" type="number" />
           <InputField control={form.control} name="reference" label="Payment reference" />
           <InputField control={form.control} name="endsOn" label="Ends on" type="date" />

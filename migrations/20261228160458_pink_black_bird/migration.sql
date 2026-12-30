@@ -1,0 +1,1 @@
+ALTER TABLE "website_content" ADD COLUMN "social" jsonb DEFAULT '{"facebook":"","instagram":"","tiktok":"","youtube":""}' NOT NULL;

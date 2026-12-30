@@ -1,7 +1,7 @@
 import { api } from "@/lib/api/client"
 import type { AddCredits, AssignTrial, ReviewSubscription } from "@/features/plans/schema"
 
-import type { AddPlan, BanUser, UpdateCredit, UpdateHotel, UpdateSubscription, UpdateUser } from "../schema"
+import type { AddHotel, AddPlan, BanUser, UpdateCredit, UpdateHotel, UpdateSubscription, UpdateUser } from "../schema"
 
 export async function getStats() {
   const res = await api.admin.stats.$get()
@@ -56,6 +56,13 @@ export async function assignTrial(organizationId: string, values: AssignTrial) {
 
 export async function addCredits(organizationId: string, values: AddCredits) {
   const res = await api.admin.organization[":organizationId"].credit.$post({ param: { organizationId }, json: values })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function addHotel(values: AddHotel) {
+  const res = await api.admin.organization.$post({ json: values })
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
@@ -143,4 +150,32 @@ export async function deleteUser(userId: string) {
   const body = await res.json()
   if (!body.success) throw new Error(body.message)
   return body.data
+}
+
+export async function getDataTables() {
+  const res = await api.admin.data.$get()
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return body.data
+}
+
+export async function getDataRows(table: string, query: { page: string; q: string }) {
+  const res = await api.admin.data[":table"].$get({ param: { table }, query })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+  return { items: body.data, total: body.meta.total }
+}
+
+export async function saveDataRow({ table, key, values }: { table: string; key?: Record<string, string>; values: Record<string, string> }) {
+  const request = { param: { table }, json: { key, values } }
+  // A row without a key is a new one.
+  const res = key ? await api.admin.data[":table"].$patch(request) : await api.admin.data[":table"].$post(request)
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
+}
+
+export async function deleteDataRow({ table, key }: { table: string; key: Record<string, string> }) {
+  const res = await api.admin.data[":table"].$delete({ param: { table }, json: { key } })
+  const body = await res.json()
+  if (!body.success) throw new Error(body.message)
 }

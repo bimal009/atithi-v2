@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e1b2e7e0-f955-4d43-b744-9ebe6478baa3",
+  "prevIds": [
+    "07e4ec6a-03f1-4cf0-bc10-62137edfb448"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "amenities"
+      ],
+      "writes": [
+        "s|col|public.website_content.amenities",
+        "n|col|public.website_content.amenities",
+        "e|col|public.website_content.amenities"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "venues"
+      ],
+      "writes": [
+        "s|col|public.website_content.venues",
+        "n|col|public.website_content.venues",
+        "e|col|public.website_content.venues"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "info"
+      ],
+      "writes": [
+        "s|col|public.website_content.info",
+        "n|col|public.website_content.info",
+        "e|col|public.website_content.info"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "amenities",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"visible\":true,\"heading\":\"Everything you need for your stay\"}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "venues",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"visible\":true,\"heading\":\"Celebrations and gatherings\"}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "info",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"visible\":true,\"heading\":\"Good to know\",\"items\":[]}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

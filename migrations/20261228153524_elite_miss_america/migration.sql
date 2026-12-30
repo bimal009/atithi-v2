@@ -1,0 +1,3 @@
+ALTER TABLE "website_content" ADD COLUMN "amenities" jsonb DEFAULT '{"visible":true,"heading":"Everything you need for your stay"}' NOT NULL;--> statement-breakpoint
+ALTER TABLE "website_content" ADD COLUMN "venues" jsonb DEFAULT '{"visible":true,"heading":"Celebrations and gatherings"}' NOT NULL;--> statement-breakpoint
+ALTER TABLE "website_content" ADD COLUMN "info" jsonb DEFAULT '{"visible":true,"heading":"Good to know","items":[]}' NOT NULL;

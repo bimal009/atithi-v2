@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "67bdfb85-79b2-4429-b8fa-ca303fb365a7",
+  "prevIds": [
+    "4d5d66bb-14c3-46c8-b79e-82e4626ecf4b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "website_content",
+        "social"
+      ],
+      "writes": [
+        "s|col|public.website_content.social",
+        "n|col|public.website_content.social",
+        "e|col|public.website_content.social"
+      ],
+      "reads": [
+        "n|tbl|public.website_content",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "website_content",
+        "name": "social",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"facebook\":\"\",\"instagram\":\"\",\"tiktok\":\"\",\"youtube\":\"\"}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

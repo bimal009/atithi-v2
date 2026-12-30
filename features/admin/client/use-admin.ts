@@ -4,8 +4,13 @@ import type { AddCredits, AssignTrial, ReviewSubscription } from "@/features/pla
 
 import {
   addCredits,
+  addHotel,
   addPlan,
   deleteCredit,
+  deleteDataRow,
+  getDataRows,
+  getDataTables,
+  saveDataRow,
   deleteHotel,
   deleteLedgerEntry,
   deleteSubscription,
@@ -117,6 +122,7 @@ export function useAdminLedger(query: Parameters<typeof getLedger>[0]) {
 export const useUpdateHotel = () =>
   useAdminMutation(({ organizationId, ...values }: UpdateHotel & { organizationId: string }) =>
     updateHotel(organizationId, values))
+export const useAddHotel = () => useAdminMutation(addHotel)
 export const useDeleteHotel = () => useAdminMutation(deleteHotel)
 export const useAddPlan = () =>
   useAdminMutation(({ organizationId, ...values }: AddPlan & { organizationId: string }) =>
@@ -132,3 +138,18 @@ export const useDeleteLedgerEntry = () => useAdminMutation(deleteLedgerEntry)
 export const useUpdateUser = () =>
   useAdminMutation(({ userId, ...values }: UpdateUser & { userId: string }) => updateUser(userId, values))
 export const useDeleteUser = () => useAdminMutation(deleteUser)
+
+export function useDataTables() {
+  return useQuery({ queryKey: ["admin", "data"], queryFn: getDataTables })
+}
+
+export function useDataRows(table: string, query: Parameters<typeof getDataRows>[1]) {
+  return useQuery({
+    queryKey: ["admin", "data", table, query],
+    queryFn: () => getDataRows(table, query),
+    enabled: table !== "",
+  })
+}
+
+export const useSaveDataRow = () => useAdminMutation(saveDataRow)
+export const useDeleteDataRow = () => useAdminMutation(deleteDataRow)

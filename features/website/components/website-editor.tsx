@@ -16,13 +16,19 @@ import {
   TrashIcon,
   UserIcon,
   XIcon,
+  MailIcon,
+  MapIcon,
+  MapPinIcon,
+  MessageCircleIcon,
+  PhoneIcon,
 } from "lucide-react"
 import { Controller, useFieldArray, useForm } from "react-hook-form"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { toast } from "@/components/ui/toast"
-import { InputField, SwitchField, TextareaField } from "@/components/shared/form-fields"
+import { cn } from "@/lib/utils"
+import { InputField, SelectField, SwitchField, TextareaField } from "@/components/shared/form-fields"
 import { ImageUploader } from "@/components/shared/image-uploader"
 import { useDeleteImage, useUploadImage } from "@/features/image/client/use-images"
 import { FormCard, FormSection } from "@/components/shared/form-sections"
@@ -33,6 +39,7 @@ import { useSaveWebsite } from "../client/use-website"
 import {
   defaultSiteColors,
   MAX_GALLERY_IMAGES,
+  MAX_GALLERY_SECTIONS,
   websiteFormSchema,
   type WebsiteFormValues,
   type WebsiteTemplate,
@@ -52,12 +59,14 @@ const COLORS = [
 function Photos({
   ids,
   max,
+  contain = false,
   urls,
   onUploaded,
   onChange,
 }: {
   ids: string[]
   max: number
+  contain?: boolean
   urls: Record<string, string>
   onUploaded: (id: string, url: string) => void
   onChange: (next: (ids: string[]) => string[]) => void
@@ -83,7 +92,7 @@ function Photos({
           {ids.map((id) => (
             <li key={id} className="relative">
               {urls[id] && (
-                <Image src={urls[id]} alt="" width={320} height={320} className="aspect-square w-full rounded-lg border object-cover" />
+                <Image src={urls[id]} alt="" width={320} height={320} className={cn("aspect-square w-full rounded-lg border", contain ? "object-contain" : "object-cover")} />
               )}
               <Button
                 type="button"
@@ -142,6 +151,8 @@ export function WebsiteEditor({
   const { control } = form
   const menu = useFieldArray({ control, name: "menu.items" })
   const highlights = useFieldArray({ control, name: "about.highlights" })
+  const sections = useFieldArray({ control, name: "gallery.sections" })
+  const info = useFieldArray({ control, name: "info.items" })
   const reviews = useFieldArray({ control, name: "reviews.items" })
   const changed = form.formState.isDirty || chosen !== template
 
@@ -197,6 +208,34 @@ export function WebsiteEditor({
                   </span>
                 </button>
               ))}
+            </div>
+          </FormSection>
+
+          <FormSection title="Logo and name" description="Shown in the menu and the footer. A wide or square PNG with a clear background works best.">
+            <div className="flex flex-col gap-4">
+              <SelectField control={control} name="brand.show" label="Show" options={["both", "logo", "name"]} labels={{ both: "Logo and name", logo: "Logo only", name: "Name only" }} />
+              <Controller
+                control={control}
+                name="brand.logoId"
+                render={({ field }) => (
+                  <Field>
+                    <FieldTitle>Logo</FieldTitle>
+                    <Photos
+                      ids={field.value ? [field.value] : []}
+                      max={1}
+                      contain
+                      urls={urls}
+                      onUploaded={uploaded}
+                      onChange={(next) => {
+                        const before = form.getValues("brand.logoId")
+                        const after = next(before ? [before] : [])
+                        removed(before ? [before] : [], after)
+                        field.onChange(after[0] ?? null)
+                      }}
+                    />
+                  </Field>
+                )}
+              />
             </div>
           </FormSection>
 
@@ -339,42 +378,83 @@ export function WebsiteEditor({
             </div>
           </FormSection>
 
-          <FormSection title="Gallery" description={`Up to ${MAX_GALLERY_IMAGES} photos. Hidden while empty.`}>
+          <FormSection title="Amenities" description="The list comes from your property settings. Hidden while empty.">
             <div className="flex flex-col gap-4">
-              <SwitchField control={control} name="gallery.visible" label="Show this section" />
-              <InputField control={control} name="gallery.heading" icon={<HeadingIcon />} placeholder="Gallery" label="Heading" />
-              <Controller
-                control={control}
-                name="gallery.imageIds"
-                render={({ field }) => (
-                  <Field>
-                    <FieldTitle>Photos</FieldTitle>
-                    <Photos
-                      ids={field.value}
-                      max={MAX_GALLERY_IMAGES}
-                      urls={urls}
-                      onUploaded={uploaded}
-                      onChange={(next) => {
-                        // Read at call time: several uploads finish one after another.
-                        const before = form.getValues("gallery.imageIds")
-                        const after = next(before)
-                        removed(before, after)
-                        field.onChange(after)
-                      }}
-                    />
-                  </Field>
-                )}
-              />
+              <SwitchField control={control} name="amenities.visible" label="Show this section" />
+              <InputField control={control} name="amenities.heading" icon={<HeadingIcon />} placeholder="Everything you need for your stay" label="Heading" />
             </div>
           </FormSection>
 
-          <FormSection title="Reviews" description="Add only what real guests said. Hidden while empty.">
+          <FormSection title="Venues and halls" description="Names, photos and prices come from Venues. Hidden while empty.">
+            <div className="flex flex-col gap-4">
+              <SwitchField control={control} name="venues.visible" label="Show this section" />
+              <InputField control={control} name="venues.heading" icon={<HeadingIcon />} placeholder="Celebrations and gatherings" label="Heading" />
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Gallery"
+            description={`Its own page on your website. Group photos into sections such as Rooms, Gym or Surroundings, up to ${MAX_GALLERY_IMAGES} in each.`}
+          >
+            <div id="gallery" className="flex flex-col gap-4">
+              <SwitchField control={control} name="gallery.visible" label="Show the gallery" />
+              <InputField control={control} name="gallery.heading" icon={<HeadingIcon />} placeholder="Gallery" label="Heading" />
+              {sections.fields.map((item, index) => (
+                <div key={item.id} className="flex flex-col gap-4 rounded-xl border p-4">
+                  <InputField control={control} name={`gallery.sections.${index}.name`} icon={<HeadingIcon />} placeholder="Rooms, Gym, Surroundings" label="Section name" />
+                  <Controller
+                    control={control}
+                    name={`gallery.sections.${index}.imageIds`}
+                    render={({ field }) => (
+                      <Field>
+                        <FieldTitle>Photos</FieldTitle>
+                        <Photos
+                          ids={field.value}
+                          max={MAX_GALLERY_IMAGES}
+                          urls={urls}
+                          onUploaded={uploaded}
+                          onChange={(next) => {
+                            // Read at call time: several uploads finish one after another.
+                            const before = form.getValues(`gallery.sections.${index}.imageIds`)
+                            const after = next(before)
+                            removed(before, after)
+                            field.onChange(after)
+                          }}
+                        />
+                      </Field>
+                    )}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    onClick={() => {
+                      removed(form.getValues(`gallery.sections.${index}.imageIds`), [])
+                      sections.remove(index)
+                    }}
+                  >
+                    <TrashIcon />
+                    Remove section
+                  </Button>
+                </div>
+              ))}
+              {sections.fields.length < MAX_GALLERY_SECTIONS && (
+                <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => sections.append({ name: "", imageIds: [] })}>
+                  <PlusIcon />
+                  Add section
+                </Button>
+              )}
+            </div>
+          </FormSection>
+
+          <FormSection title="Testimonials" description="Add only what real guests said. Hidden while empty.">
             <div className="flex flex-col gap-4">
               <SwitchField control={control} name="reviews.visible" label="Show this section" />
               <InputField control={control} name="reviews.heading" icon={<HeadingIcon />} placeholder="What guests say" label="Heading" />
               {reviews.fields.map((item, index) => (
                 <div key={item.id} className="flex flex-col gap-4 rounded-xl border p-4">
-                  <TextareaField control={control} name={`reviews.items.${index}.quote`} icon={<TextIcon />} placeholder="What the guest said" label={`Review ${index + 1}`} rows={2} />
+                  <TextareaField control={control} name={`reviews.items.${index}.quote`} icon={<TextIcon />} placeholder="What the guest said" label={`Testimonial ${index + 1}`} rows={2} />
                   <InputField control={control} name={`reviews.items.${index}.name`} icon={<UserIcon />} placeholder="Guest name" label="Name" />
                   <InputField control={control} name={`reviews.items.${index}.from`} icon={<TextIcon />} placeholder="Kathmandu" label="From (optional)" />
                   <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => reviews.remove(index)}>
@@ -383,16 +463,57 @@ export function WebsiteEditor({
                   </Button>
                 </div>
               ))}
-              {reviews.fields.length < 3 && (
+              {reviews.fields.length < 6 && (
                 <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => reviews.append({ quote: "", name: "", from: "" })}>
                   <PlusIcon />
-                  Add review
+                  Add testimonial
                 </Button>
               )}
             </div>
           </FormSection>
 
-          <FormSection title="Closing" description="The address, phone and email below it come from property settings.">
+          <FormSection title="Good to know" description="Check-in times, cancellation, house rules and your address are filled in for you. Add your own questions here.">
+            <div className="flex flex-col gap-4">
+              <SwitchField control={control} name="info.visible" label="Show this section" />
+              <InputField control={control} name="info.heading" icon={<HeadingIcon />} placeholder="Good to know" label="Heading" />
+              {info.fields.map((item, index) => (
+                <div key={item.id} className="flex flex-col gap-4 rounded-xl border p-4">
+                  <InputField control={control} name={`info.items.${index}.title`} icon={<HeadingIcon />} placeholder="Is breakfast included?" label={`Question ${index + 1}`} />
+                  <TextareaField control={control} name={`info.items.${index}.text`} icon={<TextIcon />} placeholder="Your answer" label="Answer" rows={2} />
+                  <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => info.remove(index)}>
+                    <TrashIcon />
+                    Remove
+                  </Button>
+                </div>
+              ))}
+              {info.fields.length < 6 && (
+                <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => info.append({ title: "", text: "" })}>
+                  <PlusIcon />
+                  Add question
+                </Button>
+              )}
+            </div>
+          </FormSection>
+
+          <FormSection title="Contact and map" description="Shown on the contact page, the footer and the WhatsApp button. Empty fields use your property settings.">
+            <div className="flex flex-col gap-4">
+              <InputField control={control} name="contact.whatsapp" icon={<MessageCircleIcon />} placeholder="9812345678" label="WhatsApp number" />
+              <InputField control={control} name="contact.phone" icon={<PhoneIcon />} placeholder="9812345678" label="Phone" />
+              <InputField control={control} name="contact.email" icon={<MailIcon />} placeholder="stay@yourhotel.com" label="Email" type="email" />
+              <InputField control={control} name="contact.address" icon={<MapPinIcon />} placeholder="Lakeside, Pokhara" label="Address" />
+              <InputField control={control} name="contact.map" icon={<MapIcon />} placeholder="28.2096, 83.9595" label="Map location" description="Coordinates or a place name. In Google Maps, right click your hotel and click the numbers to copy them." />
+            </div>
+          </FormSection>
+
+          <FormSection title="Social media" description="Links shown in the footer. Empty ones are hidden.">
+            <div className="flex flex-col gap-4">
+              <InputField control={control} name="social.facebook" icon={<LinkIcon />} placeholder="https://facebook.com/yourhotel" label="Facebook" />
+              <InputField control={control} name="social.instagram" icon={<LinkIcon />} placeholder="https://instagram.com/yourhotel" label="Instagram" />
+              <InputField control={control} name="social.tiktok" icon={<LinkIcon />} placeholder="https://tiktok.com/@yourhotel" label="TikTok" />
+            </div>
+          </FormSection>
+
+          <FormSection title="Booking and footer">
             <div className="flex flex-col gap-4">
               <SwitchField control={control} name="closing.visible" label="Show this section" />
               <InputField control={control} name="closing.heading" icon={<HeadingIcon />} placeholder="Book your stay" label="Heading" />

@@ -14,9 +14,10 @@ export async function removeUnusedImage(image: typeof file.$inferSelect) {
   if (used) return;
   const onWebsite = await db.$count(
     websiteContent,
-    sql`${websiteContent.hero}->>'imageId' = ${image.id}
+    sql`${websiteContent.brand}->>'logoId' = ${image.id}
+      or ${websiteContent.hero}->>'imageId' = ${image.id}
       or ${websiteContent.about}->>'imageId' = ${image.id}
-      or ${websiteContent.gallery}->'imageIds' @> ${JSON.stringify([image.id])}::jsonb`,
+      or ${websiteContent.gallery}->'sections' @> ${JSON.stringify([{ imageIds: [image.id] }])}::jsonb`,
   );
   if (onWebsite) return;
   try {

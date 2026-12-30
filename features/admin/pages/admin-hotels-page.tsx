@@ -33,6 +33,7 @@ import { SearchInput } from "@/components/shared/filters"
 import { TableEmpty } from "@/components/shared/table-empty"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { TwoLine } from "@/components/shared/two-line"
+import { organizationSizes } from "@/features/organization/schema"
 import { PLANS, TRIAL_DAYS } from "@/features/plans/api/plans"
 import {
   assignTrialSchema,
@@ -44,9 +45,9 @@ import {
 } from "@/features/plans/schema"
 import { formatDate } from "@/lib/format"
 
-import { useAddPlan, useAdminOrganizations, useAssignTrial, useDeleteHotel, useUpdateHotel } from "../client/use-admin"
+import { useAddHotel, useAddPlan, useAdminOrganizations, useAssignTrial, useDeleteHotel, useUpdateHotel } from "../client/use-admin"
 import { AddCreditsDialog } from "../components/add-credits-dialog"
-import { addPlanSchema, updateHotelSchema, type AddPlan, type UpdateHotel } from "../schema"
+import { addHotelSchema, addPlanSchema, updateHotelSchema, type AddHotel, type AddPlan, type UpdateHotel } from "../schema"
 
 export function AdminHotelsPage() {
   const [{ q, page }, setParams] = useQueryStates({
@@ -60,13 +61,15 @@ export function AdminHotelsPage() {
 
   return (
     <Page>
-      <PageHeader title="Hotels" description="Every organization and what it has paid for." />
+      <PageHeader title="Organizations" description="Every organization and what it has paid for.">
+        <NewOrganizationDialog />
+      </PageHeader>
       <SearchInput placeholder="Name, email or phone" value={q} onChange={(value) => setParams({ q: value, page: 1 })} />
       <Card className="gap-0 py-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Hotel</TableHead>
+              <TableHead>Organization</TableHead>
               <TableHead>Email</TableHead>
               <TableHead className="text-right">Properties</TableHead>
               <TableHead>Plan</TableHead>
@@ -79,7 +82,7 @@ export function AdminHotelsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {hotels.items.map(({ id, name, phone, email, createdAt, trialEndsAt, properties, subscriptions: [latest] }) => (
+            {hotels.items.map(({ id, name, phone, email, panNumber, propertyCount, address, createdAt, trialEndsAt, properties, members: [invited], subscriptions: [latest] }) => (
               <TableRow key={id}>
                 <TableCell>
                   <TwoLine title={name} description={phone} />
@@ -93,10 +96,24 @@ export function AdminHotelsPage() {
                 <TableCell className="tabular-nums">{trialEndsAt ? formatDate(trialEndsAt, "d MMM yyyy") : "No trial"}</TableCell>
                 <TableCell className="tabular-nums">{formatDate(createdAt, "d MMM yyyy")}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
+                  {invited?.inviteToken && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(`${window.location.origin}/invite/${invited.inviteToken}`)
+                          toast.add({ title: "Invite link copied", type: "success" })
+                        }}
+                      >
+                        Copy invite link
+                      </Button>{" "}
+                    </>
+                  )}
                   <TrialDialog organizationId={id} name={name} />{" "}
                   <AddCreditsDialog organizationId={id} name={name} />{" "}
                   <PlanDialog organizationId={id} name={name} />{" "}
-                  <HotelDialog organizationId={id} hotel={{ name, phone, email }} />{" "}
+                  <HotelDialog organizationId={id} hotel={{ name, panNumber, phone, email, propertyCount, address: address ?? "" }} />{" "}
                   <ConfirmDialog
                     title={`Delete ${name}?`}
                     description="Its properties, rooms, bookings, payments and team are deleted for good. This cannot be undone."
@@ -111,12 +128,63 @@ export function AdminHotelsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {hotels.items.length === 0 && <TableEmpty columns={8} title="No hotel matches" />}
+            {hotels.items.length === 0 && <TableEmpty columns={8} title="No organization matches" />}
           </TableBody>
         </Table>
-        <TablePagination page={page} total={hotels.total} noun="hotels" onPageChange={(value) => setParams({ page: value })} />
+        <TablePagination page={page} total={hotels.total} noun="organizations" onPageChange={(value) => setParams({ page: value })} />
       </Card>
     </Page>
+  )
+}
+
+function NewOrganizationDialog() {
+  const [open, setOpen] = useState(false)
+  const save = useAddHotel()
+  const form = useForm<AddHotel>({ resolver: zodResolver(addHotelSchema) })
+
+  const onSubmit = form.handleSubmit((values) =>
+    save.mutate(values, {
+      onSuccess: () => {
+        toast.add({ title: `${values.name} added`, type: "success" })
+        setOpen(false)
+      },
+    })
+  )
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          form.reset({ name: "", panNumber: "", phone: "", email: "", propertyCount: "Just one", address: "", ownerName: "", ownerEmail: "" })
+        }
+        setOpen(next)
+      }}
+    >
+      <DialogTrigger render={<Button />}>Add organization</DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+        <form onSubmit={onSubmit} noValidate className="grid gap-4">
+          <DialogHeader>
+            <DialogTitle>Add an organization</DialogTitle>
+            <DialogDescription>A new owner gets an invite link to set a password. Copy it from the list.</DialogDescription>
+          </DialogHeader>
+          <InputField control={form.control} name="name" label="Name" />
+          <InputField control={form.control} name="panNumber" label="PAN number" />
+          <InputField control={form.control} name="phone" label="Phone" />
+          <InputField control={form.control} name="email" label="Email" type="email" />
+          <SelectField control={form.control} name="propertyCount" label="Properties" options={organizationSizes} />
+          <InputField control={form.control} name="address" label="Address" />
+          <InputField control={form.control} name="ownerName" label="Owner's name" />
+          <InputField control={form.control} name="ownerEmail" label="Owner's email" type="email" />
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <Button type="submit" disabled={save.isPending}>
+              Add organization
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -192,11 +260,14 @@ function HotelDialog({ organizationId, hotel }: { organizationId: string; hotel:
         <form onSubmit={onSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Edit {hotel.name}</DialogTitle>
-            <DialogDescription>Contact details of the organization.</DialogDescription>
+            <DialogDescription>Details of the organization.</DialogDescription>
           </DialogHeader>
           <InputField control={form.control} name="name" label="Name" />
+          <InputField control={form.control} name="panNumber" label="PAN number" />
           <InputField control={form.control} name="phone" label="Phone" />
           <InputField control={form.control} name="email" label="Email" type="email" />
+          <SelectField control={form.control} name="propertyCount" label="Properties" options={organizationSizes} />
+          <InputField control={form.control} name="address" label="Address" />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
             <Button type="submit" disabled={save.isPending}>

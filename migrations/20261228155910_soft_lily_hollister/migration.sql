@@ -1,0 +1,1 @@
+ALTER TABLE "website_content" ADD COLUMN "brand" jsonb DEFAULT '{"logoId":null,"show":"both"}' NOT NULL;

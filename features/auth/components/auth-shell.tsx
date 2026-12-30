@@ -46,7 +46,7 @@ export function AuthShell({
         </p>
         <Image
           src="/landing/screen-hotel.webp"
-          alt="Hi Atithi dashboard with today's arrivals and the state of every room"
+          alt="Hi Atithi dashboard with tonight's rooms, occupancy and guests waiting for a reply"
           width={2000}
           height={1250}
           preload
